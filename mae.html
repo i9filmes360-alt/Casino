@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>i9TV - Android TV</title>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  <style>
+    :root {
+      --bg-dark: #06080c;
+      --panel-bg: rgba(12, 16, 24, 0.96);
+      --card-bg: #151b28;
+      --accent: #00e5ff;
+      --accent-glow: rgba(0, 229, 255, 0.45);
+      --danger: #ff3b5c;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    html, body {
+      background-color: #000;
+      color: var(--text-main);
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .focusable:focus,
+    button:focus,
+    input:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent) !important;
+      box-shadow: 0 0 0 3px var(--accent-glow) !important;
+    }
+
+    /* Player 100% Tela Cheia */
+    #player-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      background: #000;
+      z-index: 1;
+    }
+
+    video, iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #000;
+      object-fit: contain;
+    }
+
+    #focus-shield {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      background: transparent;
+    }
+
+    #focus-shield.passthrough {
+      pointer-events: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Visor Numérico de TV (Canto Superior Direito) */
+    #numpad-osd {
+      position: fixed;
+      top: 28px;
+      right: 36px;
+      background: rgba(8, 12, 20, 0.94);
+      border: 2px solid var(--accent);
+      border-radius: 14px;
+      padding: 14px 24px;
+      z-index: 40;
+      min-width: 210px;
+      text-align: right;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.85);
+    }
+
+    #numpad-digits {
+      font-size: 2.8rem;
+      font-weight: 900;
+      color: var(--accent);
+      letter-spacing: 3px;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #numpad-preview {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-top: 6px;
+      white-space: nowrap;
+    }
+
+    /* Banner OSD do Canal Sintonizado */
+    #osd-banner {
+      position: fixed;
+      bottom: 32px;
+      left: 36px;
+      background: rgba(10, 14, 22, 0.92);
+      border-left: 5px solid var(--accent);
+      padding: 14px 24px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      z-index: 25;
+      pointer-events: none;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75);
+    }
+
+    #osd-num-badge {
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--accent);
+      min-width: 42px;
+      text-align: center;
+    }
+
+    #osd-banner img {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+      border-radius: 8px;
+      background: #fff;
+      padding: 3px;
+    }
+
+    #osd-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    #osd-sub {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    /* Guia / Gerenciador de Canais */
+    #sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 430px;
+      height: 100vh;
+      background: var(--panel-bg);
+      border-right: 1px solid rgba(255, 255, 255, 0.1);
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 16px;
+      transition: transform 0.25s ease;
+      backdrop-filter: blur(12px);
+    }
+
+    #sidebar.collapsed {
+      transform: translateX(-100%);
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      gap: 6px;
+    }
+
+    .brand {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-top {
+      background: var(--card-bg);
+      color: var(--text-main);
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-add {
+      background: rgba(0, 229, 255, 0.16);
+      border-color: rgba(0, 229, 255, 0.45);
+      color: var(--accent);
+    }
+
+    #channel-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding-right: 4px;
+    }
+
+    .channel-card {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--card-bg);
+      border: 2px solid transparent;
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: var(--text-main);
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .channel-card:hover {
+      background: #1a2335;
+    }
+
+    .channel-card.active {
+      border-color: var(--accent);
+      background: #1b263b;
+    }
+
+    .ch-number {
+      background: rgba(0, 229, 255, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      font-size: 1.15rem;
+      font-weight: 900;
+      min-width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .channel-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 7px;
+      background: #fff;
+      object-fit: contain;
+      padding: 2px;
+      flex-shrink: 0;
+    }
+
+    .channel-info {
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .channel-name {
+      font-size: 1.02rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .channel-type {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .hint-footer {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    /* Modais */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.86);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-box {
+      background: #111622;
+      border: 2px solid rgba(0, 229, 255, 0.4);
+      border-radius: 16px;
+      width: 92%;
+      max-width: 520px;
+      padding: 24px;
+    }
+
+    .modal-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 14px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      background: #080b12;
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      border-radius: 9px;
+      padding: 10px 12px;
+      color: #fff;
+      font-size: 0.96rem;
+      font-family: inherit;
+    }
+
+    .modal-buttons {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .modal-buttons-right {
+      display: flex;
+      gap: 10px;
+      margin-left: auto;
+    }
+
+    .btn-save {
+      background: var(--accent);
+      color: #000;
+      border: 2px solid var(--accent);
+      padding: 9px 18px;
+      border-radius: 9px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-cancel {
+      background: #1e2536;
+      color: #fff;
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      padding: 9px 16px;
+      border-radius: 9px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-delete-modal {
+      background: rgba(255, 59, 92, 0.16);
+      color: var(--danger);
+      border: 2px solid var(--danger);
+      padding: 9px 16px;
+      border-radius: 9px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-delete-modal:hover,
+    .btn-delete-modal:focus {
+      background: var(--danger);
+      color: #fff;
+    }
+  </style>
+</head>
+<body tabindex="0" autofocus>
+
+  <button id="tv-focus-anchor" style="position:fixed;opacity:0;width:1px;height:1px;pointer-events:none;" autofocus></button>
+
+  <!-- Player Tela Cheia -->
+  <div id="player-container">
+    <video id="video-player" autoplay playsinline class="hidden"></video>
+    <iframe id="iframe-player" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="no-referrer" class="hidden"></iframe>
+  </div>
+
+  <!-- Escudo Inteligente -->
+  <div id="focus-shield"></div>
+
+  <!-- Visor Numérico ao Digitar no Controle/Teclado -->
+  <div id="numpad-osd" class="hidden">
+    <div id="numpad-digits">1</div>
+    <div id="numpad-preview">Globo SE</div>
+  </div>
+
+  <!-- Banner Inferior Esquerdo do Canal Ativo -->
+  <div id="osd-banner" class="hidden">
+    <div id="osd-num-badge">1</div>
+    <img id="osd-logo" src="" alt="Logo" />
+    <div>
+      <div id="osd-title">Canal</div>
+      <div id="osd-sub">Digite nº + OK • ↑/↓ Canal +/- • 0 + OK para Lista</div>
+    </div>
+  </div>
+
+  <!-- Painel de Canais / Gerenciamento -->
+  <aside id="sidebar" class="collapsed">
+    <div class="sidebar-header">
+      <div class="brand">i9TV • Guia</div>
+      <div class="header-actions">
+        <button id="btn-open-add" class="btn-top btn-add focusable" tabindex="0">+ Canal</button>
+        <button id="btn-open-m3u" class="btn-top focusable" tabindex="0">+ M3U</button>
+        <button id="btn-hide-menu" class="btn-top focusable" tabindex="0">Fechar</button>
+      </div>
+    </div>
+
+    <div id="channel-list"></div>
+
+    <div class="hint-footer">
+      <strong>TV:</strong> Números + <strong>OK</strong> • <strong>CH+ / CH-</strong> • <strong>0 + OK</strong>: Lista<br>
+      <strong>Admin (Mouse):</strong> Botão direito no canal para Editar ou Excluir
+    </div>
+  </aside>
+
+  <!-- Modal Adicionar Canal -->
+  <div id="modal-add" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-title">Adicionar Canal ou Vídeo</div>
+      <div class="form-group">
+        <label for="inp-name">Nome do Canal</label>
+        <input type="text" id="inp-name" placeholder="Ex: SBT, Globo, Filme..." tabindex="0" />
+      </div>
+      <div class="form-group">
+        <label for="inp-url">Link (.m3u8, .mp4, .mkv, .webm, Drive ou Web)</label>
+        <input type="url" id="inp-url" placeholder="https://..." tabindex="0" />
+      </div>
+      <div class="form-group">
+        <label for="inp-logo">Link do Logo (Opcional)</label>
+        <input type="url" id="inp-logo" placeholder="https://..." tabindex="0" />
+      </div>
+      <div class="modal-buttons">
+        <div class="modal-buttons-right">
+          <button id="btn-cancel-add" class="btn-cancel focusable" tabindex="0">Cancelar</button>
+          <button id="btn-save-channel" class="btn-save focusable" tabindex="0">Salvar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Editar / Excluir Canal (Aberto APENAS com Botão Direito do Mouse) -->
+  <div id="modal-edit" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-title" id="edit-modal-title">Editar Canal</div>
+      <div class="form-group">
+        <label for="edit-name">Nome do Canal</label>
+        <input type="text" id="edit-name" tabindex="0" />
+      </div>
+      <div class="form-group">
+        <label for="edit-url">Link do Canal / Vídeo</label>
+        <input type="url" id="edit-url" tabindex="0" />
+      </div>
+      <div class="form-group">
+        <label for="edit-logo">Link do Logo</label>
+        <input type="url" id="edit-logo" tabindex="0" />
+      </div>
+      <div class="modal-buttons">
+        <button id="btn-delete-channel" class="btn-delete-modal focusable" tabindex="0">Excluir Canal</button>
+        <div class="modal-buttons-right">
+          <button id="btn-cancel-edit" class="btn-cancel focusable" tabindex="0">Cancelar</button>
+          <button id="btn-update-channel" class="btn-save focusable" tabindex="0">Salvar Alterações</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Importar M3U -->
+  <div id="modal-m3u" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-title">Importar Lista M3U / M3U8</div>
+      <div class="form-group">
+        <label for="inp-m3u-url">Link da Lista (.m3u)</label>
+        <input type="url" id="inp-m3u-url" placeholder="https://..." tabindex="0" />
+      </div>
+      <div class="form-group">
+        <label for="inp-m3u-text">Ou cole o conteúdo #EXTM3U:</label>
+        <textarea id="inp-m3u-text" rows="4" placeholder="#EXTM3U..." tabindex="0"></textarea>
+      </div>
+      <div class="modal-buttons">
+        <div class="modal-buttons-right">
+          <button id="btn-cancel-m3u" class="btn-cancel focusable" tabindex="0">Cancelar</button>
+          <button id="btn-import-m3u" class="btn-save focusable" tabindex="0">Importar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'i9tv_numeric_channels_v7';
+
+    const fallbackLogo = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 24 24' fill='none' stroke='%2300e5ff' stroke-width='2'%3E%3Crect x='2' y='7' width='20' height='15' rx='2' ry='2'/%3E%3Cpolyline points='17 2 12 7 7 2'/%3E%3C/svg%3E";
+
+    const defaultChannels = [
+      {
+        id: 'ch-1',
+        name: 'Globo SE',
+        url: 'https://rdcanais.cc/globose',
+        logo: 'https://logocanais.pics/imagens/globo.png'
+      },
+      {
+        id: 'ch-2',
+        name: 'Record',
+        url: 'https://rdcanais.cc/globose',
+        logo: 'https://logocanais.pics/imagens/record.png'
+      },
+      {
+        id: 'ch-3',
+        name: 'Band',
+        url: 'https://rdcanais.cc/band',
+        logo: 'https://logocanais.pics/imagens/band.png'
+      },
+      {
+        id: 'ch-4',
+        name: 'TV Brasil Angola',
+        url: 'https://video10.logicahost.com.br/tvbrasilangola/tvbrasilangola/chunklist_w146401506.m3u8',
+        logo: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT0h6cJLfhBP79BKgydZv0TjNfiZok7AgRAY70_VK79WQ&s'
+      },
+      {
+        id: 'ch-5',
+        name: 'Tela Brasil',
+        url: 'https://stmv.webtvninjas.com.br/mailson6054/mailson6054/playlist.m3u8',
+        logo: 'https://toquetec.com.br/wp-content/uploads/2026/06/Design-sem-nome-2026-06-08T174717.717-1024x683.jpg'
+      },
+      {
+        id: 'ch-6',
+        name: 'SBT',
+        url: 'https://rdcanais.cc/sbt',
+        logo: 'https://logocanais.pics/imagens/sbt.png'
+      }
+    ];
+
+    let savedRaw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('i9tv_numeric_channels_v6');
+    let channels = savedRaw ? JSON.parse(savedRaw) : defaultChannels;
+    let currentIndex = 0;
+    let editingIndex = null;
+    let hlsInstance = null;
+    let osdTimeout = null;
+    let shieldTimer = null;
+
+    let digitBuffer = '';
+    let digitTimer = null;
+
+    const anchor = document.getElementById('tv-focus-anchor');
+    const sidebar = document.getElementById('sidebar');
+    const channelListEl = document.getElementById('channel-list');
+    const videoEl = document.getElementById('video-player');
+    const iframeEl = document.getElementById('iframe-player');
+    const focusShield = document.getElementById('focus-shield');
+    const numpadOsd = document.getElementById('numpad-osd');
+    const numpadDigits = document.getElementById('numpad-digits');
+    const numpadPreview = document.getElementById('numpad-preview');
+    const osdBanner = document.getElementById('osd-banner');
+    const osdNumBadge = document.getElementById('osd-num-badge');
+    const osdLogo = document.getElementById('osd-logo');
+    const osdTitle = document.getElementById('osd-title');
+    const osdSub = document.getElementById('osd-sub');
+    const modalAdd = document.getElementById('modal-add');
+    const modalEdit = document.getElementById('modal-edit');
+    const modalM3u = document.getElementById('modal-m3u');
+
+    function saveChannels() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(channels));
+    }
+
+    function isAnyModalOpen() {
+      return (
+        !modalAdd.classList.contains('hidden') ||
+        !modalEdit.classList.contains('hidden') ||
+        !modalM3u.classList.contains('hidden')
+      );
+    }
+
+    function keepFocusOnApp() {
+      const isSidebarOpen = !sidebar.classList.contains('collapsed');
+      if (!isAnyModalOpen() && !isSidebarOpen && !focusShield.classList.contains('passthrough')) {
+        window.focus();
+        anchor.focus({ preventScroll: true });
+      }
+    }
+
+    setInterval(keepFocusOnApp, 300);
+
+    function requestNativeFullscreen() {
+      const docEl = document.documentElement;
+      if (!document.fullscreenElement) {
+        if (docEl.requestFullscreen) {
+          docEl.requestFullscreen().catch(() => {});
+        } else if (docEl.webkitRequestFullscreen) {
+          docEl.webkitRequestFullscreen();
+        }
+      }
+    }
+
+    function detectStreamType(rawUrl) {
+      const clean = rawUrl.split('?')[0].split('#')[0].toLowerCase();
+      if (clean.endsWith('.m3u8') || rawUrl.toLowerCase().includes('.m3u8')) {
+        return { type: 'hls', label: 'HLS (.m3u8)' };
+      }
+      if (/\.(mp4|mkv|webm|mov|avi|ogg|m4v|ts)$/.test(clean)) {
+        const ext = clean.split('.').pop().toUpperCase();
+        return { type: 'direct', label: `Vídeo (.${ext})` };
+      }
+      if (rawUrl.includes('drive.google.com/file/d/')) {
+        return { type: 'gdrive', label: 'Google Drive' };
+      }
+      return { type: 'web', label: 'Player Web' };
+    }
+
+    function showChannelOSD(channel, num, modeText) {
+      osdNumBadge.textContent = num;
+      osdTitle.textContent = channel.name;
+      osdSub.textContent = `${modeText} • CH+/CH- • Nº + OK • 0 + OK: Lista`;
+      osdLogo.onerror = () => { osdLogo.src = fallbackLogo; };
+      osdLogo.src = channel.logo || fallbackLogo;
+      osdBanner.classList.remove('hidden');
+
+      clearTimeout(osdTimeout);
+      osdTimeout = setTimeout(() => {
+        osdBanner.classList.add('hidden');
+      }, 4500);
+    }
+
+    function buildAutoplayWebUrl(rawUrl) {
+      if (rawUrl.includes('autoplay=')) return rawUrl;
+      const sep = rawUrl.includes('?') ? '&' : '?';
+      return rawUrl + sep + 'autoplay=1&muted=0';
+    }
+
+    function playChannelByIndex(index) {
+      if (channels.length === 0) return;
+      if (index < 0) index = channels.length - 1;
+      if (index >= channels.length) index = 0;
+
+      currentIndex = index;
+      const channel = channels[index];
+      const channelNumber = index + 1;
+
+      sidebar.classList.add('collapsed');
+      renderChannels();
+      clearTimeout(shieldTimer);
+
+      if (hlsInstance) {
+        hlsInstance.destroy();
+        hlsInstance = null;
+      }
+
+      const url = channel.url.trim();
+      const detected = detectStreamType(url);
+
+      if (detected.type === 'hls') {
+        focusShield.classList.remove('passthrough');
+        iframeEl.classList.add('hidden');
+        iframeEl.src = 'about:blank';
+        videoEl.classList.remove('hidden');
+
+        if (Hls.isSupported()) {
+          hlsInstance = new Hls({ enableWorker: true, lowLatencyMode: true });
+          hlsInstance.loadSource(url);
+          hlsInstance.attachMedia(videoEl);
+          hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => {
+            videoEl.play().catch(() => {});
+          });
+        } else if (videoEl.canPlayType('application/vnd.apple.mpegurl')) {
+          videoEl.src = url;
+          videoEl.play().catch(() => {});
+        }
+        keepFocusOnApp();
+        showChannelOSD(channel, channelNumber, 'AO VIVO');
+
+      } else if (detected.type === 'direct') {
+        focusShield.classList.remove('passthrough');
+        iframeEl.classList.add('hidden');
+        iframeEl.src = 'about:blank';
+        videoEl.classList.remove('hidden');
+
+        videoEl.src = url;
+        videoEl.load();
+        videoEl.play().catch(() => {});
+        keepFocusOnApp();
+        showChannelOSD(channel, channelNumber, detected.label);
+
+      } else if (detected.type === 'gdrive') {
+        videoEl.pause();
+        videoEl.classList.add('hidden');
+        videoEl.removeAttribute('src');
+
+        const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+        const embedUrl = match ? `https://drive.google.com/file/d/${match[1]}/preview` : url;
+        iframeEl.classList.remove('hidden');
+        iframeEl.src = embedUrl;
+
+        focusShield.classList.add('passthrough');
+        shieldTimer = setTimeout(() => {
+          focusShield.classList.remove('passthrough');
+          keepFocusOnApp();
+        }, 8000);
+
+        showChannelOSD(channel, channelNumber, 'Google Drive');
+
+      } else {
+        videoEl.pause();
+        videoEl.classList.add('hidden');
+        videoEl.removeAttribute('src');
+
+        iframeEl.classList.remove('hidden');
+        iframeEl.src = buildAutoplayWebUrl(url);
+
+        // Permite interação direta no iframe nos primeiros 8s;
+        // se apertar OK sem digitar número, foca o player interno para dar Play
+        focusShield.classList.add('passthrough');
+        iframeEl.focus();
+        shieldTimer = setTimeout(() => {
+          focusShield.classList.remove('passthrough');
+          keepFocusOnApp();
+        }, 8000);
+
+        showChannelOSD(channel, channelNumber, 'Player Web (Aperte OK se pausado)');
+      }
+    }
+
+    function nextChannel() {
+      if (channels.length === 0) return;
+      focusShield.classList.remove('passthrough');
+      playChannelByIndex((currentIndex + 1) % channels.length);
+    }
+
+    function prevChannel() {
+      if (channels.length === 0) return;
+      focusShield.classList.remove('passthrough');
+      playChannelByIndex((currentIndex - 1 + channels.length) % channels.length);
+    }
+
+    function commitNumericSelection() {
+      clearTimeout(digitTimer);
+      numpadOsd.classList.add('hidden');
+
+      if (!digitBuffer) return;
+      const num = parseInt(digitBuffer, 10);
+      digitBuffer = '';
+
+      if (num === 0) {
+        toggleSidebar(sidebar.classList.contains('collapsed'));
+        return;
+      }
+
+      const targetIndex = num - 1;
+      if (targetIndex >= 0 && targetIndex < channels.length) {
+        playChannelByIndex(targetIndex);
+      }
+    }
+
+    function handleDigitPress(digit) {
+      if (digitBuffer.length >= 4) digitBuffer = '';
+      digitBuffer += digit;
+
+      const num = parseInt(digitBuffer, 10);
+      numpadDigits.textContent = digitBuffer;
+
+      if (num === 0) {
+        numpadPreview.textContent = 'Abrir / Fechar Lista de Canais';
+      } else if (channels[num - 1]) {
+        numpadPreview.textContent = channels[num - 1].name;
+      } else {
+        numpadPreview.textContent = 'Canal não encontrado';
+      }
+
+      numpadOsd.classList.remove('hidden');
+
+      clearTimeout(digitTimer);
+      digitTimer = setTimeout(() => {
+        commitNumericSelection();
+      }, 2200);
+    }
+
+    function parseM3UContent(text) {
+      const lines = text.split(/\r?\n/);
+      const imported = [];
+      let currentName = null;
+      let currentLogo = '';
+
+      for (let line of lines) {
+        line = line.trim();
+        if (!line) continue;
+
+        if (line.startsWith('#EXTINF:')) {
+          const logoMatch = line.match(/tvg-logo="([^"]*)"/i);
+          currentLogo = logoMatch ? logoMatch[1] : '';
+          const commaIdx = line.lastIndexOf(',');
+          currentName = commaIdx !== -1 ? line.substring(commaIdx + 1).trim() : 'Canal M3U';
+        } else if (!line.startsWith('#')) {
+          imported.push({
+            id: 'ch-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            name: currentName || 'Canal ' + (imported.length + 1),
+            url: line,
+            logo: currentLogo
+          });
+          currentName = null;
+          currentLogo = '';
+        }
+      }
+      return imported;
+    }
+
+    function openEditModal(index) {
+      const ch = channels[index];
+      if (!ch) return;
+      editingIndex = index;
+      document.getElementById('edit-modal-title').textContent = `Editar Canal #${index + 1}`;
+      document.getElementById('edit-name').value = ch.name;
+      document.getElementById('edit-url').value = ch.url;
+      document.getElementById('edit-logo').value = ch.logo || '';
+      modalEdit.classList.remove('hidden');
+      document.getElementById('edit-name').focus();
+    }
+
+    function renderChannels() {
+      channelListEl.innerHTML = '';
+
+      channels.forEach((ch, index) => {
+        const chNumber = index + 1;
+        const info = detectStreamType(ch.url);
+
+        const btnCard = document.createElement('button');
+        btnCard.className = 'channel-card focusable' + (index === currentIndex ? ' active' : '');
+        btnCard.tabIndex = 0;
+
+        const numDiv = document.createElement('div');
+        numDiv.className = 'ch-number';
+        numDiv.textContent = chNumber;
+
+        const imgEl = document.createElement('img');
+        imgEl.className = 'channel-logo';
+        imgEl.alt = ch.name;
+        imgEl.onerror = () => {
+          imgEl.onerror = null;
+          imgEl.src = fallbackLogo;
+        };
+        imgEl.src = ch.logo && ch.logo.trim() !== '' ? ch.logo.trim() : fallbackLogo;
+
+        const infoDiv = document.createElement('div');
+        infoDiv.className = 'channel-info';
+
+        const nameDiv = document.createElement('div');
+        nameDiv.className = 'channel-name';
+        nameDiv.textContent = ch.name;
+
+        const typeDiv = document.createElement('div');
+        typeDiv.className = 'channel-type';
+        typeDiv.textContent = info.label;
+
+        infoDiv.appendChild(nameDiv);
+        infoDiv.appendChild(typeDiv);
+
+        btnCard.appendChild(numDiv);
+        btnCard.appendChild(imgEl);
+        btnCard.appendChild(infoDiv);
+
+        btnCard.addEventListener('click', () => {
+          playChannelByIndex(index);
+        });
+
+        btnCard.addEventListener('contextmenu', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          openEditModal(index);
+        });
+
+        channelListEl.appendChild(btnCard);
+      });
+    }
+
+    function toggleSidebar(show) {
+      if (show) {
+        focusShield.classList.remove('passthrough');
+        sidebar.classList.remove('collapsed');
+        const cards = channelListEl.querySelectorAll('.channel-card');
+        if (cards[currentIndex]) cards[currentIndex].focus();
+        else document.getElementById('btn-open-add').focus();
+      } else {
+        sidebar.classList.add('collapsed');
+        keepFocusOnApp();
+      }
+    }
+
+    // Eventos Modal Adicionar
+    document.getElementById('btn-open-add').addEventListener('click', () => {
+      document.getElementById('inp-name').value = '';
+      document.getElementById('inp-url').value = '';
+      document.getElementById('inp-logo').value = '';
+      modalAdd.classList.remove('hidden');
+      document.getElementById('inp-name').focus();
+    });
+
+    document.getElementById('btn-cancel-add').addEventListener('click', () => {
+      modalAdd.classList.add('hidden');
+      document.getElementById('btn-open-add').focus();
+    });
+
+    document.getElementById('btn-save-channel').addEventListener('click', async () => {
+      const name = document.getElementById('inp-name').value.trim();
+      const url = document.getElementById('inp-url').value.trim();
+      const logo = document.getElementById('inp-logo').value.trim();
+
+      if (!url) return;
+
+      if (url.toLowerCase().split('?')[0].endsWith('.m3u')) {
+        try {
+          const resp = await fetch(url);
+          const txt = await resp.text();
+          const list = parseM3UContent(txt);
+          if (list.length > 0) {
+            const startIdx = channels.length;
+            channels = channels.concat(list);
+            saveChannels();
+            renderChannels();
+            modalAdd.classList.add('hidden');
+            playChannelByIndex(startIdx);
+            return;
+          }
+        } catch (err) {
+          alert('Bloqueio CORS ao baixar .m3u. Use o botão + M3U e cole o texto.');
+          return;
+        }
+      }
+
+      const newIdx = channels.length;
+      channels.push({
+        id: 'ch-' + Date.now(),
+        name: name || 'Canal ' + (newIdx + 1),
+        url,
+        logo
+      });
+
+      saveChannels();
+      renderChannels();
+      modalAdd.classList.add('hidden');
+      playChannelByIndex(newIdx);
+    });
+
+    // Eventos Modal Editar / Excluir
+    document.getElementById('btn-cancel-edit').addEventListener('click', () => {
+      modalEdit.classList.add('hidden');
+      editingIndex = null;
+    });
+
+    document.getElementById('btn-update-channel').addEventListener('click', () => {
+      if (editingIndex === null || !channels[editingIndex]) return;
+
+      const newName = document.getElementById('edit-name').value.trim();
+      const newUrl = document.getElementById('edit-url').value.trim();
+      const newLogo = document.getElementById('edit-logo').value.trim();
+
+      if (!newUrl) return;
+
+      channels[editingIndex].name = newName || `Canal ${editingIndex + 1}`;
+      channels[editingIndex].url = newUrl;
+      channels[editingIndex].logo = newLogo;
+
+      saveChannels();
+      renderChannels();
+      modalEdit.classList.add('hidden');
+
+      if (editingIndex === currentIndex) {
+        playChannelByIndex(currentIndex);
+      }
+      editingIndex = null;
+    });
+
+    document.getElementById('btn-delete-channel').addEventListener('click', () => {
+      if (editingIndex === null) return;
+      const deletedIdx = editingIndex;
+      channels.splice(deletedIdx, 1);
+
+      if (currentIndex >= channels.length) {
+        currentIndex = Math.max(0, channels.length - 1);
+      }
+
+      saveChannels();
+      renderChannels();
+      modalEdit.classList.add('hidden');
+      editingIndex = null;
+
+      if (deletedIdx === currentIndex && channels.length > 0) {
+        playChannelByIndex(currentIndex);
+      }
+    });
+
+    // Eventos Modal Importar M3U
+    document.getElementById('btn-open-m3u').addEventListener('click', () => {
+      document.getElementById('inp-m3u-url').value = '';
+      document.getElementById('inp-m3u-text').value = '';
+      modalM3u.classList.remove('hidden');
+      document.getElementById('inp-m3u-url').focus();
+    });
+
+    document.getElementById('btn-cancel-m3u').addEventListener('click', () => {
+      modalM3u.classList.add('hidden');
+      document.getElementById('btn-open-m3u').focus();
+    });
+
+    document.getElementById('btn-import-m3u').addEventListener('click', async () => {
+      const m3uUrl = document.getElementById('inp-m3u-url').value.trim();
+      let rawText = document.getElementById('inp-m3u-text').value.trim();
+
+      if (m3uUrl && !rawText) {
+        try {
+          const res = await fetch(m3uUrl);
+          rawText = await res.text();
+        } catch (e) {
+          alert('Erro CORS ao baixar URL M3U. Cole o texto abaixo.');
+          return;
+        }
+      }
+
+      if (!rawText) return;
+
+      const imported = parseM3UContent(rawText);
+      if (imported.length === 0) return;
+
+      const startIdx = channels.length;
+      channels = channels.concat(imported);
+      saveChannels();
+      renderChannels();
+      modalM3u.classList.add('hidden');
+      playChannelByIndex(startIdx);
+    });
+
+    document.getElementById('btn-hide-menu').addEventListener('click', () => toggleSidebar(false));
+
+    // Escuta Global de Controle Remoto e Teclado
+    window.addEventListener('keydown', (e) => {
+      const active = document.activeElement;
+      const isTypingInForm = active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA');
+
+      if (isTypingInForm) {
+        if (e.key === 'Escape') {
+          modalAdd.classList.add('hidden');
+          modalEdit.classList.add('hidden');
+          modalM3u.classList.add('hidden');
+        }
+        return;
+      }
+
+      if (/^[0-9]$/.test(e.key)) {
+        e.preventDefault();
+        e.stopPropagation();
+        handleDigitPress(e.key);
+        return;
+      }
+
+      if (e.key === 'Enter' || e.key === 'Select' || e.key === 'OK') {
+        if (digitBuffer.length > 0) {
+          e.preventDefault();
+          e.stopPropagation();
+          commitNumericSelection();
+          return;
+        }
+        // Se pressionar OK sem digitar número enquanto assiste a um Player Web,
+        // transfere foco ao iframe e libera clique/enter para acionar o Play
+        if (sidebar.classList.contains('collapsed') && !iframeEl.classList.contains('hidden')) {
+          focusShield.classList.add('passthrough');
+          iframeEl.focus();
+          return;
+        }
+      }
+
+      if (
+        e.key === 'ArrowUp' ||
+        e.key === '+' ||
+        e.key === '=' ||
+        e.key === 'PageUp' ||
+        e.key === 'ChannelUp' ||
+        e.key === 'MediaTrackNext'
+      ) {
+        e.preventDefault();
+        e.stopPropagation();
+        nextChannel();
+        return;
+      }
+
+      if (
+        e.key === 'ArrowDown' ||
+        e.key === '-' ||
+        e.key === '_' ||
+        e.key === 'PageDown' ||
+        e.key === 'ChannelDown' ||
+        e.key === 'MediaTrackPrevious'
+      ) {
+        e.preventDefault();
+        e.stopPropagation();
+        prevChannel();
+        return;
+      }
+
+      if (e.key === 'm' || e.key === 'M') {
+        e.preventDefault();
+        e.stopPropagation();
+        toggleSidebar(sidebar.classList.contains('collapsed'));
+        return;
+      }
+
+      if (e.key === 'f' || e.key === 'F') {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!document.fullscreenElement) requestNativeFullscreen();
+        else if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+        return;
+      }
+
+      if (e.key === 'Escape' || e.key === 'BrowserBack') {
+        e.preventDefault();
+        e.stopPropagation();
+        if (isAnyModalOpen()) {
+          modalAdd.classList.add('hidden');
+          modalEdit.classList.add('hidden');
+          modalM3u.classList.add('hidden');
+          return;
+        }
+        toggleSidebar(sidebar.classList.contains('collapsed'));
+      }
+    }, true);
+
+    focusShield.addEventListener('click', () => {
+      keepFocusOnApp();
+      requestNativeFullscreen();
+    });
+
+    focusShield.addEventListener('dblclick', () => {
+      toggleSidebar(sidebar.classList.contains('collapsed'));
+    });
+
+    window.addEventListener('load', () => {
+      renderChannels();
+      if (channels.length > 0) {
+        playChannelByIndex(0);
+      } else {
+        toggleSidebar(true);
+      }
+      keepFocusOnApp();
+    });
+  </script>
+</body>
+</html>
