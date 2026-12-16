@@ -3,19 +3,182 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tu Cheira?</title>
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Tu Cheira? — i9</title>
   <style>
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #000; overflow: hidden; }
-    #player { width: 100%; height: 100%; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      background-color: #050505;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+    }
+
+    #container {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top, #111827 0%, #050505 70%);
+    }
+
+    #player {
+      width: 100%;
+      height: 100%;
+      display: none;
+    }
+
+    #status-card {
+      max-width: 440px;
+      width: calc(100% - 32px);
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-top: 3px solid #00e5ff;
+      border-radius: 12px;
+      padding: 24px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #00e5ff;
+      background: rgba(0, 229, 255, 0.1);
+      border: 1px solid rgba(0, 229, 255, 0.25);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+      font-weight: 700;
+    }
+
+    h1 {
+      font-size: 20px;
+      margin-bottom: 8px;
+      color: #ffffff;
+    }
+
+    p {
+      font-size: 14px;
+      line-height: 1.5;
+      color: #94a3b8;
+      margin-bottom: 18px;
+    }
+
+    .btn-primary {
+      display: inline-block;
+      width: 100%;
+      padding: 12px 18px;
+      background: #00e5ff;
+      color: #050505;
+      font-weight: 700;
+      font-size: 14px;
+      text-decoration: none;
+      border-radius: 8px;
+      transition: opacity 0.2s ease, transform 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .meta {
+      margin-top: 14px;
+      font-size: 12px;
+      color: #64748b;
+    }
   </style>
 </head>
 <body>
-  <div id="player"></div>
-  <script src="https://geo.dailymotion.com/libs/player.js"></script>
+  <div id="container">
+    <div id="player"></div>
+
+    <div id="status-card">
+      <div class="badge">Dailymotion • ID: xc5q4im</div>
+      <h1>Tu Cheira?</h1>
+      <p id="status-msg">
+        O player incorporado do Dailymotion retornou <strong>403 Forbidden</strong> neste domínio.
+        Abra o vídeo diretamente na página oficial do Dailymotion para assistir sem bloqueio.
+      </p>
+      <a
+        id="direct-link"
+        class="btn-primary"
+        href="https://www.dailymotion.com/video/xc5q4im"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Assistir no Dailymotion
+      </a>
+      <div class="meta">Duração: 2:46 • Status: Público</div>
+    </div>
+  </div>
+
   <script>
-    dailymotion.createPlayer("player", {
-      video: "xc5q4im"
-    });
+    (function () {
+      const VIDEO_ID = "xc5q4im";
+      const playerEl = document.getElementById("player");
+      const statusCard = document.getElementById("status-card");
+      const statusMsg = document.getElementById("status-msg");
+
+      window.addEventListener("error", function (event) {
+        if (event && typeof event.message === "string" && event.message.includes("dailymotion")) {
+          event.preventDefault();
+          showFallback("Não foi possível inicializar o player incorporado (erro de permissão 403).");
+        }
+      });
+
+      function showFallback(message) {
+        playerEl.style.display = "none";
+        statusCard.style.display = "block";
+        if (message) {
+          statusMsg.innerHTML = message;
+        }
+      }
+
+      function showPlayer() {
+        statusCard.style.display = "none";
+        playerEl.style.display = "block";
+      }
+
+      const script = document.createElement("script");
+      script.src = "https://geo.dailymotion.com/libs/player.js";
+      script.async = true;
+
+      script.onload = function () {
+        try {
+          if (window.dailymotion && typeof window.dailymotion.createPlayer === "function") {
+            showPlayer();
+            window.dailymotion.createPlayer("player", {
+              video: VIDEO_ID
+            });
+          } else {
+            showFallback("O SDK do Dailymotion não liberou o player para este domínio.");
+          }
+        } catch (err) {
+          showFallback("Falha ao criar o player do Dailymotion: " + (err && err.message ? err.message : "erro desconhecido"));
+        }
+      };
+
+      script.onerror = function () {
+        showFallback(
+          "O servidor do Dailymotion bloqueou o carregamento do player (<strong>403 Forbidden</strong>). Use o botão abaixo para assistir direto."
+        );
+      };
+
+      document.head.appendChild(script);
+    })();
   </script>
 </body>
 </html>
