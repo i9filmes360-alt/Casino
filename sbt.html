@@ -1,6 +1,21 @@
-<iframe
-  src="https://geo.dailymotion.com/player.html?video=xc5q4im"
-  referrerpolicy="strict-origin-when-cross-origin"
-  allow="autoplay; fullscreen; picture-in-picture"
-  allowfullscreen>
-</iframe>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tu Cheira?</title>
+  <style>
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #000; overflow: hidden; }
+    #player { width: 100%; height: 100%; }
+  </style>
+</head>
+<body>
+  <div id="player"></div>
+  <script src="https://geo.dailymotion.com/libs/player.js"></script>
+  <script>
+    dailymotion.createPlayer("player", {
+      video: "xc5q4im"
+    });
+  </script>
+</body>
+</html>
