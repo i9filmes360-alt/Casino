@@ -547,6 +547,29 @@
       display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     }
     .filme-card .d-meta { font-size: .88rem; color: var(--text-muted); padding: 5px 12px 0; font-weight: 600; }
+    .perfil-cadeado { font-size: 1.35rem; line-height: 1; margin-top: 2px; }
+    .pin-box {
+      grid-column: 1 / -1; justify-self: center; width: min(520px, 92vw);
+      background: var(--card-bg); border: 2px solid rgba(255,126,182,.55);
+      border-radius: 20px; padding: 26px 28px 22px; text-align: center;
+    }
+    .pin-foto { width: 84px; height: 84px; margin: 0 auto 10px; }
+    .pin-nome { font-size: 1.7rem; font-weight: 900; }
+    .pin-ajuda { color: var(--text-muted); font-weight: 700; margin-top: 4px; }
+    .pin-pontos { font-size: 2.4rem; letter-spacing: .45em; margin: 14px 0 4px 18px; min-height: 1.2em; color: #ffb3d1; }
+    .pin-erro { color: #fda4af; font-weight: 900; min-height: 1.5em; margin: 4px 0 10px; }
+    .pin-teclado { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .pin-tecla {
+      font-family: inherit; font-size: 1.9rem; font-weight: 900; padding: 16px 0;
+      border-radius: 14px; border: 2px solid rgba(255,255,255,.22);
+      background: #1c2433; color: var(--text-main); cursor: pointer;
+    }
+    .pin-tecla.pin-acao { font-size: 1.15rem; }
+    .pin-tecla:focus {
+      background: #2a1e33 !important; border-color: #ff7eb6 !important;
+      outline: 4px solid #ff7eb6 !important; outline-offset: 2px;
+      box-shadow: 0 0 0 6px rgba(255,126,182,.35) !important; transform: scale(1.04);
+    }
   </style>
 </head>
 <body>
@@ -2264,6 +2287,12 @@
 
       // ----- Locadora da Familia: perfis -> prateleira -> filme -----
       if (locadoraState && !doramaState) {
+        if (locadoraState.nivel === 'pin' && /^[0-9]$/.test(key)) {
+          e.preventDefault(); e.stopPropagation(); pinDigitar(key); return;
+        }
+        if (locadoraState.nivel === 'pin' && key === 'Backspace') {
+          e.preventDefault(); e.stopPropagation(); pinApagar(); return;
+        }
         if (key === 'Escape' || key === 'BrowserBack' || key === 'GoBack' || key === 'Backspace') {
           e.preventDefault(); e.stopPropagation(); handleBack(); return;
         }
@@ -2279,7 +2308,16 @@
         if (locadoraState.nivel !== 'tocando') {
           if (key.startsWith('Arrow')) {
             e.preventDefault(); e.stopPropagation();
-            spatialMove(key.slice(5).toLowerCase(), locadoraPanel);
+            if (locadoraState.nivel === 'pin') {
+              // Teclado do PIN: grade fixa de 3 colunas, caminho garantido.
+              const teclas = Array.from(locadoraGrid.querySelectorAll('.pin-tecla'));
+              const atual = Math.max(0, teclas.indexOf(active));
+              const passo = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 3, ArrowUp: -3 }[key] || 0;
+              const alvo = teclas[Math.max(0, Math.min(teclas.length - 1, atual + passo))];
+              if (alvo) alvo.focus();
+            } else {
+              spatialMove(key.slice(5).toLowerCase(), locadoraPanel);
+            }
             return;
           }
           if (key === 'Tab') {
@@ -2288,11 +2326,12 @@
             return;
           }
           if ((key === 'Enter' || key === 'Select' || key === 'OK') && !e.repeat) {
-            const cards = Array.from(locadoraGrid.querySelectorAll('.perfil-card, .filme-card'));
+            const cards = Array.from(locadoraGrid.querySelectorAll('.perfil-card, .filme-card, .pin-tecla'));
             const i = cards.indexOf(active);
             if (i >= 0) {
               e.preventDefault(); e.stopPropagation();
               if (locadoraState.nivel === 'perfis') openLocadoraPerfil(i);
+              else if (locadoraState.nivel === 'pin') active.click();
               else playLocadoraItem(i);
             }
             return;
@@ -2545,7 +2584,8 @@
     const locadoraPanel = document.getElementById('locadora-panel');
     const locadoraGrid = document.getElementById('locadora-grid');
     const locadoraStatus = document.getElementById('locadora-status');
-    let locadoraState = null; // {nivel:'perfis'|'grade'|'tocando', perfilIdx, itemIdx}
+    let locadoraState = null; // {nivel:'perfis'|'pin'|'grade'|'tocando', perfilIdx, itemIdx, pinDigitado}
+    let locadoraDesbloqueio = null; // {id, pinHash} da prateleira aberta agora; sair tranca de novo
     let locadoraPerfis = sanitizePerfis(null);
     try {
       const guardados = sanitizePerfis(JSON.parse(localStorage.getItem(LOCADORA_STORAGE_KEY) || 'null'));
@@ -2555,6 +2595,65 @@
     // Foto do membro: imagem embutida (data:) que o editor ja recortou e
     // comprimiu, ou link http(s). Qualquer outra coisa e ignorada e o
     // card volta ao emoji. Teto de tamanho para o canais.json nao explodir.
+
+    // PIN da prateleira: no canais.json vai so o resumo (hash SHA-256 com
+    // sal do perfil), nunca o PIN puro. E uma fechadura de familia, para
+    // um nao ver a prateleira do outro -- nao e cofre de banco.
+    function sha256Hex(texto) {
+      const K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+        0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+        0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+        0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+        0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+        0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+        0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+        0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+      let h = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+      const bytes = [];
+      for (let i = 0; i < texto.length; i++) bytes.push(texto.charCodeAt(i) & 0xff);
+      const bits = bytes.length * 8;
+      bytes.push(0x80);
+      while (bytes.length % 64 !== 56) bytes.push(0);
+      for (let i = 7; i >= 0; i--) bytes.push(Math.floor(bits / Math.pow(2, i * 8)) & 0xff);
+      const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+      for (let bloco = 0; bloco < bytes.length; bloco += 64) {
+        const w = new Array(64);
+        for (let t = 0; t < 16; t++) {
+          const j = bloco + t * 4;
+          w[t] = (bytes[j] << 24) | (bytes[j+1] << 16) | (bytes[j+2] << 8) | bytes[j+3];
+        }
+        for (let t = 16; t < 64; t++) {
+          const s0 = rotr(w[t-15], 7) ^ rotr(w[t-15], 18) ^ (w[t-15] >>> 3);
+          const s1 = rotr(w[t-2], 17) ^ rotr(w[t-2], 19) ^ (w[t-2] >>> 10);
+          w[t] = (w[t-16] + s0 + w[t-7] + s1) | 0;
+        }
+        let [a,b,c,d,e,f,g,hh] = h;
+        for (let t = 0; t < 64; t++) {
+          const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+          const ch = (e & f) ^ (~e & g);
+          const t1 = (hh + S1 + ch + K[t] + w[t]) | 0;
+          const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+          const maj = (a & b) ^ (a & c) ^ (b & c);
+          const t2 = (S0 + maj) | 0;
+          hh = g; g = f; f = e; e = (d + t1) | 0;
+          d = c; c = b; b = a; a = (t1 + t2) | 0;
+        }
+        h = h.map((v, i) => (v + [a,b,c,d,e,f,g,hh][i]) | 0);
+      }
+      return h.map((v) => (v >>> 0).toString(16).padStart(8, '0')).join('');
+    }
+    function pinHashValido(v) {
+      return (typeof v === 'string' && /^[a-f0-9]{64}$/.test(v.trim())) ? v.trim() : '';
+    }
+    function hashDoPin(perfilId, pin) {
+      return sha256Hex('i9tv-pin-v1:' + perfilId + ':' + pin);
+    }
+    function perfilTrancado(pf) {
+      return !!(pf && pf.pinHash) &&
+        !(locadoraDesbloqueio && locadoraDesbloqueio.id === pf.id &&
+          locadoraDesbloqueio.pinHash === pf.pinHash);
+    }
+
     function fotoPerfilValida(foto) {
       if (typeof foto !== 'string') return '';
       const f = foto.trim();
@@ -2574,6 +2673,7 @@
           nome: pf.nome.trim(),
           avatar: typeof pf.avatar === 'string' ? pf.avatar.trim() : '',
           foto: fotoPerfilValida(pf.foto),
+          pinHash: pinHashValido(pf.pinHash),
           cor: /^#[0-9a-fA-F]{3,8}$/.test(pf.cor || '') ? pf.cor : '#7c3aed',
           itens: (Array.isArray(pf.itens) ? pf.itens : [])
             .filter((it) => it && typeof it.url === 'string' && /^https?:\/\//i.test(it.url.trim()))
@@ -2592,7 +2692,8 @@
       locadoraPerfis = perfis;
       try { localStorage.setItem(LOCADORA_STORAGE_KEY, JSON.stringify(perfis)); } catch (err) {}
       if (locadoraState && locadoraState.nivel !== 'tocando' && !doramaState) {
-        if (locadoraState.nivel === 'grade' && perfis[locadoraState.perfilIdx]) renderLocadoraGrade();
+        if (locadoraState.nivel === 'grade' && perfis[locadoraState.perfilIdx] &&
+            !perfilTrancado(perfis[locadoraState.perfilIdx])) renderLocadoraGrade();
         else renderLocadoraPerfis();
       }
     }
@@ -2600,18 +2701,22 @@
     function openLocadora() {
       closeDorama();
       sidebar.classList.add('collapsed');
-      locadoraState = { nivel: 'perfis', perfilIdx: 0, itemIdx: 0 };
+      locadoraDesbloqueio = null; // entrar na locadora comeca tudo trancado
+      locadoraState = { nivel: 'perfis', perfilIdx: 0, itemIdx: 0, pinDigitado: '' };
       renderLocadoraPerfis();
     }
 
     function closeLocadora() {
       locadoraState = null;
+      locadoraDesbloqueio = null;
       locadoraPanel.classList.add('hidden');
     }
 
     function renderLocadoraPerfis() {
       if (!locadoraState) return;
       locadoraState.nivel = 'perfis';
+      locadoraState.pinDigitado = '';
+      locadoraDesbloqueio = null; // saiu da prateleira: tranca de novo
       locadoraPanel.classList.remove('hidden');
       const fotoCab = document.getElementById('locadora-foto');
       fotoCab.classList.add('hidden'); fotoCab.removeAttribute('src');
@@ -2642,9 +2747,16 @@
         nome.textContent = pf.nome;
         const qtd = document.createElement('div');
         qtd.className = 'perfil-qtd';
-        qtd.textContent = pf.itens.length === 1 ? '1 filme na prateleira'
-          : pf.itens.length + ' filmes na prateleira';
+        // Privacidade: sem titulos e sem contagem de ninguem nesta tela.
+        qtd.textContent = pf.pinHash ? '🔒 prateleira trancada' : 'prateleira da família';
         card.appendChild(av); card.appendChild(nome); card.appendChild(qtd);
+        if (pf.pinHash) {
+          const cadeado = document.createElement('div');
+          cadeado.className = 'perfil-cadeado';
+          cadeado.textContent = '🔒';
+          cadeado.setAttribute('aria-label', 'Prateleira trancada com PIN');
+          card.appendChild(cadeado);
+        }
         card.addEventListener('click', () => openLocadoraPerfil(i));
         locadoraGrid.appendChild(card);
       });
@@ -2655,10 +2767,109 @@
     }
 
     function openLocadoraPerfil(i) {
-      if (!locadoraPerfis[i]) return;
+      const pf = locadoraPerfis[i];
+      if (!pf) return;
       locadoraState.perfilIdx = i;
       locadoraState.itemIdx = 0;
+      if (perfilTrancado(pf)) { renderLocadoraPin(''); return; }
       renderLocadoraGrade();
+    }
+
+    function renderLocadoraPin(erro) {
+      if (!locadoraState) return;
+      const pf = locadoraPerfis[locadoraState.perfilIdx];
+      if (!pf) { renderLocadoraPerfis(); return; }
+      locadoraState.nivel = 'pin';
+      locadoraState.pinDigitado = locadoraState.pinDigitado || '';
+      locadoraPanel.classList.remove('hidden');
+      const fotoCab = document.getElementById('locadora-foto');
+      fotoCab.classList.add('hidden'); fotoCab.removeAttribute('src');
+      document.getElementById('locadora-title').textContent = '🔒 Prateleira de ' + pf.nome;
+      document.getElementById('locadora-sub').textContent = 'só ' + pf.nome + ' vê os filmes daqui';
+      locadoraStatus.textContent = 'Digite o PIN de 4 números com as setas e OK, ou pelos números do controle.';
+      locadoraGrid.innerHTML = '';
+      const box = document.createElement('div');
+      box.className = 'pin-box';
+      const av = document.createElement('div');
+      av.className = 'perfil-avatar pin-foto';
+      av.style.background = pf.cor;
+      if (pf.foto) {
+        const img = document.createElement('img');
+        img.alt = '';
+        img.onerror = () => { img.remove(); av.textContent = pf.avatar || pf.nome.charAt(0).toUpperCase(); };
+        img.src = pf.foto;
+        av.appendChild(img);
+      } else {
+        av.textContent = pf.avatar || pf.nome.charAt(0).toUpperCase();
+      }
+      const nome = document.createElement('div');
+      nome.className = 'pin-nome';
+      nome.textContent = pf.nome;
+      const ajuda = document.createElement('div');
+      ajuda.className = 'pin-ajuda';
+      ajuda.textContent = 'PIN de 4 números';
+      const pontos = document.createElement('div');
+      pontos.className = 'pin-pontos';
+      pontos.id = 'pin-pontos';
+      pontos.textContent = '●'.repeat(locadoraState.pinDigitado.length) +
+        '○'.repeat(4 - locadoraState.pinDigitado.length);
+      const erroEl = document.createElement('div');
+      erroEl.className = 'pin-erro';
+      erroEl.id = 'pin-erro';
+      erroEl.textContent = erro || '';
+      const teclado = document.createElement('div');
+      teclado.className = 'pin-teclado';
+      ['1','2','3','4','5','6','7','8','9','apagar','0','cancelar'].forEach((tecla) => {
+        const b = document.createElement('button');
+        b.className = 'pin-tecla focusable' + (/^[0-9]$/.test(tecla) ? '' : ' pin-acao');
+        b.tabIndex = 0;
+        b.textContent = tecla === 'apagar' ? '⌫ Apagar' : tecla === 'cancelar' ? 'Voltar' : tecla;
+        b.addEventListener('click', () => {
+          if (/^[0-9]$/.test(tecla)) pinDigitar(tecla);
+          else if (tecla === 'apagar') pinApagar();
+          else renderLocadoraPerfis();
+        });
+        teclado.appendChild(b);
+      });
+      box.appendChild(av); box.appendChild(nome); box.appendChild(ajuda);
+      box.appendChild(pontos); box.appendChild(erroEl); box.appendChild(teclado);
+      locadoraGrid.appendChild(box);
+      const primeira = teclado.querySelector('.pin-tecla');
+      if (primeira) primeira.focus();
+    }
+
+    function pinAtualizarPontos() {
+      const pontos = document.getElementById('pin-pontos');
+      if (pontos) {
+        pontos.textContent = '●'.repeat(locadoraState.pinDigitado.length) +
+          '○'.repeat(4 - locadoraState.pinDigitado.length);
+      }
+    }
+
+    function pinDigitar(digito) {
+      if (!locadoraState || locadoraState.nivel !== 'pin') return;
+      if (locadoraState.pinDigitado.length >= 4) return;
+      locadoraState.pinDigitado += digito;
+      pinAtualizarPontos();
+      if (locadoraState.pinDigitado.length < 4) return;
+      const pf = locadoraPerfis[locadoraState.perfilIdx];
+      const pin = locadoraState.pinDigitado;
+      locadoraState.pinDigitado = '';
+      if (pf && hashDoPin(pf.id, pin) === pf.pinHash) {
+        locadoraDesbloqueio = { id: pf.id, pinHash: pf.pinHash };
+        locadoraState.itemIdx = 0;
+        renderLocadoraGrade();
+      } else {
+        renderLocadoraPin('PIN errado. Tente de novo, sem pressa. 🙂');
+      }
+    }
+
+    function pinApagar() {
+      if (!locadoraState || locadoraState.nivel !== 'pin') return;
+      locadoraState.pinDigitado = locadoraState.pinDigitado.slice(0, -1);
+      const erroEl = document.getElementById('pin-erro');
+      if (erroEl) erroEl.textContent = '';
+      pinAtualizarPontos();
     }
 
     function locadoraCapa(item) {
@@ -2672,6 +2883,7 @@
       if (!locadoraState) return;
       const pf = locadoraPerfis[locadoraState.perfilIdx];
       if (!pf) { renderLocadoraPerfis(); return; }
+      if (perfilTrancado(pf)) { renderLocadoraPin(''); return; }
       locadoraState.nivel = 'grade';
       locadoraPanel.classList.remove('hidden');
       const fotoCab = document.getElementById('locadora-foto');
@@ -2740,6 +2952,7 @@
 
     function playLocadoraItem(i) {
       const pf = locadoraPerfis[locadoraState.perfilIdx];
+      if (perfilTrancado(pf)) { renderLocadoraPin(''); return; }
       const item = pf && pf.itens[i];
       if (!item) return;
       locadoraState.itemIdx = i;
@@ -2761,6 +2974,7 @@
     function locadoraBack() {
       if (!locadoraState) return false;
       if (locadoraState.nivel === 'tocando') { showLocadoraGrade(); return true; }
+      if (locadoraState.nivel === 'pin') { renderLocadoraPerfis(); return true; }
       if (locadoraState.nivel === 'grade') { renderLocadoraPerfis(); return true; }
       closeLocadora();
       toggleSidebar(true);
