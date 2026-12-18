@@ -489,6 +489,56 @@
     }
     .dorama-card .d-meta { font-size: .88rem; color: var(--text-muted); padding: 5px 12px 0; font-weight: 600; }
     .dorama-hint { margin-top: 10px; font-size: .9rem; color: var(--text-muted); text-align: center; }
+
+    /* Locadora da Familia: prateleira de cada membro */
+    .btn-locadora {
+      width: 100%; margin-bottom: 12px; padding: 13px 12px; border-radius: 12px;
+      background: linear-gradient(135deg, rgba(255,126,182,.28), rgba(0,229,255,.18));
+      border: 2px solid rgba(255,126,182,.65); color: var(--text-main);
+      font-size: 1.05rem; font-weight: 900; cursor: pointer; font-family: inherit;
+    }
+    #locadora-panel {
+      position: fixed; inset: 0; z-index: 36;
+      background: rgba(6, 8, 12, 0.97);
+      display: flex; flex-direction: column; padding: 28px 36px;
+    }
+    #locadora-panel.hidden { display: none !important; }
+    .locadora-title { font-size: 2.1rem; font-weight: 900; color: #ffb3d1; }
+    .locadora-sub { font-size: 1rem; color: var(--text-muted); font-weight: 600; }
+    #locadora-status { font-size: 1.05rem; font-weight: 700; min-height: 1.5em; margin: 8px 0 14px; }
+    #locadora-grid {
+      flex: 1; min-height: 0; overflow-y: auto; display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      grid-auto-rows: max-content; gap: 20px; padding: 6px 6px 24px; align-content: start;
+    }
+    .perfil-card, .filme-card {
+      background: var(--card-bg); border: 2px solid transparent; border-radius: 14px;
+      color: var(--text-main); font-family: inherit; text-align: left; cursor: pointer;
+      overflow: hidden; align-self: start; display: flex; flex-direction: column; padding: 0 0 12px;
+    }
+    .perfil-card { align-items: center; text-align: center; padding: 26px 14px 18px; }
+    .perfil-card:focus, .filme-card:focus {
+      background: #2a1e33 !important; border-color: #ff7eb6 !important;
+      outline: 4px solid #ff7eb6 !important; outline-offset: 2px;
+      box-shadow: 0 0 0 6px rgba(255,126,182,.35) !important; transform: scale(1.02);
+    }
+    .perfil-avatar {
+      width: 96px; height: 96px; border-radius: 50%; display: flex;
+      align-items: center; justify-content: center; font-size: 3rem; font-weight: 900;
+      color: #fff; margin-bottom: 12px;
+    }
+    .perfil-nome { font-size: 1.5rem; font-weight: 900; }
+    .perfil-qtd { color: var(--text-muted); font-weight: 700; margin-top: 4px; }
+    .filme-card img, .filme-sem-capa {
+      width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; background: #000; flex: none;
+    }
+    .filme-sem-capa { display: flex; align-items: center; justify-content: center; font-size: 4rem; }
+    .filme-card .d-titulo {
+      font-size: 1.08rem; font-weight: 700; line-height: 1.35; padding: 10px 12px 0;
+      min-height: calc(2 * 1.35em);
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .filme-card .d-meta { font-size: .88rem; color: var(--text-muted); padding: 5px 12px 0; font-weight: 600; }
   </style>
 </head>
 <body>
@@ -533,6 +583,8 @@
       </div>
     </div>
 
+    <button id="btn-locadora" class="btn-locadora focusable" tabindex="0">📼 Locadora da Família</button>
+
     <div id="channel-list"></div>
 
     <div class="hint-footer">
@@ -552,6 +604,17 @@
     <div class="dorama-hint"><strong>Setas</strong> escolhem • <strong>OK</strong> assiste • <strong>Voltar</strong> retorna aos canais</div>
   </section>
 
+  <!-- Locadora da Familia: perfis e prateleiras de pedidos -->
+  <section id="locadora-panel" class="hidden" aria-label="Locadora da Família">
+    <div class="dorama-header">
+      <div class="locadora-title" id="locadora-title">📼 Locadora da Família</div>
+      <div class="locadora-sub" id="locadora-sub">cada um tem a sua prateleira</div>
+    </div>
+    <div id="locadora-status"></div>
+    <div id="locadora-grid"></div>
+    <div class="dorama-hint"><strong>Setas</strong> escolhem • <strong>OK</strong> abre/assiste • <strong>Voltar</strong> sobe um nível</div>
+  </section>
+
   <!-- Modal Adicionar Canal -->
   <div id="modal-add" class="modal-overlay hidden">
     <div class="modal-box">
@@ -561,8 +624,12 @@
         <input type="text" id="inp-name" placeholder="Ex: SBT, Globo, Filme..." tabindex="0" />
       </div>
       <div class="form-group">
-        <label for="inp-url">Link (.m3u8, .mp4, .mkv, .webm, Drive ou Web)</label>
+        <label for="inp-url">Link do canal ou vídeo — pode colar qualquer tipo</label>
         <input type="url" id="inp-url" placeholder="https://..." tabindex="0" />
+        <div id="inp-url-tipo" style="color:#94a3b8;font-size:.92rem;margin-top:6px;line-height:1.45">
+          Aceita transmissão ao vivo (.m3u8/.mpd), vídeo direto (.mp4, .webm, .mkv…),
+          YouTube (vídeo, lista ou pesquisa, sem anúncios), Google Drive e página web.
+        </div>
       </div>
       <div class="form-group">
         <label for="inp-logo">Link do Logo (Opcional)</label>
@@ -586,8 +653,9 @@
         <input type="text" id="edit-name" tabindex="0" />
       </div>
       <div class="form-group">
-        <label for="edit-url">Link do Canal / Vídeo</label>
+        <label for="edit-url">Link do canal ou vídeo — qualquer tipo</label>
         <input type="url" id="edit-url" tabindex="0" />
+        <div id="edit-url-tipo" style="color:#94a3b8;font-size:.92rem;margin-top:6px;line-height:1.45"></div>
       </div>
       <div class="form-group">
         <label for="edit-logo">Link do Logo</label>
@@ -1059,6 +1127,9 @@
     let currentIndex = 0;
     let editingIndex = null;
     let hlsInstance = null;
+    let dashInstance = null;
+    let dashJsPromise = null;
+    let playToken = 0; // cancela tentativas antigas ao trocar de canal
     let osdTimeout = null;
     let shieldTimer = null;
 
@@ -1173,6 +1244,10 @@
         .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
         .then((data) => {
           const list = Array.isArray(data) ? data : (data && (data.channels || data.canais));
+          // Locadora: secao de perfis (canais.json antigo, sem ela, nao apaga nada)
+          if (data && !Array.isArray(data) && Array.isArray(data.perfis)) {
+            applyRemotePerfis(data.perfis);
+          }
           applyRemoteChannels(list);
         })
         .catch(() => { /* sem internet ou arquivo fora do ar: segue com a lista guardada, em silencio */ })
@@ -1301,19 +1376,92 @@
       }
     }
 
+    // Link do YouTube colado como canal: video unico, lista (playlist),
+    // pesquisa, live, shorts ou pagina de canal. Toca pelo motor sem
+    // anuncios (o mesmo dos canais especiais), nunca pelo player do YouTube.
+    function parseYouTubeUrl(rawUrl) {
+      let u;
+      try { u = new URL(String(rawUrl || '').trim()); } catch (err) { return null; }
+      const host = u.hostname.toLowerCase().replace(/^(www\.|m\.|music\.)/, '');
+      const idOk = (s) => /^[A-Za-z0-9_-]{11}$/.test(s || '');
+      const lista = u.searchParams.get('list') || '';
+      const listaOk = /^[A-Za-z0-9_-]{10,}$/.test(lista) ? lista : '';
+      if (host === 'youtu.be') {
+        const vid = u.pathname.split('/').filter(Boolean)[0] || '';
+        if (idOk(vid)) return { kind: listaOk ? 'playlist' : 'video', videoId: vid, playlistId: listaOk };
+        return null;
+      }
+      if (host !== 'youtube.com' && host !== 'youtube-nocookie.com') return null;
+      const partes = u.pathname.split('/').filter(Boolean);
+      if (partes[0] === 'watch') {
+        const vid = u.searchParams.get('v') || '';
+        if (idOk(vid)) return { kind: listaOk ? 'playlist' : 'video', videoId: vid, playlistId: listaOk };
+        if (listaOk) return { kind: 'playlist', videoId: '', playlistId: listaOk };
+        return null;
+      }
+      if (['shorts', 'live', 'embed', 'v'].includes(partes[0]) && idOk(partes[1])) {
+        return { kind: listaOk ? 'playlist' : 'video', videoId: partes[1], playlistId: listaOk };
+      }
+      if (partes[0] === 'playlist' && listaOk) {
+        return { kind: 'playlist', videoId: '', playlistId: listaOk };
+      }
+      if (partes[0] === 'results' && u.searchParams.get('search_query')) {
+        return { kind: 'busca', termo: u.searchParams.get('search_query') };
+      }
+      if (partes[0] && partes[0].startsWith('@')) {
+        return { kind: 'busca', termo: decodeURIComponent(partes[0].slice(1)).replace(/[-_]+/g, ' ') };
+      }
+      if (['channel', 'c', 'user'].includes(partes[0]) && partes[1]) {
+        return { kind: 'busca', termo: decodeURIComponent(partes[1]).replace(/[-_]+/g, ' ') };
+      }
+      return null;
+    }
+
+    // Detecta o tipo do link pelo endereco, para aceitar qualquer video
+    // que bbnetto adicionar (editor ou botao + Canal), nao so .m3u8.
     function detectStreamType(rawUrl) {
-      const clean = rawUrl.split('?')[0].split('#')[0].toLowerCase();
-      if (clean.endsWith('.m3u8') || rawUrl.toLowerCase().includes('.m3u8')) {
-        return { type: 'hls', label: 'HLS (.m3u8)' };
+      const url = String(rawUrl || '').trim();
+      const clean = url.split('?')[0].split('#')[0].toLowerCase();
+      const yt = parseYouTubeUrl(url);
+      if (yt) {
+        return {
+          type: 'youtube', yt,
+          label: yt.kind === 'playlist' ? 'YouTube — lista de vídeos (sem anúncios)'
+            : yt.kind === 'busca' ? 'YouTube — pesquisa (sem anúncios)'
+            : 'YouTube (sem anúncios)'
+        };
       }
-      if (/\.(mp4|mkv|webm|mov|avi|ogg|m4v|ts)$/.test(clean)) {
+      if (clean.endsWith('.m3u8') || /\.m3u8($|[?&#])/.test(url.toLowerCase())) {
+        return { type: 'hls', label: 'Transmissão ao vivo' };
+      }
+      if (clean.endsWith('.mpd') || /\.mpd($|[?&#])/.test(url.toLowerCase())) {
+        return { type: 'dash', label: 'Transmissão ao vivo (DASH)' };
+      }
+      if (/\.(mp4|mkv|webm|mov|avi|ogg|ogv|m4v|ts|mts|3gp|wmv|flv)$/.test(clean)) {
         const ext = clean.split('.').pop().toUpperCase();
-        return { type: 'direct', label: `Vídeo (.${ext})` };
+        return { type: 'direct', ext, label: `Vídeo direto (.${ext})` };
       }
-      if (rawUrl.includes('drive.google.com/file/d/')) {
+      if (url.includes('drive.google.com/file/d/')) {
         return { type: 'gdrive', label: 'Google Drive' };
       }
-      return { type: 'web', label: 'Player Web' };
+      if (clean.endsWith('.m3u')) {
+        return { type: 'lista-m3u', label: 'Lista de canais (.m3u)' };
+      }
+      // Sem extensao clara: se o endereco tem cara de fluxo de video
+      // (IPTV tipo http://servidor:porta/live/.../123), tenta tocar como
+      // video direto primeiro e, se nao der, abre como pagina web.
+      // Pagina comum de canal (ex.: rdcanais.cc/globose) vai direto
+      // para a pagina, sem espera nem tela preta.
+      let caraDeFluxo = false;
+      try {
+        const u = new URL(url);
+        const caminho = u.pathname.toLowerCase();
+        caraDeFluxo = /(^|\/)(live|stream|video|play|watch|hls|dash)(\/|$)/.test(caminho) ||
+          /\/\d+$/.test(caminho) ||
+          (!!u.port && /^\d+\.\d+\.\d+\.\d+$/.test(u.hostname));
+      } catch (err) {}
+      if (caraDeFluxo) return { type: 'tentar-direto', label: 'Vídeo ou página web' };
+      return { type: 'web', label: 'Página web' };
     }
 
     function showChannelOSD(channel, num, modeText) {
@@ -1336,12 +1484,221 @@
       return rawUrl + sep + 'autoplay=1&muted=0';
     }
 
+    function pararPlayers() {
+      if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
+      if (dashInstance) {
+        try { dashInstance.destroy(); } catch (err) {}
+        dashInstance = null;
+      }
+    }
+
+    // DASH (.mpd): a biblioteca so e baixada quando um canal desses e
+    // sintonizado, para nao pesar a abertura do app.
+    function carregarDashJs() {
+      if (typeof dashjs !== 'undefined') return Promise.resolve();
+      if (!dashJsPromise) {
+        dashJsPromise = new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = 'https://cdn.jsdelivr.net/npm/dashjs@4.7.4/dist/dash.all.min.js';
+          s.onload = () => resolve();
+          s.onerror = () => { dashJsPromise = null; reject(new Error('dashjs')); };
+          document.head.appendChild(s);
+        });
+      }
+      return dashJsPromise;
+    }
+
+    function mostrarVideo() {
+      focusShield.classList.remove('passthrough');
+      iframeEl.classList.add('hidden');
+      iframeEl.src = 'about:blank';
+      videoEl.classList.remove('hidden');
+    }
+
+    // Pagina web dentro do app, sem prender o controle: interacao direta
+    // nos primeiros 8s; depois o foco volta para o app (Voltar sempre resgata).
+    function mostrarPaginaWeb(channel, channelNumber, url, rotulo) {
+      videoEl.pause();
+      videoEl.classList.add('hidden');
+      videoEl.removeAttribute('src');
+      iframeEl.classList.remove('hidden');
+      iframeEl.src = url;
+      focusShield.classList.add('passthrough');
+      clearTimeout(shieldTimer);
+      shieldTimer = setTimeout(() => {
+        focusShield.classList.remove('passthrough');
+        keepFocusOnApp();
+      }, 8000);
+      anchor.focus({ preventScroll: true });
+      showChannelOSD(channel, channelNumber, rotulo);
+    }
+
+    function tocarCanal(channel, channelNumber, urlBruta, profundidade) {
+      const token = ++playToken;
+      const url = String(urlBruta || '').trim();
+      const detected = detectStreamType(url);
+      pararPlayers();
+      clearTimeout(shieldTimer);
+
+      if (detected.type === 'youtube') {
+        sidebar.classList.add('collapsed');
+        openDorama(Object.assign({}, channel, { url }));
+        return;
+      }
+
+      if (detected.type === 'lista-m3u') {
+        // Lista .m3u colada como canal: toca o primeiro canal dela.
+        // (Para importar todos, o botao + M3U continua existindo.)
+        showToast('Abrindo a lista de canais…');
+        fetch(url).then((r) => {
+          if (!r.ok) throw new Error('http ' + r.status);
+          return r.text();
+        }).then((txt) => {
+          if (token !== playToken) return;
+          const lista = parseM3UContent(txt);
+          if (!lista.length || (profundidade || 0) >= 2) {
+            showToast('Essa lista não tinha canal para tocar. Confira o link.');
+            return;
+          }
+          showToast('Tocando o primeiro canal da lista: ' + lista[0].name +
+            '. Para importar todos, use o botão + M3U.');
+          tocarCanal(channel, channelNumber, lista[0].url, (profundidade || 0) + 1);
+        }).catch(() => {
+          if (token === playToken) {
+            showToast('Não consegui baixar essa lista. Confira o link ou use o botão + M3U.');
+          }
+        });
+        keepFocusOnApp();
+        showChannelOSD(channel, channelNumber, detected.label);
+        return;
+      }
+
+      if (detected.type === 'hls') {
+        mostrarVideo();
+        if (typeof Hls !== 'undefined' && Hls.isSupported()) {
+          hlsInstance = new Hls({ enableWorker: true, lowLatencyMode: true });
+          hlsInstance.loadSource(url);
+          hlsInstance.attachMedia(videoEl);
+          hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => {
+            if (token === playToken) videoEl.play().catch(() => {});
+          });
+          hlsInstance.on(Hls.Events.ERROR, (ev, data) => {
+            if (data && data.fatal && token === playToken) {
+              showToast('Essa transmissão não carregou agora. Tente outro canal na lista (OK).');
+            }
+          });
+        } else if (videoEl.canPlayType('application/vnd.apple.mpegurl')) {
+          videoEl.src = url;
+          videoEl.play().catch(() => {});
+        } else {
+          showToast('Não foi possível carregar o player da transmissão. Verifique a internet.');
+        }
+        keepFocusOnApp();
+        showChannelOSD(channel, channelNumber, 'AO VIVO');
+        return;
+      }
+
+      if (detected.type === 'dash') {
+        mostrarVideo();
+        showToast('Carregando a transmissão…');
+        carregarDashJs().then(() => {
+          if (token !== playToken) return;
+          dashInstance = dashjs.MediaPlayer().create();
+          dashInstance.on(dashjs.MediaPlayer.events.ERROR, () => {
+            if (token === playToken) {
+              showToast('Essa transmissão (DASH) não carregou agora. Tente outro canal na lista (OK).');
+            }
+          });
+          dashInstance.initialize(videoEl, url, true);
+        }).catch(() => {
+          if (token === playToken) {
+            showToast('Não consegui carregar o player DASH. Verifique a internet e tente de novo.');
+          }
+        });
+        keepFocusOnApp();
+        showChannelOSD(channel, channelNumber, 'AO VIVO (DASH)');
+        return;
+      }
+
+      if (detected.type === 'direct') {
+        mostrarVideo();
+        videoEl.src = url;
+        videoEl.load();
+        videoEl.play().catch(() => {});
+        if (['MKV', 'AVI', 'WMV', 'FLV', 'TS', 'MTS'].includes(detected.ext)) {
+          // Container nao e garantia: quem manda e o codec dentro dele
+          // e o que a TV sabe decodificar. Tenta tocar e avisa com clareza.
+          const aoErrar = () => {
+            videoEl.removeEventListener('error', aoErrar, true);
+            if (token === playToken) {
+              showToast('Essa TV não conseguiu tocar esse .' + detected.ext.toLowerCase() +
+                ' (depende do formato interno do arquivo). MP4 e WebM tocam em quase toda TV.');
+            }
+          };
+          videoEl.addEventListener('error', aoErrar, true);
+          setTimeout(() => videoEl.removeEventListener('error', aoErrar, true), 15000);
+        }
+        keepFocusOnApp();
+        showChannelOSD(channel, channelNumber, detected.label);
+        return;
+      }
+
+      if (detected.type === 'tentar-direto') {
+        // Sem extensao clara, mas com cara de fluxo: tenta como video
+        // direto; se em 7s nao tocar, abre como pagina web. Nunca
+        // fica tela preta muda.
+        mostrarVideo();
+        showToast('Tentando tocar como vídeo direto…');
+        let resolvido = false;
+        const relogio = setTimeout(() => terminar(false), 7000);
+        function limpar() {
+          clearTimeout(relogio);
+          videoEl.removeEventListener('canplay', aoTocar);
+          videoEl.removeEventListener('error', aoErrar, true);
+        }
+        function terminar(ok) {
+          if (resolvido) return;
+          resolvido = true;
+          limpar();
+          if (token !== playToken) return;
+          if (ok) {
+            videoEl.play().catch(() => {});
+            showChannelOSD(channel, channelNumber, 'Vídeo direto');
+          } else {
+            showToast('Não tocou como vídeo direto — abrindo como página web.');
+            mostrarPaginaWeb(channel, channelNumber, buildAutoplayWebUrl(url),
+              'Página web (segure OK ou ▶/⏸ se pausado)');
+          }
+        }
+        function aoTocar() { terminar(true); }
+        function aoErrar() { terminar(false); }
+        videoEl.addEventListener('canplay', aoTocar);
+        videoEl.addEventListener('error', aoErrar, true);
+        videoEl.src = url;
+        videoEl.load();
+        keepFocusOnApp();
+        showChannelOSD(channel, channelNumber, detected.label);
+        return;
+      }
+
+      if (detected.type === 'gdrive') {
+        const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+        const embedUrl = match ? `https://drive.google.com/file/d/${match[1]}/preview` : url;
+        mostrarPaginaWeb(channel, channelNumber, embedUrl, 'Google Drive');
+        return;
+      }
+
+      mostrarPaginaWeb(channel, channelNumber, buildAutoplayWebUrl(url),
+        'Página web (segure OK ou ▶/⏸ se pausado)');
+    }
+
     function playChannelByIndex(index) {
       if (channels.length === 0) return;
       if (index < 0) index = channels.length - 1;
       if (index >= channels.length) index = 0;
 
       currentIndex = index;
+      closeLocadora();
       const channel = channels[index];
       const channelNumber = index + 1;
 
@@ -1355,88 +1712,7 @@
 
       sidebar.classList.add('collapsed');
       renderChannels();
-      clearTimeout(shieldTimer);
-
-      if (hlsInstance) {
-        hlsInstance.destroy();
-        hlsInstance = null;
-      }
-
-      const url = channel.url.trim();
-      const detected = detectStreamType(url);
-
-      if (detected.type === 'hls') {
-        focusShield.classList.remove('passthrough');
-        iframeEl.classList.add('hidden');
-        iframeEl.src = 'about:blank';
-        videoEl.classList.remove('hidden');
-
-        if (typeof Hls !== 'undefined' && Hls.isSupported()) {
-          hlsInstance = new Hls({ enableWorker: true, lowLatencyMode: true });
-          hlsInstance.loadSource(url);
-          hlsInstance.attachMedia(videoEl);
-          hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => {
-            videoEl.play().catch(() => {});
-          });
-        } else if (videoEl.canPlayType('application/vnd.apple.mpegurl')) {
-          videoEl.src = url;
-          videoEl.play().catch(() => {});
-        } else {
-          showToast('Nao foi possivel carregar o player HLS. Verifique a internet.');
-        }
-        keepFocusOnApp();
-        showChannelOSD(channel, channelNumber, 'AO VIVO');
-
-      } else if (detected.type === 'direct') {
-        focusShield.classList.remove('passthrough');
-        iframeEl.classList.add('hidden');
-        iframeEl.src = 'about:blank';
-        videoEl.classList.remove('hidden');
-
-        videoEl.src = url;
-        videoEl.load();
-        videoEl.play().catch(() => {});
-        keepFocusOnApp();
-        showChannelOSD(channel, channelNumber, detected.label);
-
-      } else if (detected.type === 'gdrive') {
-        videoEl.pause();
-        videoEl.classList.add('hidden');
-        videoEl.removeAttribute('src');
-
-        const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
-        const embedUrl = match ? `https://drive.google.com/file/d/${match[1]}/preview` : url;
-        iframeEl.classList.remove('hidden');
-        iframeEl.src = embedUrl;
-
-        focusShield.classList.add('passthrough');
-        shieldTimer = setTimeout(() => {
-          focusShield.classList.remove('passthrough');
-          keepFocusOnApp();
-        }, 8000);
-
-        anchor.focus({ preventScroll: true });
-        showChannelOSD(channel, channelNumber, 'Google Drive');
-
-      } else {
-        videoEl.pause();
-        videoEl.classList.add('hidden');
-        videoEl.removeAttribute('src');
-
-        iframeEl.classList.remove('hidden');
-        iframeEl.src = buildAutoplayWebUrl(url);
-
-        // Permite interação direta no iframe nos primeiros 8s;
-        // se apertar OK sem digitar número, foca o player interno para dar Play
-        focusShield.classList.add('passthrough');
-        shieldTimer = setTimeout(() => {
-          focusShield.classList.remove('passthrough');
-          keepFocusOnApp();
-        }, 8000);
-
-        anchor.focus({ preventScroll: true });
-        showChannelOSD(channel, channelNumber, 'Player Web (segure OK ou ▶/⏸ se pausado)');
-      }
+      tocarCanal(channel, channelNumber, channel.url, 0);
     }
 
     function nextChannel() {
@@ -1530,6 +1806,7 @@
       document.getElementById('edit-name').value = ch.name;
       document.getElementById('edit-url').value = ch.url;
       document.getElementById('edit-logo').value = ch.logo || '';
+      atualizarDicaTipo('edit-url', 'edit-url-tipo');
       openModal(modalEdit, document.getElementById('edit-name'));
     }
 
@@ -1540,7 +1817,7 @@
 
       channels.forEach((ch, index) => {
         const chNumber = index + 1;
-        const info = isDoramaChannel(ch)
+        const info = ch.tipo === 'youtube-search'
           ? { type: 'doramas', label: (ch.name || 'Vídeos') + ' • sem anúncios' }
           : detectStreamType(ch.url);
 
@@ -1609,11 +1886,34 @@
       }
     }
 
+    // Mostra, em linguagem simples, o tipo do link colado nos modais
+    function atualizarDicaTipo(inputId, dicaId) {
+      const valor = document.getElementById(inputId).value.trim();
+      const dica = document.getElementById(dicaId);
+      if (!valor) {
+        dica.textContent = 'Aceita transmissão ao vivo (.m3u8/.mpd), vídeo direto (.mp4, .webm, .mkv…), ' +
+          'YouTube (vídeo, lista ou pesquisa, sem anúncios), Google Drive e página web.';
+        return;
+      }
+      if (!/^https?:\/\//i.test(valor)) {
+        dica.textContent = 'O link precisa começar com http:// ou https://';
+        return;
+      }
+      const det = detectStreamType(valor);
+      dica.textContent = 'Tipo detectado: ' + det.label +
+        (det.type === 'direct' && ['MKV', 'AVI', 'WMV', 'FLV'].includes(det.ext)
+          ? ' — esse formato depende da TV; MP4 e WebM tocam em quase toda TV.'
+          : '');
+    }
+    document.getElementById('inp-url').addEventListener('input', () => atualizarDicaTipo('inp-url', 'inp-url-tipo'));
+    document.getElementById('edit-url').addEventListener('input', () => atualizarDicaTipo('edit-url', 'edit-url-tipo'));
+
     // Eventos Modal Adicionar
     document.getElementById('btn-open-add').addEventListener('click', () => {
       document.getElementById('inp-name').value = '';
       document.getElementById('inp-url').value = '';
       document.getElementById('inp-logo').value = '';
+      atualizarDicaTipo('inp-url', 'inp-url-tipo');
       openModal(modalAdd, document.getElementById('inp-name'));
     });
 
@@ -1627,6 +1927,7 @@
       const logo = document.getElementById('inp-logo').value.trim();
 
       if (!url) { showToast('Cole o link do canal para salvar.'); document.getElementById('inp-url').focus(); return; }
+      if (!/^https?:\/\//i.test(url)) { showToast('O link precisa começar com http:// ou https://'); document.getElementById('inp-url').focus(); return; }
 
       if (url.toLowerCase().split('?')[0].endsWith('.m3u')) {
         try {
@@ -1678,7 +1979,8 @@
       const newUrl = document.getElementById('edit-url').value.trim();
       const newLogo = document.getElementById('edit-logo').value.trim();
 
-      if (!newUrl) { showToast('O link do canal nao pode ficar vazio.'); document.getElementById('edit-url').focus(); return; }
+      if (!newUrl) { showToast('O link do canal não pode ficar vazio.'); document.getElementById('edit-url').focus(); return; }
+      if (!/^https?:\/\//i.test(newUrl)) { showToast('O link precisa começar com http:// ou https://'); document.getElementById('edit-url').focus(); return; }
 
       channels[editingIndex].name = newName || `Canal ${editingIndex + 1}`;
       channels[editingIndex].url = newUrl;
@@ -1789,6 +2091,7 @@
     // ===== Controle remoto: Voltar / Menu / Guia / Midia (chamados tambem pelo app nativo) =====
     function handleBack() {
       if (doramaState) return doramaBack();
+      if (locadoraState) return locadoraBack();
       const modal = openModalEl();
       if (modal) {
         if (modal === modalEdit) document.getElementById('btn-cancel-edit').click();
@@ -1812,6 +2115,7 @@
     }
 
     function handleMenu() {
+      if (locadoraState && !doramaState) return locadoraBack();
       if (doramaState) {
         if (doramaState.mode === 'tocando') showDoramaLista(true);
         else doramaBack();
@@ -1834,8 +2138,10 @@
       if (!videoEl.classList.contains('hidden')) {
         if (videoEl.paused) videoEl.play().catch(() => {});
         else videoEl.pause();
-        if (channels[currentIndex]) {
+        if (!locadoraState && channels[currentIndex]) {
           showChannelOSD(channels[currentIndex], currentIndex + 1, videoEl.paused ? 'PAUSADO' : 'AO VIVO');
+        } else if (locadoraState) {
+          showToast(videoEl.paused ? '⏸ Pausado — OK continua' : '▶ Tocando');
         }
       } else if (!iframeEl.classList.contains('hidden')) {
         // Entrega o foco ao player web para dar play; Voltar (nativo) sempre resgata.
@@ -1851,6 +2157,16 @@
     }
 
     function handleMedia(action) {
+      if (locadoraState && !doramaState && locadoraState.nivel === 'tocando') {
+        if (action === 'playpause' || action === 'play' || action === 'pause' || action === 'stop') {
+          if (!videoEl.classList.contains('hidden')) {
+            if (action === 'pause' || action === 'stop') videoEl.pause();
+            else if (action === 'play') videoEl.play().catch(() => {});
+            else if (videoEl.paused) videoEl.play().catch(() => {}); else videoEl.pause();
+          } else togglePlayPause();
+        }
+        return true;
+      }
       if (doramaState) {
         if (action === 'playpause') { if (doramaState.mode === 'tocando') doramaPlayPause(); }
         else if (action === 'play') { if (doramaState.mode === 'tocando') doramaPlayPause(true); }
@@ -1871,6 +2187,7 @@
     window.__tvBack = handleBack;
     window.__tvMenu = handleMenu;
     window.__tvGuide = () => {
+      if (locadoraState && !doramaState) return locadoraBack();
       if (doramaState) { if (doramaState.mode === 'tocando') showDoramaLista(true); return true; }
       if (!isAnyModalOpen()) toggleSidebar(true);
       return true;
@@ -1885,8 +2202,11 @@
 
     videoEl.addEventListener('error', () => {
       if (doramaState) return;
+      const atual = channels[currentIndex];
+      const tipo = atual ? detectStreamType(atual.url).type : '';
+      if (tipo === 'tentar-direto' || tipo === 'dash') return; // ja tem aviso proprio
       if (!videoEl.classList.contains('hidden') && videoEl.src) {
-        showToast('Esse canal nao carregou. Tente outro na lista (OK).');
+        showToast('Esse canal não carregou. Tente outro na lista (OK).');
       }
     }, true);
 
@@ -1929,6 +2249,63 @@
           return;
         }
         return; // digitar, Enter em botao (clique nativo) etc.
+      }
+
+      // ----- Locadora da Familia: perfis -> prateleira -> filme -----
+      if (locadoraState && !doramaState) {
+        if (key === 'Escape' || key === 'BrowserBack' || key === 'GoBack' || key === 'Backspace') {
+          e.preventDefault(); e.stopPropagation(); handleBack(); return;
+        }
+        if (key === 'ContextMenu' || key === 'm' || key === 'M') {
+          e.preventDefault(); e.stopPropagation(); handleMenu(); return;
+        }
+        if (key === 'MediaPlayPause' || key === 'MediaPlay' || key === 'MediaPause' || key === 'MediaStop') {
+          e.preventDefault(); e.stopPropagation();
+          handleMedia(key === 'MediaPlay' ? 'play' : key === 'MediaPause' || key === 'MediaStop' ? 'pause' : 'playpause');
+          return;
+        }
+        if (/^[0-9]$/.test(key)) { e.preventDefault(); e.stopPropagation(); return; }
+        if (locadoraState.nivel !== 'tocando') {
+          if (key.startsWith('Arrow')) {
+            e.preventDefault(); e.stopPropagation();
+            spatialMove(key.slice(5).toLowerCase(), locadoraPanel);
+            return;
+          }
+          if (key === 'Tab') {
+            e.preventDefault();
+            spatialMove(e.shiftKey ? 'up' : 'down', locadoraPanel);
+            return;
+          }
+          if ((key === 'Enter' || key === 'Select' || key === 'OK') && !e.repeat) {
+            const cards = Array.from(locadoraGrid.querySelectorAll('.perfil-card, .filme-card'));
+            const i = cards.indexOf(active);
+            if (i >= 0) {
+              e.preventDefault(); e.stopPropagation();
+              if (locadoraState.nivel === 'perfis') openLocadoraPerfil(i);
+              else playLocadoraItem(i);
+            }
+            return;
+          }
+          return;
+        }
+        // filme tocando (fora do YouTube): setas andam, OK curto volta a prateleira
+        if (key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); locadoraSeek(10); return; }
+        if (key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); locadoraSeek(-10); return; }
+        if (key === 'ArrowUp' || key === 'ArrowDown' || key === 'ChannelUp' || key === 'ChannelDown') {
+          e.preventDefault(); e.stopPropagation(); return;
+        }
+        if (key === ' ') { e.preventDefault(); e.stopPropagation(); togglePlayPause(); return; }
+        if (key === 'Enter' || key === 'Select' || key === 'OK') {
+          e.preventDefault(); e.stopPropagation();
+          if (!e.repeat) {
+            okHoldFired = false;
+            clearTimeout(okHoldTimer);
+            okHoldTimer = setTimeout(() => { okHoldFired = true; togglePlayPause(); }, 650);
+          }
+          return;
+        }
+        if (key === 'Tab') { e.preventDefault(); locadoraBack(); return; }
+        return;
       }
 
       // ----- Canal Doramas: grade de episodios ou episodio tocando -----
@@ -2028,9 +2405,9 @@
           const dir = key.slice(5).toLowerCase();
           const cards = Array.from(channelListEl.querySelectorAll('.channel-card'));
           const cardIdx = cards.indexOf(active);
-          const inHeader = active && active.classList.contains('btn-top');
+          const inHeader = active && (active.classList.contains('btn-top') || active.id === 'btn-locadora');
           if (dir === 'down' && inHeader) { focusCard(currentIndex); return; }
-          if (dir === 'up' && cardIdx === 0) { document.getElementById('btn-open-add').focus(); return; }
+          if (dir === 'up' && cardIdx === 0) { document.getElementById('btn-locadora').focus(); return; }
           if (dir === 'right' && cardIdx >= 0) { openEditModal(cardIdx); return; }
           if (dir === 'left' && cardIdx >= 0) return; // beco evitado: fica no canal
           spatialMove(dir, sidebar);
@@ -2119,6 +2496,13 @@
         }
         return;
       }
+      if (locadoraState) {
+        if (locadoraState.nivel === 'tocando') {
+          e.preventDefault(); e.stopPropagation();
+          locadoraBack(); // OK curto: volta para a prateleira
+        }
+        return;
+      }
       if (isSidebarOpen()) {
         const cards = Array.from(channelListEl.querySelectorAll('.channel-card'));
         const cardIdx = cards.indexOf(document.activeElement);
@@ -2142,6 +2526,209 @@
     });
 
 
+    // ===== Locadora da Familia: pasta/prateleira de cada membro =====
+    // Os perfis vem da secao "perfis" do canais.json (bbnetto cadastra no
+    // editor do PC). canais.json antigo, sem a secao, nao apaga nada; app
+    // antigo ignora a secao nova. Os canais da mae nao mudam.
+    const LOCADORA_STORAGE_KEY = 'i9tv_locadora_perfis_v1';
+    const locadoraPanel = document.getElementById('locadora-panel');
+    const locadoraGrid = document.getElementById('locadora-grid');
+    const locadoraStatus = document.getElementById('locadora-status');
+    let locadoraState = null; // {nivel:'perfis'|'grade'|'tocando', perfilIdx, itemIdx}
+    let locadoraPerfis = sanitizePerfis(null);
+    try {
+      const guardados = sanitizePerfis(JSON.parse(localStorage.getItem(LOCADORA_STORAGE_KEY) || 'null'));
+      if (guardados) locadoraPerfis = guardados;
+    } catch (err) {}
+
+    function sanitizePerfis(list) {
+      if (!Array.isArray(list)) {
+        return [{ id: 'perfil-mamae', nome: 'Mamãe', avatar: '💖', cor: '#ff7eb6', itens: [] }];
+      }
+      return list.filter((pf) => pf && typeof pf.nome === 'string' && pf.nome.trim())
+        .map((pf, i) => ({
+          id: String(pf.id || ('perfil-' + (i + 1))),
+          nome: pf.nome.trim(),
+          avatar: typeof pf.avatar === 'string' ? pf.avatar.trim() : '',
+          cor: /^#[0-9a-fA-F]{3,8}$/.test(pf.cor || '') ? pf.cor : '#7c3aed',
+          itens: (Array.isArray(pf.itens) ? pf.itens : [])
+            .filter((it) => it && typeof it.url === 'string' && /^https?:\/\//i.test(it.url.trim()))
+            .map((it) => ({
+              titulo: String(it.titulo || 'Vídeo pedido').trim() || 'Vídeo pedido',
+              url: it.url.trim(),
+              capa: typeof it.capa === 'string' ? it.capa.trim() : '',
+              pedidoPor: typeof it.pedidoPor === 'string' ? it.pedidoPor.trim() : '',
+              pedidoEm: typeof it.pedidoEm === 'string' ? it.pedidoEm.trim() : ''
+            }))
+        }));
+    }
+
+    function applyRemotePerfis(raw) {
+      const perfis = sanitizePerfis(raw);
+      locadoraPerfis = perfis;
+      try { localStorage.setItem(LOCADORA_STORAGE_KEY, JSON.stringify(perfis)); } catch (err) {}
+      if (locadoraState && locadoraState.nivel !== 'tocando' && !doramaState) {
+        if (locadoraState.nivel === 'grade' && perfis[locadoraState.perfilIdx]) renderLocadoraGrade();
+        else renderLocadoraPerfis();
+      }
+    }
+
+    function openLocadora() {
+      closeDorama();
+      sidebar.classList.add('collapsed');
+      locadoraState = { nivel: 'perfis', perfilIdx: 0, itemIdx: 0 };
+      renderLocadoraPerfis();
+    }
+
+    function closeLocadora() {
+      locadoraState = null;
+      locadoraPanel.classList.add('hidden');
+    }
+
+    function renderLocadoraPerfis() {
+      if (!locadoraState) return;
+      locadoraState.nivel = 'perfis';
+      locadoraPanel.classList.remove('hidden');
+      document.getElementById('locadora-title').textContent = '📼 Locadora da Família';
+      document.getElementById('locadora-sub').textContent = 'cada um tem a sua prateleira — escolha o nome';
+      locadoraStatus.textContent = locadoraPerfis.length
+        ? 'Quem vai assistir? Escolha com as setas e aperte OK.'
+        : 'Ainda não há ninguém cadastrado. Peça para o bbnetto cadastrar a família no editor do PC. 🙂';
+      locadoraGrid.innerHTML = '';
+      locadoraPerfis.forEach((pf, i) => {
+        const card = document.createElement('button');
+        card.className = 'perfil-card focusable';
+        card.tabIndex = 0;
+        const av = document.createElement('div');
+        av.className = 'perfil-avatar';
+        av.style.background = pf.cor;
+        av.textContent = pf.avatar || pf.nome.charAt(0).toUpperCase();
+        const nome = document.createElement('div');
+        nome.className = 'perfil-nome';
+        nome.textContent = pf.nome;
+        const qtd = document.createElement('div');
+        qtd.className = 'perfil-qtd';
+        qtd.textContent = pf.itens.length === 1 ? '1 filme na prateleira'
+          : pf.itens.length + ' filmes na prateleira';
+        card.appendChild(av); card.appendChild(nome); card.appendChild(qtd);
+        card.addEventListener('click', () => openLocadoraPerfil(i));
+        locadoraGrid.appendChild(card);
+      });
+      const cards = locadoraGrid.querySelectorAll('.perfil-card');
+      const alvo = cards[Math.min(locadoraState.perfilIdx || 0, Math.max(0, cards.length - 1))];
+      if (alvo) { alvo.focus(); alvo.scrollIntoView({ block: 'nearest' }); }
+      else anchor.focus({ preventScroll: true });
+    }
+
+    function openLocadoraPerfil(i) {
+      if (!locadoraPerfis[i]) return;
+      locadoraState.perfilIdx = i;
+      locadoraState.itemIdx = 0;
+      renderLocadoraGrade();
+    }
+
+    function locadoraCapa(item) {
+      if (item.capa) return item.capa;
+      const yt = parseYouTubeUrl(item.url);
+      if (yt && yt.videoId) return 'https://i.ytimg.com/vi/' + yt.videoId + '/hq720.jpg';
+      return '';
+    }
+
+    function renderLocadoraGrade() {
+      if (!locadoraState) return;
+      const pf = locadoraPerfis[locadoraState.perfilIdx];
+      if (!pf) { renderLocadoraPerfis(); return; }
+      locadoraState.nivel = 'grade';
+      locadoraPanel.classList.remove('hidden');
+      document.getElementById('locadora-title').textContent =
+        '📼 Prateleira de ' + pf.nome;
+      document.getElementById('locadora-sub').textContent = 'pedidos de ' + pf.nome + ' • sem anúncios no YouTube';
+      locadoraStatus.textContent = pf.itens.length
+        ? pf.itens.length + (pf.itens.length === 1 ? ' filme — escolha com as setas e aperte OK'
+                                                   : ' filmes — escolha com as setas e aperte OK')
+        : 'A prateleira de ' + pf.nome + ' ainda está vazia. 🙂 Peça um filme, série ou clipe para o bbnetto ' +
+          'que ele coloca aqui pelo editor do PC.';
+      locadoraGrid.innerHTML = '';
+      pf.itens.forEach((item, i) => {
+        const card = document.createElement('button');
+        card.className = 'filme-card focusable';
+        card.tabIndex = 0;
+        const capa = locadoraCapa(item);
+        if (capa) {
+          const img = document.createElement('img');
+          img.alt = ''; img.loading = 'lazy';
+          img.onerror = () => { img.onerror = null; img.src = fallbackLogo; };
+          img.src = capa;
+          card.appendChild(img);
+        } else {
+          const sem = document.createElement('div');
+          sem.className = 'filme-sem-capa';
+          sem.style.background = pf.cor;
+          sem.textContent = '📼';
+          card.appendChild(sem);
+        }
+        const t = document.createElement('div');
+        t.className = 'd-titulo';
+        t.textContent = item.titulo;
+        const meta = document.createElement('div');
+        meta.className = 'd-meta';
+        meta.textContent = [detectStreamType(item.url).label,
+          item.pedidoPor ? 'pedido por ' + item.pedidoPor : '',
+          item.pedidoEm || ''].filter(Boolean).join(' • ');
+        card.appendChild(t); card.appendChild(meta);
+        card.addEventListener('click', () => playLocadoraItem(i));
+        locadoraGrid.appendChild(card);
+      });
+      const cards = locadoraGrid.querySelectorAll('.filme-card');
+      const alvo = cards[Math.min(locadoraState.itemIdx || 0, Math.max(0, cards.length - 1))];
+      if (alvo) { alvo.focus(); alvo.scrollIntoView({ block: 'nearest' }); }
+      else anchor.focus({ preventScroll: true });
+    }
+
+    function showLocadoraGrade() {
+      // Volta do filme para a prateleira, parando o player.
+      pararPlayers();
+      try { videoEl.pause(); } catch (err) {}
+      iframeEl.classList.add('hidden');
+      iframeEl.src = 'about:blank';
+      focusShield.classList.remove('passthrough');
+      clearTimeout(shieldTimer);
+      renderLocadoraGrade();
+    }
+
+    function playLocadoraItem(i) {
+      const pf = locadoraPerfis[locadoraState.perfilIdx];
+      const item = pf && pf.itens[i];
+      if (!item) return;
+      locadoraState.itemIdx = i;
+      locadoraState.nivel = 'tocando';
+      locadoraPanel.classList.add('hidden');
+      sidebar.classList.add('collapsed');
+      // Qualquer link: YouTube sem anuncios, transmissao, video direto,
+      // Drive ou pagina web — o mesmo motor dos canais.
+      tocarCanal({ id: 'locadora', name: item.titulo, logo: locadoraCapa(item), url: item.url },
+                 '📼', item.url, 0);
+    }
+
+    function locadoraSeek(seg) {
+      if (!videoEl.classList.contains('hidden') && isFinite(videoEl.duration)) {
+        videoEl.currentTime = Math.max(0, Math.min(videoEl.duration, videoEl.currentTime + seg));
+      }
+    }
+
+    function locadoraBack() {
+      if (!locadoraState) return false;
+      if (locadoraState.nivel === 'tocando') { showLocadoraGrade(); return true; }
+      if (locadoraState.nivel === 'grade') { renderLocadoraPerfis(); return true; }
+      closeLocadora();
+      toggleSidebar(true);
+      const btn = document.getElementById('btn-locadora');
+      if (btn) btn.focus();
+      return true;
+    }
+
+    document.getElementById('btn-locadora').addEventListener('click', openLocadora);
+
     // ===== Canal Doramas: motor sem anuncios do i9 YouTube =====
     // Busca a pesquisa nas fontes publicas (Invidious/Piped, com reserva
     // entre instancias) e toca o fluxo direto no player proprio.
@@ -2164,16 +2751,19 @@
     function isDoramaChannel(ch) {
       if (!ch) return false;
       if (ch.tipo === 'youtube-search') return true;
-      return typeof ch.url === 'string' && /youtube\.com\/results\?/.test(ch.url) &&
-        /search_query=/.test(ch.url);
+      // Qualquer link do YouTube adicionado como canal (video, lista,
+      // pesquisa, live, shorts, pagina de canal) usa o motor sem anuncios.
+      return typeof ch.url === 'string' && !!parseYouTubeUrl(ch.url);
     }
     function doramaTermo(ch) {
       if (ch.termo) return ch.termo;
+      const yt = parseYouTubeUrl(ch.url || '');
+      if (yt && yt.termo) return yt.termo;
       try {
         const q = new URL(ch.url).searchParams.get('search_query');
         if (q) return q;
       } catch (err) {}
-      return 'doramas dublados em portugues';
+      return ch.name || 'videos';
     }
     function isDoramaListaOpen() {
       return !!(doramaState && doramaState.mode === 'lista');
@@ -2233,7 +2823,7 @@
           .slice(0, 3);
       }).catch(() => []);
     }
-    function doramaBuscarPlaylistFonte(fonte, playlist) {
+    function doramaBuscarPlaylistFonte(fonte, playlist, duracaoMinima) {
       const url = fonte.tipo === 'invidious'
         ? fonte.base + '/api/v1/playlists/' + encodeURIComponent(playlist)
         : fonte.base + '/playlists/' + encodeURIComponent(playlist);
@@ -2249,7 +2839,9 @@
             return m ? { id: m[1], titulo: v.title || 'Capítulo', canal: v.uploaderName || '', duracao: v.duration || 0 } : null;
           }).filter(Boolean);
         }
-        videos = videos.filter((v) => v.duracao >= 900);
+        // Canais especiais cortam clipes curtos; lista colada por
+        // bbnetto entra inteira, do jeito que ele montou.
+        videos = videos.filter((v) => v.duracao >= (duracaoMinima || 0));
         if (!videos.length) throw new Error('playlist vazia');
         return videos;
       });
@@ -2287,7 +2879,8 @@
       // Playlists primeiro (capitulos na ordem, series em sequencia), depois
       // buscas filtradas por autor (series sem playlist boa); a busca geral
       // filtrada pelo autor do canal e a reserva. Sem repetir episodio.
-      const umaPlaylist = (pid) => comDescobertas((f) => doramaBuscarPlaylistFonte(f, pid));
+      const duracaoMinima = channel && channel.tipo === 'youtube-search' ? 900 : 0;
+      const umaPlaylist = (pid) => comDescobertas((f) => doramaBuscarPlaylistFonte(f, pid, duracaoMinima));
       const umaBusca = (b) => comDescobertas((f) => doramaBuscarFonte(f, b.termo, b.autor));
       const tarefas = playlists.map((pid) => umaPlaylist(pid).catch(() => []))
         .concat(buscas.map((b) => umaBusca(b).catch(() => [])));
@@ -2307,11 +2900,13 @@
 
     function openDorama(channel) {
       const termo = doramaTermo(channel);
+      const yt = parseYouTubeUrl(channel.url || '');
+      const generico = channel.tipo !== 'youtube-search'; // link colado por bbnetto
       const token = (doramaState ? doramaState.token : 0) + 1;
-      doramaState = { mode: 'lista', videos: [], index: 0, tentados: {}, falhas: 0, token, termo, nome: channel.name || 'Doramas' };
+      doramaState = { mode: 'lista', videos: [], index: 0, tentados: {}, falhas: 0, token, termo, nome: channel.name || 'Vídeos', generico };
       doramaTocandoOk = false;
       doramaSeparado = false;
-      if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
+      pararPlayers();
       iframeEl.classList.add('hidden');
       iframeEl.src = 'about:blank';
       videoEl.pause();
@@ -2319,16 +2914,30 @@
       focusShield.classList.remove('passthrough');
       clearTimeout(shieldTimer);
       doramaPanel.classList.remove('hidden');
-      showChannelOSD(channel, currentIndex + 1, (channel.name || 'Doramas') + ' • sem anúncios');
+      showChannelOSD(channel, currentIndex + 1, (channel.name || 'Vídeos') + ' • sem anúncios');
       const ehNovelas = channel.id === 'ch-novelas-turcas' || /amor de novo/i.test(termo);
       document.getElementById('dorama-title').textContent =
-        (channel.icone || (ehNovelas ? '🌙' : '💖')) + ' ' + (channel.name || 'Doramas');
+        (channel.icone || (generico ? '📺' : ehNovelas ? '🌙' : '💖')) + ' ' + (channel.name || 'Vídeos');
       document.getElementById('dorama-sub').textContent =
         channel.subtitulo ||
-        (ehNovelas ? 'Amor de Novo • dublada • sem anúncios'
+        (generico ? 'YouTube • sem anúncios'
+        : ehNovelas ? 'Amor de Novo • dublada • sem anúncios'
         : 'YOUKU • Onde a Máscara Termina + Insubstituível • dublados • sem anúncios');
 
-      const cacheChave = (channel.id || '') + '|' + termo;
+      // Video unico do YouTube: toca direto, sem passar pela grade.
+      // (Se nao tocar, cai na grade com esse video para tentar de novo.)
+      if (yt && yt.kind === 'video' && yt.videoId) {
+        doramaState.videos = [{ id: yt.videoId, titulo: channel.name || 'Vídeo do YouTube', canal: 'YouTube', duracao: 0 }];
+        renderDoramaGrid();
+        doramaAssistir(0, true);
+        return;
+      }
+      // Lista (playlist) colada: grade com os videos dela, na ordem.
+      const canalBusca = (yt && yt.playlistId && !channel.playlists && !channel.playlist)
+        ? Object.assign({}, channel, { playlists: [yt.playlistId] })
+        : channel;
+
+      const cacheChave = (channel.id || '') + '|' + termo + '|' + (channel.url || '');
       if (doramaCache && doramaCache.termo === cacheChave &&
           Date.now() - doramaCache.em < 30 * 60 * 1000) {
         doramaState.videos = doramaCache.videos;
@@ -2337,9 +2946,9 @@
       }
       doramaStatus.textContent = 'Procurando ' + doramaState.nome.toLowerCase() + '…';
       doramaGrid.innerHTML = '';
-      doramaBuscar(termo, channel).then((videos) => {
+      doramaBuscar(termo, canalBusca).then((videos) => {
         if (!doramaState || doramaState.token !== token) return;
-        doramaState.videos = videos.slice(0, (channel.playlist || channel.playlists || channel.buscas) ? 250 : 40);
+        doramaState.videos = videos.slice(0, (canalBusca.playlist || canalBusca.playlists || canalBusca.buscas) ? 250 : 40);
         doramaCache = { termo: cacheChave, videos: doramaState.videos, em: Date.now() };
         renderDoramaGrid();
       }).catch(() => {
@@ -2355,7 +2964,9 @@
       if (!doramaState) return;
       const videos = doramaState.videos;
       doramaStatus.textContent = videos.length
-        ? videos.length + (doramaState.nome === 'Novelas Turcas'
+        ? videos.length + (doramaState.generico
+            ? ' vídeos — escolha com as setas e aperte OK'
+            : doramaState.nome === 'Novelas Turcas'
             ? ' capítulos dublados — escolha com as setas e aperte OK'
             : ' episódios dublados — escolha com as setas e aperte OK')
         : 'Nada encontrado agora. Aperte Voltar e tente de novo daqui a pouco.';
@@ -2408,11 +3019,13 @@
 
     function doramaBack() {
       if (!doramaState) return false;
-      if (doramaState.mode === 'tocando') {
+      const daLocadora = !!locadoraState;
+      if (doramaState.mode === 'tocando' && !(daLocadora && doramaState.videos.length <= 1)) {
         showDoramaLista(true); // do episodio volta para a lista de doramas
         return true;
       }
-      closeDorama();           // da lista volta para os canais
+      closeDorama();           // da lista volta para os canais (ou prateleira)
+      if (daLocadora) { showLocadoraGrade(); return true; }
       toggleSidebar(true);
       return true;
     }
@@ -2513,7 +3126,7 @@
         videoEl.addEventListener('error', aoErrar, true);
         if (doramaSeparado) audioEl.addEventListener('error', aoErrar, true);
 
-        if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
+        pararPlayers();
         iframeEl.classList.add('hidden');
         videoEl.classList.remove('hidden');
         if (plano.hls) {
@@ -2669,6 +3282,7 @@
     }
     videoEl.addEventListener('ended', () => {
       if (doramaState && doramaState.mode === 'tocando' && doramaTocandoOk) {
+        if (doramaState.videos.length <= 1) { showDoramaLista(false); return; }
         const i = doramaProximoIndice(1);
         if (i >= 0) doramaAssistir(i);
         else showDoramaLista(false);
