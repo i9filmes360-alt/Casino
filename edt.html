@@ -1721,6 +1721,20 @@ function candidatoComGuardados(remoto){
   if (adicoesLocais) mesclarFonteNoCandidato(candidato, adicoesLocais, true);
   return candidato;
 }
+// A decisão "já está na prateleira" só pode vir da lista viva buscada do
+// GitHub no momento de publicar -- nunca do rascunho nem da tela local,
+// onde o filme pode ter sido adicionado numa tentativa que não publicou.
+function filmeJaNaListaViva(remoto, operacao){
+  if (!remoto || !Array.isArray(remoto.perfis)) return false;
+  var perfil = remoto.perfis.filter(function(pf){
+    return pf && ((operacao.perfilId && pf.id === operacao.perfilId) ||
+      chaveTextoSimples(pf.nome) === chaveTextoSimples(operacao.perfilNome));
+  })[0];
+  if (!perfil || !Array.isArray(perfil.itens)) return false;
+  return perfil.itens.some(function(item){
+    return item && chaveTextoSimples(item.url) === chaveTextoSimples(operacao.item.url);
+  });
+}
 function aplicarPedidoSimples(candidato, operacao){
   var perfil = candidato.perfis.filter(function(pf){
     return (operacao.perfilId && pf.id === operacao.perfilId) ||
@@ -1858,16 +1872,26 @@ function publicarSimples(){
         }
         var remoto = info.remoto || {canais: canais, perfis: perfis};
         registrarListaRemotaSimples(remoto);
+        // Dedupe honesto: só a lista viva (info.remoto, vinda da API agora)
+        // decide se o filme já está nas TVs. O candidato abaixo mescla
+        // rascunho e tela local, então ele NÃO serve para essa decisão --
+        // filme só no rascunho ainda precisa ser publicado de verdade.
+        var jaNaViva = filmeJaNaListaViva(info.remoto, operacao);
         var candidato = candidatoComGuardados(remoto);
         if (!candidato.canais.length) {
           throw {mensagemSimples: 'A lista que está no ar veio sem canais, então não publiquei nada ' +
                                   'para não quebrar o app. Abra as Opções avançadas e confira a lista.'};
         }
-        var resultado = aplicarPedidoSimples(candidato, operacao);
-        if (resultado.jaExistia) {
+        aplicarPedidoSimples(candidato, operacao);
+        if (jaNaViva && JSON.stringify(candidato) === JSON.stringify(remoto)) {
+          // Já estava na lista viva e nada mais pendente: não duplica.
           concluirPublicacaoSimples(candidato, operacao, true);
           return null;
         }
+        // Se não estava na viva (mesmo que estivesse no rascunho), publica
+        // de verdade; o sucesso só é dito depois da confirmação da API.
+        // Se já estava na viva mas há outras pendências do rascunho no
+        // candidato, publica essas pendências e aí sim diz que já estava.
         var corpo = {
           message: 'Posta filme para ' + operacao.perfilNome + ' pelo editor TV Mae',
           content: textoParaBase64(JSON.stringify(candidato, null, 2) + '\n')
@@ -1885,7 +1909,7 @@ function publicarSimples(){
           }
           if (!r.ok) throw {status: r.status, etapa: 'publicar'};
           return r.json().catch(function(){ return {}; }).then(function(){
-            concluirPublicacaoSimples(candidato, operacao, false);
+            concluirPublicacaoSimples(candidato, operacao, jaNaViva);
           });
         });
       });
