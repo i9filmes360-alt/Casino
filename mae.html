@@ -593,7 +593,7 @@
       {
         id: 'ch-6',
         name: 'SBT',
-        url: 'https://rdcanais.cc/sbt',
+        url: 'https://d1jvs4svzaqp8n.cloudfront.net/indexMobile.m3u8',
         logo: 'https://logocanais.pics/imagens/sbt.png'
       }
     ];
@@ -614,6 +614,13 @@
     channels.forEach((ch) => {
       if (ch.id === 'ch-2' && /rdcanais\.cc\/globose/.test(ch.url)) {
         ch.url = 'https://rdcanais.cc/record';
+      }
+    });
+    // SBT: pagina do rdcanais tem camada de anuncio (1o clique abre cassino);
+    // troca listas salvas antigas pelo stream HLS direto, que toca sem clique
+    channels.forEach((ch) => {
+      if (ch.id === 'ch-6' && /rdcanais\.(cc|pro)\/sbt/.test(ch.url)) {
+        ch.url = 'https://d1jvs4svzaqp8n.cloudfront.net/indexMobile.m3u8';
       }
     });
     let currentIndex = 0;
