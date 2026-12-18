@@ -1,991 +1,1007 @@
 {
- "canais": [
-  {
-   "id": "ch-1",
-   "logo": "https://logocanais.pics/imagens/globo.png",
-   "name": "Globo SE",
-   "url": "https://rdcanais.cc/globose"
-  },
-  {
-   "id": "ch-2",
-   "logo": "https://logocanais.pics/imagens/record.png",
-   "name": "Record",
-   "url": "https://rdcanais.cc/record"
-  },
-  {
-   "id": "ch-3",
-   "logo": "https://logocanais.pics/imagens/band.png",
-   "name": "Band",
-   "url": "https://rdcanais.cc/band"
-  },
-  {
-   "id": "ch-4",
-   "logo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT0h6cJLfhBP79BKgydZv0TjNfiZok7AgRAY70_VK79WQ&s",
-   "name": "TV Brasil Angola",
-   "url": "https://video10.logicahost.com.br/tvbrasilangola/tvbrasilangola/chunklist_w146401506.m3u8"
-  },
-  {
-   "id": "ch-5",
-   "logo": "https://toquetec.com.br/wp-content/uploads/2026/06/Design-sem-nome-2026-06-08T174717.717-1024x683.jpg",
-   "name": "Tela Brasil",
-   "url": "https://stmv.webtvninjas.com.br/mailson6054/mailson6054/playlist.m3u8"
-  },
-  {
-   "id": "ch-6",
-   "logo": "https://logocanais.pics/imagens/sbt.png",
-   "name": "SBT",
-   "url": "https://d1jvs4svzaqp8n.cloudfront.net/indexMobile.m3u8"
-  },
-  {
-   "id": "ch-doramas",
-   "logo": "https://yt3.ggpht.com/jocSy_pg474X_tuQLSX3F86jdKPrbcXc9L3wQ-p6eiWiDrgMP-86cqtVpLFUO3qDhwJgFli_=s176-c-k-c0x00ffffff-no-rj-mo",
-   "name": "Doramas",
-   "url": "https://www.youtube.com/results?search_query=YOUKU+Portuguese+DUBLADO+EP",
-   "tipo": "youtube-search",
-   "termo": "YOUKU Portuguese DUBLADO EP",
-   "playlists": [
-    "PLJQu4a1LGQbg",
-    "PLIiTIj9yzFn8"
-   ],
-   "autor": "YOUKU Portuguese"
-  },
-  {
-   "id": "ch-novelas-turcas",
-   "logo": "https://yt3.ggpht.com/22Zoqf4OC9_UAxQr-ipaccpyGDLVmZ4EEwFqYiHcQeN1Xbh-qUQsVGvoIQfk1MDutX0O95Z9=s176-c-k-c0x00ffffff-no-rj-mo",
-   "name": "Novelas Turcas",
-   "url": "https://www.youtube.com/results?search_query=Amor+de+Novo+episodio+dublagem+portugues",
-   "tipo": "youtube-search",
-   "termo": "Amor de Novo episodio dublagem portugues",
-   "playlist": "PL0KXPp58EtRFYxxab_2Z9kCXz9d2V0328",
-   "autor": "Amor de Novo"
-  },
-  {
-   "id": "ch-jeannie",
-   "logo": "https://i.ytimg.com/vi/BoYfvL03Tg0/hqdefault.jpg",
-   "name": "Jeannie é um Gênio",
-   "url": "https://www.youtube.com/results?search_query=Jeannie+%C3%A9+um+G%C3%AAnio+epis%C3%B3dio+completo+dublado",
-   "tipo": "youtube-search",
-   "termo": "Jeannie é um Gênio episódio completo dublado",
-   "icone": "📺",
-   "buscas": [
+  "canais": [
     {
-     "termo": "Jeannie é um Gênio episódio completo dublado",
-     "autor": "Minha Série Antiga"
+      "id": "ch-1",
+      "logo": "https://logocanais.pics/imagens/globo.png",
+      "name": "Globo SE",
+      "url": "https://rdcanais.cc/globose"
     },
     {
-     "termo": "Jeannie é um Gênio 1965 dublado",
-     "autor": "Minha Série Antiga"
+      "id": "ch-2",
+      "logo": "https://logocanais.pics/imagens/record.png",
+      "name": "Record",
+      "url": "https://rdcanais.cc/record"
     },
     {
-     "termo": "Minha Série Antiga Jeannie",
-     "autor": "Minha Série Antiga"
+      "id": "ch-3",
+      "logo": "https://logocanais.pics/imagens/band.png",
+      "name": "Band",
+      "url": "https://rdcanais.cc/band"
     },
     {
-     "termo": "Jeannie é um Gênio Parte dublado",
-     "autor": "Minha Série Antiga"
+      "id": "ch-4",
+      "logo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT0h6cJLfhBP79BKgydZv0TjNfiZok7AgRAY70_VK79WQ&s",
+      "name": "TV Brasil Angola",
+      "url": "https://video10.logicahost.com.br/tvbrasilangola/tvbrasilangola/chunklist_w146401506.m3u8"
     },
     {
-     "termo": "Jeannie é um Gênio 01x08",
-     "autor": "PedroLuisAngeloBini"
+      "id": "ch-5",
+      "logo": "https://toquetec.com.br/wp-content/uploads/2026/06/Design-sem-nome-2026-06-08T174717.717-1024x683.jpg",
+      "name": "Tela Brasil",
+      "url": "https://stmv.webtvninjas.com.br/mailson6054/mailson6054/playlist.m3u8"
     },
     {
-     "termo": "Jeannie Segunda 03x02",
-     "autor": "PedroLuisAngeloBini"
+      "id": "ch-6",
+      "logo": "https://logocanais.pics/imagens/sbt.png",
+      "name": "SBT",
+      "url": "https://d1jvs4svzaqp8n.cloudfront.net/indexMobile.m3u8"
     },
     {
-     "termo": "Jeannie é um Gênio episódio",
-     "autor": "Séries Antigas"
+      "id": "ch-doramas",
+      "logo": "https://yt3.ggpht.com/jocSy_pg474X_tuQLSX3F86jdKPrbcXc9L3wQ-p6eiWiDrgMP-86cqtVpLFUO3qDhwJgFli_=s176-c-k-c0x00ffffff-no-rj-mo",
+      "name": "Doramas",
+      "url": "https://www.youtube.com/results?search_query=YOUKU+Portuguese+DUBLADO+EP",
+      "tipo": "youtube-search",
+      "termo": "YOUKU Portuguese DUBLADO EP",
+      "playlists": [
+        "PLJQu4a1LGQbg",
+        "PLIiTIj9yzFn8"
+      ],
+      "autor": "YOUKU Portuguese"
     },
     {
-     "termo": "Jeannie é um Gênio Pura Magia",
-     "autor": "Séries Antigas"
+      "id": "ch-novelas-turcas",
+      "logo": "https://yt3.ggpht.com/22Zoqf4OC9_UAxQr-ipaccpyGDLVmZ4EEwFqYiHcQeN1Xbh-qUQsVGvoIQfk1MDutX0O95Z9=s176-c-k-c0x00ffffff-no-rj-mo",
+      "name": "Novelas Turcas",
+      "url": "https://www.youtube.com/results?search_query=Amor+de+Novo+episodio+dublagem+portugues",
+      "tipo": "youtube-search",
+      "termo": "Amor de Novo episodio dublagem portugues",
+      "playlist": "PL0KXPp58EtRFYxxab_2Z9kCXz9d2V0328",
+      "autor": "Amor de Novo"
     },
     {
-     "termo": "Jeannie ainda é um gênio filme",
-     "autor": "ESKDA"
+      "id": "ch-jeannie",
+      "logo": "https://i.ytimg.com/vi/BoYfvL03Tg0/hqdefault.jpg",
+      "name": "Jeannie é um Gênio",
+      "url": "https://www.youtube.com/results?search_query=Jeannie+%C3%A9+um+G%C3%AAnio+epis%C3%B3dio+completo+dublado",
+      "tipo": "youtube-search",
+      "termo": "Jeannie é um Gênio episódio completo dublado",
+      "buscas": [
+        {
+          "termo": "Jeannie é um Gênio episódio completo dublado",
+          "autor": "Minha Série Antiga"
+        },
+        {
+          "termo": "Jeannie é um Gênio 1965 dublado",
+          "autor": "Minha Série Antiga"
+        },
+        {
+          "termo": "Minha Série Antiga Jeannie",
+          "autor": "Minha Série Antiga"
+        },
+        {
+          "termo": "Jeannie é um Gênio Parte dublado",
+          "autor": "Minha Série Antiga"
+        },
+        {
+          "termo": "Jeannie é um Gênio 01x08",
+          "autor": "PedroLuisAngeloBini"
+        },
+        {
+          "termo": "Jeannie Segunda 03x02",
+          "autor": "PedroLuisAngeloBini"
+        },
+        {
+          "termo": "Jeannie é um Gênio episódio",
+          "autor": "Séries Antigas"
+        },
+        {
+          "termo": "Jeannie é um Gênio Pura Magia",
+          "autor": "Séries Antigas"
+        },
+        {
+          "termo": "Jeannie ainda é um gênio filme",
+          "autor": "ESKDA"
+        }
+      ],
+      "autor": "Minha Série Antiga",
+      "filtro": "^(?!.*[Ll]egendado).*(Jeannie|Jennie|Jeanie)",
+      "subtitulo": "Jeannie é um Gênio • 57 vídeos dublados (episódios + filme) • sem anúncios",
+      "icone": "📺"
+    },
+    {
+      "id": "ch-macgyver",
+      "logo": "https://i.ytimg.com/vi/rTMLyxLddlg/hqdefault.jpg",
+      "name": "MacGyver",
+      "url": "https://www.youtube.com/results?search_query=MacGyver+epis%C3%B3dio+dublado",
+      "tipo": "youtube-search",
+      "termo": "MacGyver episódio dublado",
+      "buscas": [
+        {
+          "termo": "MacGyver episódio",
+          "autor": "Sol Costa"
+        },
+        {
+          "termo": "MACGYVER PROFISSÃO PERIGO O julgamento final",
+          "autor": "POPULAR séries antigas"
+        },
+        {
+          "termo": "Profissão perigo Macgyver ele pôs sua vida em risco",
+          "autor": "POPULAR séries antigas"
+        },
+        {
+          "termo": "MacGyver O Julgamento Final dublada",
+          "autor": "Minha Série Antiga"
+        }
+      ],
+      "autor": "Sol Costa",
+      "filtro": "MacGyver",
+      "subtitulo": "MacGyver (Profissão Perigo) • 2 episódios + 2 filmes dublados • sem anúncios",
+      "icone": "📺"
+    },
+    {
+      "id": "ch-sabrina",
+      "logo": "https://i.ytimg.com/vi/Ym3NnK1w5Y8/hqdefault.jpg",
+      "name": "Sabrina",
+      "url": "https://www.youtube.com/results?search_query=Sabrina+WildBrain+portugu%C3%AAs",
+      "tipo": "youtube-search",
+      "termo": "Sabrina WildBrain português",
+      "playlists": [
+        "PLjWraLqVPr3vSqWemwE4LJHqui9dTYTX_"
+      ],
+      "buscas": [
+        {
+          "termo": "Sabrina Aprendiz de Feiticeira 1996 Dublado",
+          "autor": "Pedrinho MC"
+        },
+        {
+          "termo": "Sabrina Vai A Roma Filme Dublado",
+          "autor": "Startcine"
+        },
+        {
+          "termo": "Sabrina WildBrain episódios completos",
+          "autor": "WildBrain Crianças"
+        }
+      ],
+      "autor": "WildBrain Crianças",
+      "filtro": "Sabrina",
+      "subtitulo": "A Bruxinha Sabrina + filmes • 59 vídeos dublados • sem anúncios",
+      "icone": "📺"
+    },
+    {
+      "id": "ch-feiticeira",
+      "logo": "https://i.ytimg.com/vi/efPmzvujG8s/hqdefault.jpg",
+      "name": "A Feiticeira",
+      "url": "https://www.youtube.com/results?search_query=A+Feiticeira+epis%C3%B3dio+dublado",
+      "tipo": "youtube-search",
+      "termo": "A Feiticeira episódio dublado",
+      "playlists": [
+        "PL0QHkJqpSYa8GQFQmiN2BoCFlGkaNOGMr"
+      ],
+      "buscas": [
+        {
+          "termo": "A FEITICEIRA 2ª TEMPORADA DUBLADO COMPLETO",
+          "autor": "ErgiaLoveRecicling"
+        },
+        {
+          "termo": "A FEITICEIRA 1ª TEMPORADA DUBLADO COMPLETO",
+          "autor": "ErgiaLoveRecicling"
+        }
+      ],
+      "autor": "ErgiaLoveRecicling",
+      "filtro": "feiticeira",
+      "subtitulo": "A Feiticeira • 1ª e 2ª temporadas, 43 episódios dublados • sem anúncios",
+      "icone": "📺"
+    },
+    {
+      "id": "ch-casal20",
+      "logo": "https://i.ytimg.com/vi/WchnGIWw_5I/hqdefault.jpg",
+      "name": "Casal 20",
+      "url": "https://www.youtube.com/results?search_query=Casal+20+epis%C3%B3dio+dublado",
+      "tipo": "youtube-search",
+      "termo": "Casal 20 episódio dublado",
+      "playlists": [
+        "PLFp56kvh5q_lxfAl4DqiS0ejrUu6CvtF9"
+      ],
+      "buscas": [
+        {
+          "termo": "CASAL 20 DUBLADO",
+          "autor": "Seriados Antigos Raros"
+        },
+        {
+          "termo": "Casal 20 episódio dublado",
+          "autor": "Minha Série Antiga"
+        },
+        {
+          "termo": "Casal 20 winlioz",
+          "autor": "winlioz"
+        },
+        {
+          "termo": "Casal 20 Lesley Dotson",
+          "autor": "Lesley Dotson"
+        }
+      ],
+      "autor": "Seriados Antigos Raros",
+      "filtro": "^(?!.*[Ll]egendado).*(CASAL 20|COUPLE 20)",
+      "subtitulo": "Casal 20 • 42 vídeos dublados (alguns com 2 episódios) • sem anúncios",
+      "icone": "📺"
+    },
+    {
+      "id": "ch-panteras",
+      "logo": "https://i.ytimg.com/vi/rvZhyJ79e1I/hqdefault.jpg",
+      "name": "As Panteras",
+      "url": "https://www.youtube.com/results?search_query=As+Panteras+epis%C3%B3dio+dublado",
+      "tipo": "youtube-search",
+      "termo": "As Panteras episódio dublado",
+      "playlists": [
+        "PLFp56kvh5q_lxfAl4DqiS0ejrUu6CvtF9"
+      ],
+      "autor": "Seriados Antigos Raros",
+      "filtro": "PANTERA",
+      "subtitulo": "As Panteras • 2 episódios dublados • sem anúncios",
+      "icone": "📺"
+    },
+    {
+      "id": "ch-kojak",
+      "logo": "https://i.ytimg.com/vi/AZE4d2uyS7I/hqdefault.jpg",
+      "name": "Kojak",
+      "url": "https://www.youtube.com/results?search_query=Kojak+epis%C3%B3dio+dublado",
+      "tipo": "youtube-search",
+      "termo": "Kojak episódio dublado",
+      "playlists": [
+        "PLFp56kvh5q_lxfAl4DqiS0ejrUu6CvtF9"
+      ],
+      "autor": "Seriados Antigos Raros",
+      "filtro": "KOJAK",
+      "subtitulo": "Kojak • 4 vídeos dublados (alguns com 2 episódios) • sem anúncios",
+      "icone": "📺"
+    },
+    {
+      "id": "ch-trovao-azul",
+      "logo": "https://i.ytimg.com/vi/MbJE5VWqKRk/hqdefault.jpg",
+      "name": "Trovão Azul",
+      "url": "https://www.youtube.com/results?search_query=Trov%C3%A3o+Azul+epis%C3%B3dio+dublado",
+      "tipo": "youtube-search",
+      "termo": "Trovão Azul episódio dublado",
+      "playlists": [
+        "PLFp56kvh5q_lxfAl4DqiS0ejrUu6CvtF9"
+      ],
+      "autor": "Seriados Antigos Raros",
+      "filtro": "TROVÃO AZUL",
+      "subtitulo": "Trovão Azul • 3 vídeos dublados (um com vários episódios) • sem anúncios",
+      "icone": "📺"
+    },
+    {
+      "id": "ch-carro-comando",
+      "logo": "https://i.ytimg.com/vi/OuT00hhT6Ag/hqdefault.jpg",
+      "name": "Carro Comando",
+      "url": "https://www.youtube.com/results?search_query=Carro+Comando+epis%C3%B3dio+dublado",
+      "tipo": "youtube-search",
+      "termo": "Carro Comando episódio dublado",
+      "playlists": [
+        "PLFp56kvh5q_lxfAl4DqiS0ejrUu6CvtF9"
+      ],
+      "autor": "Seriados Antigos Raros",
+      "filtro": "CARRO COMANDO|HOOKER",
+      "subtitulo": "Carro Comando (T.J. Hooker) • 4 episódios, 3 dublados e 1 legendado • sem anúncios",
+      "icone": "📺"
+    },
+    {
+      "id": "ch-vegas",
+      "logo": "https://i.ytimg.com/vi/a81yrrwSatI/hqdefault.jpg",
+      "name": "Vegas",
+      "url": "https://www.youtube.com/results?search_query=Vegas+epis%C3%B3dio+dublado",
+      "tipo": "youtube-search",
+      "termo": "Vegas episódio dublado",
+      "playlists": [
+        "PLFp56kvh5q_lxfAl4DqiS0ejrUu6CvtF9"
+      ],
+      "autor": "Seriados Antigos Raros",
+      "filtro": "VEGA",
+      "subtitulo": "Vegas • 5 vídeos dublados (alguns com 2 episódios) • sem anúncios",
+      "icone": "📺"
+    },
+    {
+      "id": "ch-barnaby-jones",
+      "logo": "https://i.ytimg.com/vi/XX_dSqARkcY/hqdefault.jpg",
+      "name": "Barnaby Jones",
+      "url": "https://www.youtube.com/results?search_query=Barnaby+Jones+epis%C3%B3dio+dublado",
+      "tipo": "youtube-search",
+      "termo": "Barnaby Jones episódio dublado",
+      "playlists": [
+        "PLFp56kvh5q_lxfAl4DqiS0ejrUu6CvtF9"
+      ],
+      "autor": "Seriados Antigos Raros",
+      "filtro": "BARNABY JONES",
+      "subtitulo": "Barnaby Jones • 5 vídeos dublados (alguns com 2 episódios) • sem anúncios",
+      "icone": "📺"
+    },
+    {
+      "id": "ch-rei-dos-ladroes",
+      "logo": "https://i.ytimg.com/vi/jrpf61D42B8/hqdefault.jpg",
+      "name": "Rei dos Ladrões",
+      "url": "https://www.youtube.com/results?search_query=Rei+dos+Ladr%C3%B5es+epis%C3%B3dio+dublado",
+      "tipo": "youtube-search",
+      "termo": "Rei dos Ladrões episódio dublado",
+      "playlists": [
+        "PLFp56kvh5q_lxfAl4DqiS0ejrUu6CvtF9"
+      ],
+      "autor": "Seriados Antigos Raros",
+      "filtro": "REI DOS LADRÕES|IT TAKES A THIEF",
+      "subtitulo": "Rei dos Ladrões • 4 vídeos dublados (alguns com 2 episódios) • sem anúncios",
+      "icone": "📺"
+    },
+    {
+      "id": "ch-swat",
+      "logo": "https://i.ytimg.com/vi/Xey0AeWXrfw/hqdefault.jpg",
+      "name": "S.W.A.T.",
+      "url": "https://www.youtube.com/results?search_query=SWAT+epis%C3%B3dio+dublado",
+      "tipo": "youtube-search",
+      "termo": "SWAT episódio dublado",
+      "playlists": [
+        "PLFp56kvh5q_lxfAl4DqiS0ejrUu6CvtF9"
+      ],
+      "autor": "Seriados Antigos Raros",
+      "filtro": "S\\.?W\\.?A\\.?T",
+      "subtitulo": "S.W.A.T. • 3 vídeos dublados (alguns com 2 episódios) • sem anúncios",
+      "icone": "📺"
+    },
+    {
+      "id": "ch-outros-classicos",
+      "logo": "https://i.ytimg.com/vi/3Qj6pTB0nEQ/hqdefault.jpg",
+      "name": "Outros Clássicos",
+      "url": "https://www.youtube.com/results?search_query=seriados+antigos+dublados",
+      "tipo": "youtube-search",
+      "termo": "seriados antigos dublados",
+      "playlists": [
+        "PLFp56kvh5q_lxfAl4DqiS0ejrUu6CvtF9"
+      ],
+      "autor": "Seriados Antigos Raros",
+      "filtro": "MESTRE|DAMA DE OURO|BARETTA|XERIFE LOBO|MCCLOUD|AUTOMAN",
+      "subtitulo": "O Mestre • A Dama de Ouro • Baretta • Xerife Lobo • McCloud • Automan • 9 vídeos dublados • sem anúncios",
+      "icone": "📺"
+    },
+    {
+      "id": "ch-cultura-fast",
+      "logo": "https://i.ibb.co/HDv0ZPZ1/quadrada-3-pequeno-1723832301.png",
+      "name": "Cultura Fast",
+      "url": "https://fpa-gateway.tvcultura.com.br:8181/memfs/606caef0-a290-413d-9f1f-8fcdb3a73831.m3u8"
+    },
+    {
+      "id": "ch-tv-camara",
+      "logo": "https://i.imgur.com/Sdou1Ab.png",
+      "name": "TV Câmara",
+      "url": "https://stream3.camara.gov.br/tv1/manifest.m3u8"
+    },
+    {
+      "id": "ch-tv-justica",
+      "logo": "https://i.imgur.com/rOQKiMO.png",
+      "name": "TV Justiça",
+      "url": "http://170.83.16.50/TV_JUSTICA/index.m3u8"
+    },
+    {
+      "id": "ch-tv-senado",
+      "logo": "https://i.imgur.com/duy6waL.png",
+      "name": "TV Senado",
+      "url": "http://170.83.16.50/TV_SENADO/index.m3u8"
+    },
+    {
+      "id": "ch-redetv",
+      "logo": "https://i.imgur.com/ZJgD38F.png",
+      "name": "RedeTV!",
+      "url": "http://170.83.16.50/REDE_TV/index.m3u8"
+    },
+    {
+      "id": "ch-gazeta",
+      "logo": "https://i.imgur.com/0sksWse.png",
+      "name": "TV Gazeta",
+      "url": "http://186.219.52.187/gazeta/index.m3u8"
+    },
+    {
+      "id": "ch-aparecida",
+      "logo": "https://i.imgur.com/kxrja0X.png",
+      "name": "TV Aparecida",
+      "url": "https://cdn.jmvstream.com/w/LVW-9716/LVW9716_HbtQtezcaw/playlist.m3u8"
+    },
+    {
+      "id": "ch-record-news",
+      "logo": "https://i.imgur.com/HZDRG0K.png",
+      "name": "Record News",
+      "url": "https://rnw-rn.otteravision.com/rnw/rn/rnw_rn.m3u8"
+    },
+    {
+      "id": "ch-rede-brasil",
+      "logo": "https://i.imgur.com/TXJKwzZ.png",
+      "name": "Rede Brasil",
+      "url": "https://redebrasil.nuvemplay.live/hls/stream.m3u8"
+    },
+    {
+      "id": "ch-rede-gospel",
+      "logo": "https://i.imgur.com/mttSwgO.png",
+      "name": "Rede Gospel",
+      "url": "https://cdn.live.br1.jmvstream.com/w/LVW-8719/LVW8719_AcLVAxWy5J/playlist.m3u8"
+    },
+    {
+      "id": "ch-seculo-21",
+      "logo": "",
+      "name": "Rede Século 21",
+      "url": "http://186.219.52.187/seculo21/index.m3u8"
+    },
+    {
+      "id": "ch-cancao-nova",
+      "logo": "https://i.imgur.com/OaM9hkH.png",
+      "name": "TV Canção Nova",
+      "url": "http://170.83.16.50/CANCAO_NOVA/index.m3u8"
+    },
+    {
+      "id": "ch-futura",
+      "logo": "https://i.imgur.com/LgynEBC.png",
+      "name": "Futura",
+      "url": "http://170.83.16.50/FUTURA/index.m3u8"
+    },
+    {
+      "id": "ch-redetv-mais",
+      "logo": "https://i.ibb.co/F0Tm2WP/2103f4c07b851d64b4c96955765a9a95.png",
+      "name": "RedeTV! Mais",
+      "url": "https://cdn.live.br1.jmvstream.com/webtv/AVJ-15235/playlist/playlist.m3u8"
+    },
+    {
+      "id": "ch-sbt-news",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/4/42/SBT_News_2025.svg",
+      "name": "SBT News",
+      "url": "https://dai.google.com/linear/hls/event/1XSOdtQ0SH2G8OEmEfGgjQ/master.m3u8"
+    },
+    {
+      "id": "ch-rit",
+      "logo": "https://i.imgur.com/Unjs1wi.png",
+      "name": "RIT TV",
+      "url": "https://acesso.ecast.site:3648/live/ritlive.m3u8"
+    },
+    {
+      "id": "ch-pai-eterno",
+      "logo": "https://i.imgur.com/iuoXchN.png",
+      "name": "TV Pai Eterno",
+      "url": "http://186.219.52.187/pai_eterno/index.m3u8"
+    },
+    {
+      "id": "ch-novo-tempo",
+      "logo": "",
+      "name": "Novo Tempo",
+      "url": "http://186.219.52.187/novo_tempo/index.m3u8"
+    },
+    {
+      "id": "ch-rede-familia",
+      "logo": "https://i.imgur.com/7KVFCrQ.png",
+      "name": "Rede Família",
+      "url": "http://186.219.52.187/rede_familia/index.m3u8"
+    },
+    {
+      "id": "ch-evangelizar",
+      "logo": "https://i.imgur.com/IrYR7Kp.png",
+      "name": "TV Evangelizar",
+      "url": "http://170.83.16.50/TV_EVANGELIZAR/index.m3u8"
+    },
+    {
+      "id": "ch-canal-do-boi",
+      "logo": "https://i.imgur.com/pVM5MhS.png",
+      "name": "Canal do Boi",
+      "url": "http://170.83.16.50/CANAL_DO_BOI/index.m3u8"
     }
-   ],
-   "autor": "Minha Série Antiga",
-   "filtro": "^(?!.*[Ll]egendado).*(Jeannie|Jennie|Jeanie)",
-   "subtitulo": "Jeannie é um Gênio • 57 vídeos dublados (episódios + filme) • sem anúncios"
-  },
-  {
-   "id": "ch-macgyver",
-   "logo": "https://i.ytimg.com/vi/rTMLyxLddlg/hqdefault.jpg",
-   "name": "MacGyver",
-   "url": "https://www.youtube.com/results?search_query=MacGyver+epis%C3%B3dio+dublado",
-   "tipo": "youtube-search",
-   "termo": "MacGyver episódio dublado",
-   "icone": "📺",
-   "buscas": [
+  ],
+  "perfis": [
     {
-     "termo": "MacGyver episódio",
-     "autor": "Sol Costa"
+      "id": "perfil-mamae",
+      "nome": "Mamãe",
+      "avatar": "💖",
+      "cor": "#ff7eb6",
+      "itens": []
     },
     {
-     "termo": "MACGYVER PROFISSÃO PERIGO O julgamento final",
-     "autor": "POPULAR séries antigas"
+      "id": "perfil-bbnetto",
+      "nome": "bbnetto",
+      "avatar": "🚗",
+      "cor": "#111827",
+      "itens": [
+        {
+          "titulo": "Super Máquina T1 E01-02 — Piloto — A Super Máquina",
+          "url": "https://archive.org/download/a-super-maquina-temporada-1/01%20e%2002%20-%20A%20Super%20M%C3%A1quina.mp4",
+          "capa": "https://archive.org/services/img/a-super-maquina-temporada-1",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T1 E03 — Manobras Mortais",
+          "url": "https://archive.org/download/a-super-maquina-temporada-1/03%20-%20Manobras%20Mortais.mp4",
+          "capa": "https://archive.org/services/img/a-super-maquina-temporada-1",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T1 E04 — Férias em White Rock",
+          "url": "https://archive.org/download/a-super-maquina-temporada-1/04%20-%20F%C3%A9rias%20em%20White%20Rock.mp4",
+          "capa": "https://archive.org/services/img/a-super-maquina-temporada-1",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T1 E05 — Rodas Acrobáticas",
+          "url": "https://archive.org/download/a-super-maquina-temporada-1/05%20-%20Rodas%20Acrob%C3%A1ticas.mp4",
+          "capa": "https://archive.org/services/img/a-super-maquina-temporada-1",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T1 E06 — Eu Voto Contra!",
+          "url": "https://archive.org/download/a-super-maquina-temporada-1/06%20-%20Eu%20Voto%20Contra%21.mp4",
+          "capa": "https://archive.org/services/img/a-super-maquina-temporada-1",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T1 E07 — Nem uma Gota para Beber",
+          "url": "https://archive.org/download/a-super-maquina-temporada-1/07%20-%20Nem%20uma%20Gota%20para%20Beber.mp4",
+          "capa": "https://archive.org/services/img/a-super-maquina-temporada-1",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T1 E08 — Pequena Infração",
+          "url": "https://archive.org/download/a-super-maquina-temporada-1/08%20-%20Pequena%20Infra%C3%A7%C3%A3o.mp4",
+          "capa": "https://archive.org/services/img/a-super-maquina-temporada-1",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T1 E09 — O Irmão Gêmeo",
+          "url": "https://archive.org/download/a-super-maquina-temporada-1/09_By_KirogaHBS.mp4",
+          "capa": "https://archive.org/services/img/a-super-maquina-temporada-1",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T1 E10 — De Dentro para Fora",
+          "url": "https://archive.org/download/a-super-maquina-temporada-1/10_By_KirogaHBS.mp4",
+          "capa": "https://archive.org/services/img/a-super-maquina-temporada-1",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T1 E11 — O Veredito Final",
+          "url": "https://archive.org/download/a-super-maquina-temporada-1/11_By_KirogaHBS.mp4",
+          "capa": "https://archive.org/services/img/a-super-maquina-temporada-1",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T1 E12 — Uma Viagem de Luxo",
+          "url": "https://archive.org/download/a-super-maquina-temporada-1/12_By_KirogaHBS.mp4",
+          "capa": "https://archive.org/services/img/a-super-maquina-temporada-1",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T1 E13 — À Procura de uma Lembrança",
+          "url": "https://archive.org/download/a-super-maquina-temporada-1/13_By_KirogaHBS.mp4",
+          "capa": "https://archive.org/services/img/a-super-maquina-temporada-1",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T1 E14 — Corações de Pedra",
+          "url": "https://archive.org/download/a-super-maquina-temporada-1/14_By_KirogaHBS.mp4",
+          "capa": "https://archive.org/services/img/a-super-maquina-temporada-1",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T1 E15 — Corrida Fatal",
+          "url": "https://archive.org/download/a-super-maquina-temporada-1/15_By_KirogaHBS.mp4",
+          "capa": "https://archive.org/services/img/a-super-maquina-temporada-1",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T1 E16 — A Ligação Topázio",
+          "url": "https://archive.org/download/a-super-maquina-temporada-1/16_By_KirogaHBS.mp4",
+          "capa": "https://archive.org/services/img/a-super-maquina-temporada-1",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T1 E17 — O Carro de Ouro",
+          "url": "https://archive.org/download/a-super-maquina-temporada-1/17_By_KirogaHBS.mp4",
+          "capa": "https://archive.org/services/img/a-super-maquina-temporada-1",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T1 E18 — Uma Cidade Pequena, Porém Indecente",
+          "url": "https://archive.org/download/a-super-maquina-temporada-1/18_By_KirogaHBS.mp4",
+          "capa": "https://archive.org/services/img/a-super-maquina-temporada-1",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T1 E19 — Pássaro Branco",
+          "url": "https://archive.org/download/a-super-maquina-temporada-1/19_By_KirogaHBS.mp4",
+          "capa": "https://archive.org/services/img/a-super-maquina-temporada-1",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T1 E20 — Ladrões de Caminhões",
+          "url": "https://archive.org/download/a-super-maquina-temporada-1/20_By_KirogaHBS.mp4",
+          "capa": "https://archive.org/services/img/a-super-maquina-temporada-1",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T1 E21 — Espionagem Industrial",
+          "url": "https://archive.org/download/a-super-maquina-temporada-1/21_By_KirogaHBS.mp4",
+          "capa": "https://archive.org/services/img/a-super-maquina-temporada-1",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T1 E22 — A Filha Pródiga",
+          "url": "https://archive.org/download/a-super-maquina-temporada-1/22_By_KirogaHBS.mp4",
+          "capa": "https://archive.org/services/img/a-super-maquina-temporada-1",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T2 E01 — Golias",
+          "url": "https://archive.org/download/a-super-maquina-temporada-2/01%20-%20Golias.mp4",
+          "capa": "https://archive.org/services/img/a-super-maquina-temporada-2",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T2 E02 — O Meio Irmão",
+          "url": "https://archive.org/download/a-super-maquina-temporada-2/02%20-%20O%20Meio%20Irm%C3%A3o.mp4",
+          "capa": "https://archive.org/services/img/a-super-maquina-temporada-2",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T2 E03 — Mercadores da Morte",
+          "url": "https://archive.org/download/a-super-maquina-temporada-2/03%20-%20Mercadores%20da%20Morte.mp4",
+          "capa": "https://archive.org/services/img/a-super-maquina-temporada-2",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T2 E04 — Testemunha Cega",
+          "url": "https://archive.org/download/a-super-maquina-temporada-2/04%20-%20Testemunha%20Cega.mp4",
+          "capa": "https://archive.org/services/img/a-super-maquina-temporada-2",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T2 E05 — A Volta a Cádiz",
+          "url": "https://archive.org/download/a-super-maquina-temporada-2/05%20-%20A%20Volta%20a%20C%C3%A1diz.mp4",
+          "capa": "https://archive.org/services/img/a-super-maquina-temporada-2",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T2 E06 — K.I.T.T., o Gato",
+          "url": "https://archive.org/download/a-super-maquina-temporada-2/06%20-%20K.I.T.T.%2C%20o%20Gato.mp4",
+          "capa": "https://archive.org/services/img/a-super-maquina-temporada-2",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T2 E07 — Ladrões de Carros",
+          "url": "https://archive.org/download/a-super-maquina-temporada-2/07%20-%20Ladr%C3%B5es%20de%20Carros.mp4",
+          "capa": "https://archive.org/services/img/a-super-maquina-temporada-2",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T2 E09 — Aliança de Fogo",
+          "url": "https://archive.org/download/a-super-maquina-temporada-2/09%20-%20Alian%C3%A7a%20de%20Fogo.mp4",
+          "capa": "https://archive.org/services/img/a-super-maquina-temporada-2",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T2 E10 — Pesadelos",
+          "url": "https://archive.org/download/a-super-maquina-temporada-2/10%20-%20Pesadelos.mp4",
+          "capa": "https://archive.org/services/img/a-super-maquina-temporada-2",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T2 E11 — O Cigano",
+          "url": "https://archive.org/download/a-super-maquina-temporada-2/11%20-%20O%20Cigano.mp4",
+          "capa": "https://archive.org/services/img/a-super-maquina-temporada-2",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T2 E12 — Um Cavaleiro em Brilhante Armadura",
+          "url": "https://archive.org/download/a-super-maquina-temporada-2/12%20-%20Um%20Cavaleiro%20em%20Brilhante%20Armadura.mp4",
+          "capa": "https://archive.org/services/img/a-super-maquina-temporada-2",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T2 E13 — Diamantes Não São os Melhores Amigos",
+          "url": "https://archive.org/download/a-super-maquina-temporada-2/13%20-%20Diamantes%20N%C3%A3o%20S%C3%A3o%20os%20Melhores%20Amigos.mp4",
+          "capa": "https://archive.org/services/img/a-super-maquina-temporada-2",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T2 E14 — Guerreiros da Estrada",
+          "url": "https://archive.org/download/a-super-maquina-temporada-2/14%20-%20Guerreiros%20da%20Estrada.mp4",
+          "capa": "https://archive.org/services/img/a-super-maquina-temporada-2",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T2 E15 — Corrida pela Vida",
+          "url": "https://archive.org/download/a-super-maquina-temporada-2/15%20-%20Corrida%20pela%20Vida.mp4",
+          "capa": "https://archive.org/services/img/a-super-maquina-temporada-2",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T2 E16 — Demônios da Velocidade",
+          "url": "https://archive.org/download/a-super-maquina-temporada-2/16%20-%20Dem%C3%B4nios%20da%20Velocidade.mp4",
+          "capa": "https://archive.org/services/img/a-super-maquina-temporada-2",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T2 E17 — A Volta de Golias",
+          "url": "https://archive.org/download/a-super-maquina-temporada-2/17%20-%20A%20Volta%20de%20Golias.mp4",
+          "capa": "https://archive.org/services/img/a-super-maquina-temporada-2",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T2 E18 — Um Trabalho Perfeito",
+          "url": "https://archive.org/download/a-super-maquina-temporada-2/18%20-%20Um%20Trabalho%20Perfeito.mp4",
+          "capa": "https://archive.org/services/img/a-super-maquina-temporada-2",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T2 E19 — A Boca da Cobra",
+          "url": "https://archive.org/download/a-super-maquina-temporada-2/19%20-%20A%20Boca%20da%20Cobra.mp4",
+          "capa": "https://archive.org/services/img/a-super-maquina-temporada-2",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T2 E20 — Canção Para Lembrar Você",
+          "url": "https://archive.org/download/a-super-maquina-temporada-2/20%20-%20Can%C3%A7%C3%A3o%20Para%20Lembrar%20Voc%C3%AA.mp4",
+          "capa": "https://archive.org/services/img/a-super-maquina-temporada-2",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T2 E21 — Equipamento Pesado",
+          "url": "https://archive.org/download/a-super-maquina-temporada-2/21%20-%20Equipamento%20Pesado.mp4",
+          "capa": "https://archive.org/services/img/a-super-maquina-temporada-2",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T3 E01 — Super Força Total (1ª parte)",
+          "url": "https://archive.org/download/kr-s-3-e-01-720p-pt-br-classico.-super-forca-total-parte-1/KR-S3E01_720p_pt-br-classico.%20Super_for%C3%A7a_total_parte1.mp4",
+          "capa": "https://archive.org/services/img/kr-s-3-e-01-720p-pt-br-classico.-super-forca-total-parte-1",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T3 E02 — Super Força Total (2ª parte)",
+          "url": "https://archive.org/download/kr-s-3-e-02-720p-pt-br-classico.-super-forca-total-parte-2/KR-S3E02_720p_pt-br-classico.%20Super_for%C3%A7a_total_parte2.mp4",
+          "capa": "https://archive.org/services/img/kr-s-3-e-02-720p-pt-br-classico.-super-forca-total-parte-2",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T3 E03 — Cara Nova no Pedaço",
+          "url": "https://archive.org/download/kr-s-03e-03-720p-pt-br-classico/KR_S03e03_720p_pt_br_classico.mp4",
+          "capa": "https://archive.org/services/img/kr-s-03e-03-720p-pt-br-classico",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T3 E05 — Psicose na Noite das Bruxas",
+          "url": "https://archive.org/download/kr-s-305-pt-br-classico/KR_S305_pt_br-classico.mp4",
+          "capa": "https://archive.org/services/img/kr-s-305-pt-br-classico",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T3 E06 — K.I.T.T. x K.A.R.R.",
+          "url": "https://archive.org/download/kr-s-306-pt-br-classico/KR_S306_pt_br-classico.mp4",
+          "capa": "https://archive.org/services/img/kr-s-306-pt-br-classico",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T3 E07 — Os Diabinhos",
+          "url": "https://archive.org/download/kr-s-307-pt-br-classico/KR_S307_pt_br-classico.mp4",
+          "capa": "https://archive.org/services/img/kr-s-307-pt-br-classico",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T3 E08 — A Traição de Michael",
+          "url": "https://archive.org/download/kr-s-308-pt-br-classico/KR_S308_pt_br-classico.mp4",
+          "capa": "https://archive.org/services/img/kr-s-308-pt-br-classico",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T4 E01 — A Nova Aparência de K.I.T.T",
+          "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_01_A_Nova_Apar%C3%AAncia_de_K.I.T.T.mp4",
+          "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T4 E02 — Marcado Para Morrer",
+          "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_02_Marcado_Para_Morrer.mp4",
+          "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T4 E03 — Quem Tem Medo de Avião",
+          "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_03_Quem_Tem_Medo_de_Avi%C3%A3o.mp4",
+          "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T4 E04 — Solo Sagrado",
+          "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_04_Solo_Sagrado.mp4",
+          "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T4 E05 — Más Companhias",
+          "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_05_M%C3%A1s_Companhias.mp4",
+          "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T4 E06 — Golpe de Mestre da Fundação",
+          "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_06_Golpe_de_Mestre_da_Funda%C3%A7%C3%A3o.mp4",
+          "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T4 E07 — Que Esta Data Se Repita",
+          "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_07_Que_Esta_Data_Se_Repita.mp4",
+          "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T4 E08 — Corrida Decisiva",
+          "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_08_Corrida_Decisiva.mp4",
+          "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T4 E09 — Atrás das Grades",
+          "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_09_Atr%C3%A1s_das_Grades.mp4",
+          "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T4 E10 — A União Faz a Força",
+          "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_10_A_Uni%C3%A3o_Faz_a_For%C3%A7a.mp4",
+          "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T4 E11 — O Perfume das Rosas",
+          "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_11_O_Perfume_das_Rosas.mp4",
+          "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T4 E12 — K.I.T.T. O Assassino",
+          "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_12_K.I.T.T._O_Assassino.mp4",
+          "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T4 E13 — Fato Consumado",
+          "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_13_Fato_Consumado.mp4",
+          "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T4 E14 — A Sombra Mortal",
+          "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_14_A_Sombra_Mortal.mp4",
+          "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T4 E15 — Redenção de um Campeão",
+          "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_15_Reden%C3%A7%C3%A3o_de_um_Campe%C3%A3o.mp4",
+          "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T4 E16 — A Noite dos Mil Demônios",
+          "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_16_A_Noite_dos_Mil_Dem%C3%B4nios.mp4",
+          "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T4 E17 — Colinas de Fogo",
+          "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_17_Colinas_de_Fogo.mp4",
+          "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T4 E18 — Voo Para a Liberdade",
+          "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_18_Voo_Para_a_Liberdade.mp4",
+          "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina T4 E19 — O Fantasma do Estúdio 28",
+          "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_19_O_Fantasma_do_Est%C3%BAdio_28.mp4",
+          "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "Super Máquina 2000 — O Filme (dublado)",
+          "url": "https://archive.org/download/super-maquina-2000/Super%20M%C3%A1quina%202000%20%E2%80%93%20Dublado.mp4",
+          "capa": "https://archive.org/services/img/super-maquina-2000",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        },
+        {
+          "titulo": "A Nova Super Máquina — O Filme (2008, dublado)",
+          "url": "https://archive.org/download/a-nova-super-maquina-filme-2008/A%20Nova%20Super%20M%C3%A1quina%20Filme%202008.mp4",
+          "capa": "https://archive.org/services/img/a-nova-super-maquina-filme-2008",
+          "pedidoPor": "bbnetto",
+          "pedidoEm": "2026-12-18"
+        }
+      ]
     },
     {
-     "termo": "Profissão perigo Macgyver ele pôs sua vida em risco",
-     "autor": "POPULAR séries antigas"
-    },
-    {
-     "termo": "MacGyver O Julgamento Final dublada",
-     "autor": "Minha Série Antiga"
+      "id": "perfil-mxt9ota57ult",
+      "nome": "Pablyne",
+      "avatar": "",
+      "cor": "#d605b3",
+      "itens": [
+        {
+          "titulo": "O Segredo 2011",
+          "url": "https://i9filmes360-alt.github.io/Casino/O%20Segredo%202011",
+          "capa": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSCKiQWrKT-XVCclAPegs7fz1XCyyiI_aOQebyhIRFL0A&s=10",
+          "pedidoPor": "Pablyne",
+          "pedidoEm": "18/12/2026"
+        }
+      ],
+      "foto": "data:image/jpeg;base64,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"
     }
-   ],
-   "autor": "Sol Costa",
-   "filtro": "MacGyver",
-   "subtitulo": "MacGyver (Profissão Perigo) • 2 episódios + 2 filmes dublados • sem anúncios"
-  },
-  {
-   "id": "ch-sabrina",
-   "logo": "https://i.ytimg.com/vi/Ym3NnK1w5Y8/hqdefault.jpg",
-   "name": "Sabrina",
-   "url": "https://www.youtube.com/results?search_query=Sabrina+WildBrain+portugu%C3%AAs",
-   "tipo": "youtube-search",
-   "termo": "Sabrina WildBrain português",
-   "icone": "📺",
-   "playlists": [
-    "PLjWraLqVPr3vSqWemwE4LJHqui9dTYTX_"
-   ],
-   "autor": "WildBrain Crianças",
-   "filtro": "Sabrina",
-   "subtitulo": "A Bruxinha Sabrina + filmes • 59 vídeos dublados • sem anúncios",
-   "buscas": [
-    {
-     "termo": "Sabrina Aprendiz de Feiticeira 1996 Dublado",
-     "autor": "Pedrinho MC"
-    },
-    {
-     "termo": "Sabrina Vai A Roma Filme Dublado",
-     "autor": "Startcine"
-    },
-    {
-     "termo": "Sabrina WildBrain episódios completos",
-     "autor": "WildBrain Crianças"
-    }
-   ]
-  },
-  {
-   "id": "ch-feiticeira",
-   "logo": "https://i.ytimg.com/vi/efPmzvujG8s/hqdefault.jpg",
-   "name": "A Feiticeira",
-   "url": "https://www.youtube.com/results?search_query=A+Feiticeira+epis%C3%B3dio+dublado",
-   "tipo": "youtube-search",
-   "termo": "A Feiticeira episódio dublado",
-   "icone": "📺",
-   "playlists": [
-    "PL0QHkJqpSYa8GQFQmiN2BoCFlGkaNOGMr"
-   ],
-   "autor": "ErgiaLoveRecicling",
-   "filtro": "feiticeira",
-   "subtitulo": "A Feiticeira • 1ª e 2ª temporadas, 43 episódios dublados • sem anúncios",
-   "buscas": [
-    {
-     "termo": "A FEITICEIRA 2ª TEMPORADA DUBLADO COMPLETO",
-     "autor": "ErgiaLoveRecicling"
-    },
-    {
-     "termo": "A FEITICEIRA 1ª TEMPORADA DUBLADO COMPLETO",
-     "autor": "ErgiaLoveRecicling"
-    }
-   ]
-  },
-  {
-   "id": "ch-casal20",
-   "logo": "https://i.ytimg.com/vi/WchnGIWw_5I/hqdefault.jpg",
-   "name": "Casal 20",
-   "url": "https://www.youtube.com/results?search_query=Casal+20+epis%C3%B3dio+dublado",
-   "tipo": "youtube-search",
-   "termo": "Casal 20 episódio dublado",
-   "icone": "📺",
-   "playlists": [
-    "PLFp56kvh5q_lxfAl4DqiS0ejrUu6CvtF9"
-   ],
-   "autor": "Seriados Antigos Raros",
-   "filtro": "^(?!.*[Ll]egendado).*(CASAL 20|COUPLE 20)",
-   "subtitulo": "Casal 20 • 42 vídeos dublados (alguns com 2 episódios) • sem anúncios",
-   "buscas": [
-    {
-     "termo": "CASAL 20 DUBLADO",
-     "autor": "Seriados Antigos Raros"
-    },
-    {
-     "termo": "Casal 20 episódio dublado",
-     "autor": "Minha Série Antiga"
-    },
-    {
-     "termo": "Casal 20 winlioz",
-     "autor": "winlioz"
-    },
-    {
-     "termo": "Casal 20 Lesley Dotson",
-     "autor": "Lesley Dotson"
-    }
-   ]
-  },
-  {
-   "id": "ch-panteras",
-   "logo": "https://i.ytimg.com/vi/rvZhyJ79e1I/hqdefault.jpg",
-   "name": "As Panteras",
-   "url": "https://www.youtube.com/results?search_query=As+Panteras+epis%C3%B3dio+dublado",
-   "tipo": "youtube-search",
-   "termo": "As Panteras episódio dublado",
-   "icone": "📺",
-   "playlists": [
-    "PLFp56kvh5q_lxfAl4DqiS0ejrUu6CvtF9"
-   ],
-   "autor": "Seriados Antigos Raros",
-   "filtro": "PANTERA",
-   "subtitulo": "As Panteras • 2 episódios dublados • sem anúncios"
-  },
-  {
-   "id": "ch-kojak",
-   "logo": "https://i.ytimg.com/vi/AZE4d2uyS7I/hqdefault.jpg",
-   "name": "Kojak",
-   "url": "https://www.youtube.com/results?search_query=Kojak+epis%C3%B3dio+dublado",
-   "tipo": "youtube-search",
-   "termo": "Kojak episódio dublado",
-   "icone": "📺",
-   "playlists": [
-    "PLFp56kvh5q_lxfAl4DqiS0ejrUu6CvtF9"
-   ],
-   "autor": "Seriados Antigos Raros",
-   "filtro": "KOJAK",
-   "subtitulo": "Kojak • 4 vídeos dublados (alguns com 2 episódios) • sem anúncios"
-  },
-  {
-   "id": "ch-trovao-azul",
-   "logo": "https://i.ytimg.com/vi/MbJE5VWqKRk/hqdefault.jpg",
-   "name": "Trovão Azul",
-   "url": "https://www.youtube.com/results?search_query=Trov%C3%A3o+Azul+epis%C3%B3dio+dublado",
-   "tipo": "youtube-search",
-   "termo": "Trovão Azul episódio dublado",
-   "icone": "📺",
-   "playlists": [
-    "PLFp56kvh5q_lxfAl4DqiS0ejrUu6CvtF9"
-   ],
-   "autor": "Seriados Antigos Raros",
-   "filtro": "TROVÃO AZUL",
-   "subtitulo": "Trovão Azul • 3 vídeos dublados (um com vários episódios) • sem anúncios"
-  },
-  {
-   "id": "ch-carro-comando",
-   "logo": "https://i.ytimg.com/vi/OuT00hhT6Ag/hqdefault.jpg",
-   "name": "Carro Comando",
-   "url": "https://www.youtube.com/results?search_query=Carro+Comando+epis%C3%B3dio+dublado",
-   "tipo": "youtube-search",
-   "termo": "Carro Comando episódio dublado",
-   "icone": "📺",
-   "playlists": [
-    "PLFp56kvh5q_lxfAl4DqiS0ejrUu6CvtF9"
-   ],
-   "autor": "Seriados Antigos Raros",
-   "filtro": "CARRO COMANDO|HOOKER",
-   "subtitulo": "Carro Comando (T.J. Hooker) • 4 episódios, 3 dublados e 1 legendado • sem anúncios"
-  },
-  {
-   "id": "ch-vegas",
-   "logo": "https://i.ytimg.com/vi/a81yrrwSatI/hqdefault.jpg",
-   "name": "Vegas",
-   "url": "https://www.youtube.com/results?search_query=Vegas+epis%C3%B3dio+dublado",
-   "tipo": "youtube-search",
-   "termo": "Vegas episódio dublado",
-   "icone": "📺",
-   "playlists": [
-    "PLFp56kvh5q_lxfAl4DqiS0ejrUu6CvtF9"
-   ],
-   "autor": "Seriados Antigos Raros",
-   "filtro": "VEGA",
-   "subtitulo": "Vegas • 5 vídeos dublados (alguns com 2 episódios) • sem anúncios"
-  },
-  {
-   "id": "ch-barnaby-jones",
-   "logo": "https://i.ytimg.com/vi/XX_dSqARkcY/hqdefault.jpg",
-   "name": "Barnaby Jones",
-   "url": "https://www.youtube.com/results?search_query=Barnaby+Jones+epis%C3%B3dio+dublado",
-   "tipo": "youtube-search",
-   "termo": "Barnaby Jones episódio dublado",
-   "icone": "📺",
-   "playlists": [
-    "PLFp56kvh5q_lxfAl4DqiS0ejrUu6CvtF9"
-   ],
-   "autor": "Seriados Antigos Raros",
-   "filtro": "BARNABY JONES",
-   "subtitulo": "Barnaby Jones • 5 vídeos dublados (alguns com 2 episódios) • sem anúncios"
-  },
-  {
-   "id": "ch-rei-dos-ladroes",
-   "logo": "https://i.ytimg.com/vi/jrpf61D42B8/hqdefault.jpg",
-   "name": "Rei dos Ladrões",
-   "url": "https://www.youtube.com/results?search_query=Rei+dos+Ladr%C3%B5es+epis%C3%B3dio+dublado",
-   "tipo": "youtube-search",
-   "termo": "Rei dos Ladrões episódio dublado",
-   "icone": "📺",
-   "playlists": [
-    "PLFp56kvh5q_lxfAl4DqiS0ejrUu6CvtF9"
-   ],
-   "autor": "Seriados Antigos Raros",
-   "filtro": "REI DOS LADRÕES|IT TAKES A THIEF",
-   "subtitulo": "Rei dos Ladrões • 4 vídeos dublados (alguns com 2 episódios) • sem anúncios"
-  },
-  {
-   "id": "ch-swat",
-   "logo": "https://i.ytimg.com/vi/Xey0AeWXrfw/hqdefault.jpg",
-   "name": "S.W.A.T.",
-   "url": "https://www.youtube.com/results?search_query=SWAT+epis%C3%B3dio+dublado",
-   "tipo": "youtube-search",
-   "termo": "SWAT episódio dublado",
-   "icone": "📺",
-   "playlists": [
-    "PLFp56kvh5q_lxfAl4DqiS0ejrUu6CvtF9"
-   ],
-   "autor": "Seriados Antigos Raros",
-   "filtro": "S\\.?W\\.?A\\.?T",
-   "subtitulo": "S.W.A.T. • 3 vídeos dublados (alguns com 2 episódios) • sem anúncios"
-  },
-  {
-   "id": "ch-outros-classicos",
-   "logo": "https://i.ytimg.com/vi/3Qj6pTB0nEQ/hqdefault.jpg",
-   "name": "Outros Clássicos",
-   "url": "https://www.youtube.com/results?search_query=seriados+antigos+dublados",
-   "tipo": "youtube-search",
-   "termo": "seriados antigos dublados",
-   "icone": "📺",
-   "playlists": [
-    "PLFp56kvh5q_lxfAl4DqiS0ejrUu6CvtF9"
-   ],
-   "autor": "Seriados Antigos Raros",
-   "filtro": "MESTRE|DAMA DE OURO|BARETTA|XERIFE LOBO|MCCLOUD|AUTOMAN",
-   "subtitulo": "O Mestre • A Dama de Ouro • Baretta • Xerife Lobo • McCloud • Automan • 9 vídeos dublados • sem anúncios"
-  },
-  {
-   "id": "ch-cultura-fast",
-   "logo": "https://i.ibb.co/HDv0ZPZ1/quadrada-3-pequeno-1723832301.png",
-   "name": "Cultura Fast",
-   "url": "https://fpa-gateway.tvcultura.com.br:8181/memfs/606caef0-a290-413d-9f1f-8fcdb3a73831.m3u8"
-  },
-  {
-   "id": "ch-tv-camara",
-   "logo": "https://i.imgur.com/Sdou1Ab.png",
-   "name": "TV Câmara",
-   "url": "https://stream3.camara.gov.br/tv1/manifest.m3u8"
-  },
-  {
-   "id": "ch-tv-justica",
-   "logo": "https://i.imgur.com/rOQKiMO.png",
-   "name": "TV Justiça",
-   "url": "http://170.83.16.50/TV_JUSTICA/index.m3u8"
-  },
-  {
-   "id": "ch-tv-senado",
-   "logo": "https://i.imgur.com/duy6waL.png",
-   "name": "TV Senado",
-   "url": "http://170.83.16.50/TV_SENADO/index.m3u8"
-  },
-  {
-   "id": "ch-redetv",
-   "logo": "https://i.imgur.com/ZJgD38F.png",
-   "name": "RedeTV!",
-   "url": "http://170.83.16.50/REDE_TV/index.m3u8"
-  },
-  {
-   "id": "ch-gazeta",
-   "logo": "https://i.imgur.com/0sksWse.png",
-   "name": "TV Gazeta",
-   "url": "http://186.219.52.187/gazeta/index.m3u8"
-  },
-  {
-   "id": "ch-aparecida",
-   "logo": "https://i.imgur.com/kxrja0X.png",
-   "name": "TV Aparecida",
-   "url": "https://cdn.jmvstream.com/w/LVW-9716/LVW9716_HbtQtezcaw/playlist.m3u8"
-  },
-  {
-   "id": "ch-record-news",
-   "logo": "https://i.imgur.com/HZDRG0K.png",
-   "name": "Record News",
-   "url": "https://rnw-rn.otteravision.com/rnw/rn/rnw_rn.m3u8"
-  },
-  {
-   "id": "ch-rede-brasil",
-   "logo": "https://i.imgur.com/TXJKwzZ.png",
-   "name": "Rede Brasil",
-   "url": "https://redebrasil.nuvemplay.live/hls/stream.m3u8"
-  },
-  {
-   "id": "ch-rede-gospel",
-   "logo": "https://i.imgur.com/mttSwgO.png",
-   "name": "Rede Gospel",
-   "url": "https://cdn.live.br1.jmvstream.com/w/LVW-8719/LVW8719_AcLVAxWy5J/playlist.m3u8"
-  },
-  {
-   "id": "ch-seculo-21",
-   "logo": "",
-   "name": "Rede Século 21",
-   "url": "http://186.219.52.187/seculo21/index.m3u8"
-  },
-  {
-   "id": "ch-cancao-nova",
-   "logo": "https://i.imgur.com/OaM9hkH.png",
-   "name": "TV Canção Nova",
-   "url": "http://170.83.16.50/CANCAO_NOVA/index.m3u8"
-  },
-  {
-   "id": "ch-futura",
-   "logo": "https://i.imgur.com/LgynEBC.png",
-   "name": "Futura",
-   "url": "http://170.83.16.50/FUTURA/index.m3u8"
-  },
-  {
-   "id": "ch-redetv-mais",
-   "logo": "https://i.ibb.co/F0Tm2WP/2103f4c07b851d64b4c96955765a9a95.png",
-   "name": "RedeTV! Mais",
-   "url": "https://cdn.live.br1.jmvstream.com/webtv/AVJ-15235/playlist/playlist.m3u8"
-  },
-  {
-   "id": "ch-sbt-news",
-   "logo": "https://upload.wikimedia.org/wikipedia/commons/4/42/SBT_News_2025.svg",
-   "name": "SBT News",
-   "url": "https://dai.google.com/linear/hls/event/1XSOdtQ0SH2G8OEmEfGgjQ/master.m3u8"
-  },
-  {
-   "id": "ch-rit",
-   "logo": "https://i.imgur.com/Unjs1wi.png",
-   "name": "RIT TV",
-   "url": "https://acesso.ecast.site:3648/live/ritlive.m3u8"
-  },
-  {
-   "id": "ch-pai-eterno",
-   "logo": "https://i.imgur.com/iuoXchN.png",
-   "name": "TV Pai Eterno",
-   "url": "http://186.219.52.187/pai_eterno/index.m3u8"
-  },
-  {
-   "id": "ch-novo-tempo",
-   "logo": "",
-   "name": "Novo Tempo",
-   "url": "http://186.219.52.187/novo_tempo/index.m3u8"
-  },
-  {
-   "id": "ch-rede-familia",
-   "logo": "https://i.imgur.com/7KVFCrQ.png",
-   "name": "Rede Família",
-   "url": "http://186.219.52.187/rede_familia/index.m3u8"
-  },
-  {
-   "id": "ch-evangelizar",
-   "logo": "https://i.imgur.com/IrYR7Kp.png",
-   "name": "TV Evangelizar",
-   "url": "http://170.83.16.50/TV_EVANGELIZAR/index.m3u8"
-  },
-  {
-   "id": "ch-canal-do-boi",
-   "logo": "https://i.imgur.com/pVM5MhS.png",
-   "name": "Canal do Boi",
-   "url": "http://170.83.16.50/CANAL_DO_BOI/index.m3u8"
-  }
- ],
- "perfis": [
-  {
-   "id": "perfil-mamae",
-   "nome": "Mamãe",
-   "avatar": "💖",
-   "cor": "#ff7eb6",
-   "itens": []
-  },
-  {
-   "id": "perfil-bbnetto",
-   "nome": "bbnetto",
-   "avatar": "🚗",
-   "cor": "#111827",
-   "itens": [
-    {
-     "titulo": "Super Máquina T1 E01-02 — Piloto — A Super Máquina",
-     "url": "https://archive.org/download/a-super-maquina-temporada-1/01%20e%2002%20-%20A%20Super%20M%C3%A1quina.mp4",
-     "capa": "https://archive.org/services/img/a-super-maquina-temporada-1",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T1 E03 — Manobras Mortais",
-     "url": "https://archive.org/download/a-super-maquina-temporada-1/03%20-%20Manobras%20Mortais.mp4",
-     "capa": "https://archive.org/services/img/a-super-maquina-temporada-1",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T1 E04 — Férias em White Rock",
-     "url": "https://archive.org/download/a-super-maquina-temporada-1/04%20-%20F%C3%A9rias%20em%20White%20Rock.mp4",
-     "capa": "https://archive.org/services/img/a-super-maquina-temporada-1",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T1 E05 — Rodas Acrobáticas",
-     "url": "https://archive.org/download/a-super-maquina-temporada-1/05%20-%20Rodas%20Acrob%C3%A1ticas.mp4",
-     "capa": "https://archive.org/services/img/a-super-maquina-temporada-1",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T1 E06 — Eu Voto Contra!",
-     "url": "https://archive.org/download/a-super-maquina-temporada-1/06%20-%20Eu%20Voto%20Contra%21.mp4",
-     "capa": "https://archive.org/services/img/a-super-maquina-temporada-1",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T1 E07 — Nem uma Gota para Beber",
-     "url": "https://archive.org/download/a-super-maquina-temporada-1/07%20-%20Nem%20uma%20Gota%20para%20Beber.mp4",
-     "capa": "https://archive.org/services/img/a-super-maquina-temporada-1",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T1 E08 — Pequena Infração",
-     "url": "https://archive.org/download/a-super-maquina-temporada-1/08%20-%20Pequena%20Infra%C3%A7%C3%A3o.mp4",
-     "capa": "https://archive.org/services/img/a-super-maquina-temporada-1",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T1 E09 — O Irmão Gêmeo",
-     "url": "https://archive.org/download/a-super-maquina-temporada-1/09_By_KirogaHBS.mp4",
-     "capa": "https://archive.org/services/img/a-super-maquina-temporada-1",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T1 E10 — De Dentro para Fora",
-     "url": "https://archive.org/download/a-super-maquina-temporada-1/10_By_KirogaHBS.mp4",
-     "capa": "https://archive.org/services/img/a-super-maquina-temporada-1",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T1 E11 — O Veredito Final",
-     "url": "https://archive.org/download/a-super-maquina-temporada-1/11_By_KirogaHBS.mp4",
-     "capa": "https://archive.org/services/img/a-super-maquina-temporada-1",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T1 E12 — Uma Viagem de Luxo",
-     "url": "https://archive.org/download/a-super-maquina-temporada-1/12_By_KirogaHBS.mp4",
-     "capa": "https://archive.org/services/img/a-super-maquina-temporada-1",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T1 E13 — À Procura de uma Lembrança",
-     "url": "https://archive.org/download/a-super-maquina-temporada-1/13_By_KirogaHBS.mp4",
-     "capa": "https://archive.org/services/img/a-super-maquina-temporada-1",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T1 E14 — Corações de Pedra",
-     "url": "https://archive.org/download/a-super-maquina-temporada-1/14_By_KirogaHBS.mp4",
-     "capa": "https://archive.org/services/img/a-super-maquina-temporada-1",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T1 E15 — Corrida Fatal",
-     "url": "https://archive.org/download/a-super-maquina-temporada-1/15_By_KirogaHBS.mp4",
-     "capa": "https://archive.org/services/img/a-super-maquina-temporada-1",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T1 E16 — A Ligação Topázio",
-     "url": "https://archive.org/download/a-super-maquina-temporada-1/16_By_KirogaHBS.mp4",
-     "capa": "https://archive.org/services/img/a-super-maquina-temporada-1",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T1 E17 — O Carro de Ouro",
-     "url": "https://archive.org/download/a-super-maquina-temporada-1/17_By_KirogaHBS.mp4",
-     "capa": "https://archive.org/services/img/a-super-maquina-temporada-1",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T1 E18 — Uma Cidade Pequena, Porém Indecente",
-     "url": "https://archive.org/download/a-super-maquina-temporada-1/18_By_KirogaHBS.mp4",
-     "capa": "https://archive.org/services/img/a-super-maquina-temporada-1",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T1 E19 — Pássaro Branco",
-     "url": "https://archive.org/download/a-super-maquina-temporada-1/19_By_KirogaHBS.mp4",
-     "capa": "https://archive.org/services/img/a-super-maquina-temporada-1",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T1 E20 — Ladrões de Caminhões",
-     "url": "https://archive.org/download/a-super-maquina-temporada-1/20_By_KirogaHBS.mp4",
-     "capa": "https://archive.org/services/img/a-super-maquina-temporada-1",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T1 E21 — Espionagem Industrial",
-     "url": "https://archive.org/download/a-super-maquina-temporada-1/21_By_KirogaHBS.mp4",
-     "capa": "https://archive.org/services/img/a-super-maquina-temporada-1",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T1 E22 — A Filha Pródiga",
-     "url": "https://archive.org/download/a-super-maquina-temporada-1/22_By_KirogaHBS.mp4",
-     "capa": "https://archive.org/services/img/a-super-maquina-temporada-1",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T2 E01 — Golias",
-     "url": "https://archive.org/download/a-super-maquina-temporada-2/01%20-%20Golias.mp4",
-     "capa": "https://archive.org/services/img/a-super-maquina-temporada-2",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T2 E02 — O Meio Irmão",
-     "url": "https://archive.org/download/a-super-maquina-temporada-2/02%20-%20O%20Meio%20Irm%C3%A3o.mp4",
-     "capa": "https://archive.org/services/img/a-super-maquina-temporada-2",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T2 E03 — Mercadores da Morte",
-     "url": "https://archive.org/download/a-super-maquina-temporada-2/03%20-%20Mercadores%20da%20Morte.mp4",
-     "capa": "https://archive.org/services/img/a-super-maquina-temporada-2",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T2 E04 — Testemunha Cega",
-     "url": "https://archive.org/download/a-super-maquina-temporada-2/04%20-%20Testemunha%20Cega.mp4",
-     "capa": "https://archive.org/services/img/a-super-maquina-temporada-2",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T2 E05 — A Volta a Cádiz",
-     "url": "https://archive.org/download/a-super-maquina-temporada-2/05%20-%20A%20Volta%20a%20C%C3%A1diz.mp4",
-     "capa": "https://archive.org/services/img/a-super-maquina-temporada-2",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T2 E06 — K.I.T.T., o Gato",
-     "url": "https://archive.org/download/a-super-maquina-temporada-2/06%20-%20K.I.T.T.%2C%20o%20Gato.mp4",
-     "capa": "https://archive.org/services/img/a-super-maquina-temporada-2",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T2 E07 — Ladrões de Carros",
-     "url": "https://archive.org/download/a-super-maquina-temporada-2/07%20-%20Ladr%C3%B5es%20de%20Carros.mp4",
-     "capa": "https://archive.org/services/img/a-super-maquina-temporada-2",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T2 E09 — Aliança de Fogo",
-     "url": "https://archive.org/download/a-super-maquina-temporada-2/09%20-%20Alian%C3%A7a%20de%20Fogo.mp4",
-     "capa": "https://archive.org/services/img/a-super-maquina-temporada-2",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T2 E10 — Pesadelos",
-     "url": "https://archive.org/download/a-super-maquina-temporada-2/10%20-%20Pesadelos.mp4",
-     "capa": "https://archive.org/services/img/a-super-maquina-temporada-2",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T2 E11 — O Cigano",
-     "url": "https://archive.org/download/a-super-maquina-temporada-2/11%20-%20O%20Cigano.mp4",
-     "capa": "https://archive.org/services/img/a-super-maquina-temporada-2",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T2 E12 — Um Cavaleiro em Brilhante Armadura",
-     "url": "https://archive.org/download/a-super-maquina-temporada-2/12%20-%20Um%20Cavaleiro%20em%20Brilhante%20Armadura.mp4",
-     "capa": "https://archive.org/services/img/a-super-maquina-temporada-2",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T2 E13 — Diamantes Não São os Melhores Amigos",
-     "url": "https://archive.org/download/a-super-maquina-temporada-2/13%20-%20Diamantes%20N%C3%A3o%20S%C3%A3o%20os%20Melhores%20Amigos.mp4",
-     "capa": "https://archive.org/services/img/a-super-maquina-temporada-2",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T2 E14 — Guerreiros da Estrada",
-     "url": "https://archive.org/download/a-super-maquina-temporada-2/14%20-%20Guerreiros%20da%20Estrada.mp4",
-     "capa": "https://archive.org/services/img/a-super-maquina-temporada-2",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T2 E15 — Corrida pela Vida",
-     "url": "https://archive.org/download/a-super-maquina-temporada-2/15%20-%20Corrida%20pela%20Vida.mp4",
-     "capa": "https://archive.org/services/img/a-super-maquina-temporada-2",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T2 E16 — Demônios da Velocidade",
-     "url": "https://archive.org/download/a-super-maquina-temporada-2/16%20-%20Dem%C3%B4nios%20da%20Velocidade.mp4",
-     "capa": "https://archive.org/services/img/a-super-maquina-temporada-2",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T2 E17 — A Volta de Golias",
-     "url": "https://archive.org/download/a-super-maquina-temporada-2/17%20-%20A%20Volta%20de%20Golias.mp4",
-     "capa": "https://archive.org/services/img/a-super-maquina-temporada-2",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T2 E18 — Um Trabalho Perfeito",
-     "url": "https://archive.org/download/a-super-maquina-temporada-2/18%20-%20Um%20Trabalho%20Perfeito.mp4",
-     "capa": "https://archive.org/services/img/a-super-maquina-temporada-2",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T2 E19 — A Boca da Cobra",
-     "url": "https://archive.org/download/a-super-maquina-temporada-2/19%20-%20A%20Boca%20da%20Cobra.mp4",
-     "capa": "https://archive.org/services/img/a-super-maquina-temporada-2",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T2 E20 — Canção Para Lembrar Você",
-     "url": "https://archive.org/download/a-super-maquina-temporada-2/20%20-%20Can%C3%A7%C3%A3o%20Para%20Lembrar%20Voc%C3%AA.mp4",
-     "capa": "https://archive.org/services/img/a-super-maquina-temporada-2",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T2 E21 — Equipamento Pesado",
-     "url": "https://archive.org/download/a-super-maquina-temporada-2/21%20-%20Equipamento%20Pesado.mp4",
-     "capa": "https://archive.org/services/img/a-super-maquina-temporada-2",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T3 E01 — Super Força Total (1ª parte)",
-     "url": "https://archive.org/download/kr-s-3-e-01-720p-pt-br-classico.-super-forca-total-parte-1/KR-S3E01_720p_pt-br-classico.%20Super_for%C3%A7a_total_parte1.mp4",
-     "capa": "https://archive.org/services/img/kr-s-3-e-01-720p-pt-br-classico.-super-forca-total-parte-1",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T3 E02 — Super Força Total (2ª parte)",
-     "url": "https://archive.org/download/kr-s-3-e-02-720p-pt-br-classico.-super-forca-total-parte-2/KR-S3E02_720p_pt-br-classico.%20Super_for%C3%A7a_total_parte2.mp4",
-     "capa": "https://archive.org/services/img/kr-s-3-e-02-720p-pt-br-classico.-super-forca-total-parte-2",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T3 E03 — Cara Nova no Pedaço",
-     "url": "https://archive.org/download/kr-s-03e-03-720p-pt-br-classico/KR_S03e03_720p_pt_br_classico.mp4",
-     "capa": "https://archive.org/services/img/kr-s-03e-03-720p-pt-br-classico",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T3 E05 — Psicose na Noite das Bruxas",
-     "url": "https://archive.org/download/kr-s-305-pt-br-classico/KR_S305_pt_br-classico.mp4",
-     "capa": "https://archive.org/services/img/kr-s-305-pt-br-classico",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T3 E06 — K.I.T.T. x K.A.R.R.",
-     "url": "https://archive.org/download/kr-s-306-pt-br-classico/KR_S306_pt_br-classico.mp4",
-     "capa": "https://archive.org/services/img/kr-s-306-pt-br-classico",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T3 E07 — Os Diabinhos",
-     "url": "https://archive.org/download/kr-s-307-pt-br-classico/KR_S307_pt_br-classico.mp4",
-     "capa": "https://archive.org/services/img/kr-s-307-pt-br-classico",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T3 E08 — A Traição de Michael",
-     "url": "https://archive.org/download/kr-s-308-pt-br-classico/KR_S308_pt_br-classico.mp4",
-     "capa": "https://archive.org/services/img/kr-s-308-pt-br-classico",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T4 E01 — A Nova Aparência de K.I.T.T",
-     "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_01_A_Nova_Apar%C3%AAncia_de_K.I.T.T.mp4",
-     "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T4 E02 — Marcado Para Morrer",
-     "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_02_Marcado_Para_Morrer.mp4",
-     "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T4 E03 — Quem Tem Medo de Avião",
-     "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_03_Quem_Tem_Medo_de_Avi%C3%A3o.mp4",
-     "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T4 E04 — Solo Sagrado",
-     "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_04_Solo_Sagrado.mp4",
-     "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T4 E05 — Más Companhias",
-     "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_05_M%C3%A1s_Companhias.mp4",
-     "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T4 E06 — Golpe de Mestre da Fundação",
-     "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_06_Golpe_de_Mestre_da_Funda%C3%A7%C3%A3o.mp4",
-     "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T4 E07 — Que Esta Data Se Repita",
-     "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_07_Que_Esta_Data_Se_Repita.mp4",
-     "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T4 E08 — Corrida Decisiva",
-     "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_08_Corrida_Decisiva.mp4",
-     "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T4 E09 — Atrás das Grades",
-     "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_09_Atr%C3%A1s_das_Grades.mp4",
-     "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T4 E10 — A União Faz a Força",
-     "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_10_A_Uni%C3%A3o_Faz_a_For%C3%A7a.mp4",
-     "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T4 E11 — O Perfume das Rosas",
-     "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_11_O_Perfume_das_Rosas.mp4",
-     "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T4 E12 — K.I.T.T. O Assassino",
-     "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_12_K.I.T.T._O_Assassino.mp4",
-     "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T4 E13 — Fato Consumado",
-     "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_13_Fato_Consumado.mp4",
-     "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T4 E14 — A Sombra Mortal",
-     "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_14_A_Sombra_Mortal.mp4",
-     "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T4 E15 — Redenção de um Campeão",
-     "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_15_Reden%C3%A7%C3%A3o_de_um_Campe%C3%A3o.mp4",
-     "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T4 E16 — A Noite dos Mil Demônios",
-     "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_16_A_Noite_dos_Mil_Dem%C3%B4nios.mp4",
-     "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T4 E17 — Colinas de Fogo",
-     "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_17_Colinas_de_Fogo.mp4",
-     "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T4 E18 — Voo Para a Liberdade",
-     "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_18_Voo_Para_a_Liberdade.mp4",
-     "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina T4 E19 — O Fantasma do Estúdio 28",
-     "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_19_O_Fantasma_do_Est%C3%BAdio_28.mp4",
-     "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "Super Máquina 2000 — O Filme (dublado)",
-     "url": "https://archive.org/download/super-maquina-2000/Super%20M%C3%A1quina%202000%20%E2%80%93%20Dublado.mp4",
-     "capa": "https://archive.org/services/img/super-maquina-2000",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    },
-    {
-     "titulo": "A Nova Super Máquina — O Filme (2008, dublado)",
-     "url": "https://archive.org/download/a-nova-super-maquina-filme-2008/A%20Nova%20Super%20M%C3%A1quina%20Filme%202008.mp4",
-     "capa": "https://archive.org/services/img/a-nova-super-maquina-filme-2008",
-     "pedidoPor": "bbnetto",
-     "pedidoEm": "2026-12-18"
-    }
-   ]
-  }
- ]
+  ]
 }
