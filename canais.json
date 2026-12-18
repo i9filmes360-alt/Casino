@@ -34,5 +34,131 @@
     "logo": "https://logocanais.pics/imagens/sbt.png",
     "name": "SBT",
     "url": "https://d1jvs4svzaqp8n.cloudfront.net/indexMobile.m3u8"
+  },
+  {
+    "id": "ch-cultura-fast",
+    "logo": "https://i.ibb.co/HDv0ZPZ1/quadrada-3-pequeno-1723832301.png",
+    "name": "Cultura Fast",
+    "url": "https://fpa-gateway.tvcultura.com.br:8181/memfs/606caef0-a290-413d-9f1f-8fcdb3a73831.m3u8"
+  },
+  {
+    "id": "ch-tv-camara",
+    "logo": "https://i.imgur.com/Sdou1Ab.png",
+    "name": "TV Câmara",
+    "url": "https://stream3.camara.gov.br/tv1/manifest.m3u8"
+  },
+  {
+    "id": "ch-tv-justica",
+    "logo": "https://i.imgur.com/rOQKiMO.png",
+    "name": "TV Justiça",
+    "url": "http://170.83.16.50/TV_JUSTICA/index.m3u8"
+  },
+  {
+    "id": "ch-tv-senado",
+    "logo": "https://i.imgur.com/duy6waL.png",
+    "name": "TV Senado",
+    "url": "http://170.83.16.50/TV_SENADO/index.m3u8"
+  },
+  {
+    "id": "ch-redetv",
+    "logo": "https://i.imgur.com/ZJgD38F.png",
+    "name": "RedeTV!",
+    "url": "http://170.83.16.50/REDE_TV/index.m3u8"
+  },
+  {
+    "id": "ch-gazeta",
+    "logo": "https://i.imgur.com/0sksWse.png",
+    "name": "TV Gazeta",
+    "url": "http://186.219.52.187/gazeta/index.m3u8"
+  },
+  {
+    "id": "ch-aparecida",
+    "logo": "https://i.imgur.com/kxrja0X.png",
+    "name": "TV Aparecida",
+    "url": "https://cdn.jmvstream.com/w/LVW-9716/LVW9716_HbtQtezcaw/playlist.m3u8"
+  },
+  {
+    "id": "ch-record-news",
+    "logo": "https://i.imgur.com/HZDRG0K.png",
+    "name": "Record News",
+    "url": "https://rnw-rn.otteravision.com/rnw/rn/rnw_rn.m3u8"
+  },
+  {
+    "id": "ch-rede-brasil",
+    "logo": "https://i.imgur.com/TXJKwzZ.png",
+    "name": "Rede Brasil",
+    "url": "https://redebrasil.nuvemplay.live/hls/stream.m3u8"
+  },
+  {
+    "id": "ch-rede-gospel",
+    "logo": "https://i.imgur.com/mttSwgO.png",
+    "name": "Rede Gospel",
+    "url": "https://cdn.live.br1.jmvstream.com/w/LVW-8719/LVW8719_AcLVAxWy5J/playlist.m3u8"
+  },
+  {
+    "id": "ch-seculo-21",
+    "logo": "",
+    "name": "Rede Século 21",
+    "url": "http://186.219.52.187/seculo21/index.m3u8"
+  },
+  {
+    "id": "ch-cancao-nova",
+    "logo": "https://i.imgur.com/OaM9hkH.png",
+    "name": "TV Canção Nova",
+    "url": "http://170.83.16.50/CANCAO_NOVA/index.m3u8"
+  },
+  {
+    "id": "ch-futura",
+    "logo": "https://i.imgur.com/LgynEBC.png",
+    "name": "Futura",
+    "url": "http://170.83.16.50/FUTURA/index.m3u8"
+  },
+  {
+    "id": "ch-redetv-mais",
+    "logo": "https://i.ibb.co/F0Tm2WP/2103f4c07b851d64b4c96955765a9a95.png",
+    "name": "RedeTV! Mais",
+    "url": "https://cdn.live.br1.jmvstream.com/webtv/AVJ-15235/playlist/playlist.m3u8"
+  },
+  {
+    "id": "ch-sbt-news",
+    "logo": "https://upload.wikimedia.org/wikipedia/commons/4/42/SBT_News_2025.svg",
+    "name": "SBT News",
+    "url": "https://dai.google.com/linear/hls/event/1XSOdtQ0SH2G8OEmEfGgjQ/master.m3u8"
+  },
+  {
+    "id": "ch-rit",
+    "logo": "https://i.imgur.com/Unjs1wi.png",
+    "name": "RIT TV",
+    "url": "https://acesso.ecast.site:3648/live/ritlive.m3u8"
+  },
+  {
+    "id": "ch-pai-eterno",
+    "logo": "https://i.imgur.com/iuoXchN.png",
+    "name": "TV Pai Eterno",
+    "url": "http://186.219.52.187/pai_eterno/index.m3u8"
+  },
+  {
+    "id": "ch-novo-tempo",
+    "logo": "",
+    "name": "Novo Tempo",
+    "url": "http://186.219.52.187/novo_tempo/index.m3u8"
+  },
+  {
+    "id": "ch-rede-familia",
+    "logo": "https://i.imgur.com/7KVFCrQ.png",
+    "name": "Rede Família",
+    "url": "http://186.219.52.187/rede_familia/index.m3u8"
+  },
+  {
+    "id": "ch-evangelizar",
+    "logo": "https://i.imgur.com/IrYR7Kp.png",
+    "name": "TV Evangelizar",
+    "url": "http://170.83.16.50/TV_EVANGELIZAR/index.m3u8"
+  },
+  {
+    "id": "ch-canal-do-boi",
+    "logo": "https://i.imgur.com/pVM5MhS.png",
+    "name": "Canal do Boi",
+    "url": "http://170.83.16.50/CANAL_DO_BOI/index.m3u8"
   }
 ]
