@@ -1,0 +1,2026 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Editor de canais — TV Mãe</title>
+<style>
+  body{font-family:'Segoe UI',Roboto,Arial,sans-serif;background:#0b1018;color:#f8fafc;margin:0;padding:24px}
+  .wrap{max-width:900px;margin:0 auto}
+  h1{color:#00e5ff;margin:0 0 6px;font-size:1.8rem}
+  p{color:#b6c2d2;line-height:1.55}
+  .bar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+  button{background:#151b28;color:#fff;border:2px solid rgba(255,255,255,.2);border-radius:10px;
+         padding:12px 18px;font-size:1rem;font-weight:700;cursor:pointer}
+  button:hover{border-color:#00e5ff}
+  .main{background:#00e5ff;color:#000;border-color:#00e5ff}
+  .card{background:#111622;border:1px solid rgba(255,255,255,.12);border-radius:14px;
+        padding:14px;margin:12px 0;display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:start}
+  .num{background:rgba(0,229,255,.14);color:#00e5ff;border-radius:10px;font-size:1.4rem;font-weight:900;
+       height:52px;display:flex;align-items:center;justify-content:center}
+  label{display:block;color:#94a3b8;font-size:.85rem;margin:8px 0 4px}
+  label:first-child{margin-top:0}
+  input{width:100%;box-sizing:border-box;background:#080b12;color:#fff;border:2px solid rgba(255,255,255,.16);
+        border-radius:9px;padding:10px 12px;font-size:1rem}
+  input:focus{outline:none;border-color:#00e5ff}
+  .acts{display:flex;flex-direction:column;gap:6px}
+  .acts button{padding:8px 12px;font-size:.95rem}
+  .del{color:#ff8296;border-color:rgba(255,59,92,.6)}
+  #msg{font-weight:700;min-height:1.4em}
+  .tipos{background:#111622;border:1px solid rgba(0,229,255,.35);border-radius:14px;padding:14px 18px;margin:14px 0}
+  .tipos b{color:#00e5ff}
+  .tipo-detectado{color:#7dd3fc;font-size:.92rem;font-weight:700;margin-top:6px;min-height:1.2em}
+  .ok{color:#4ade80}.erro{color:#ff8296}
+  ol{color:#b6c2d2;line-height:1.6}
+  h2{color:#ffb3d1;margin:34px 0 6px}
+  .perfil{background:#171122;border:2px solid rgba(255,126,182,.45);border-radius:16px;padding:16px;margin:14px 0}
+  .perfil-cab{display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:start}
+  .avatar-prev{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+               font-size:2rem;font-weight:900;color:#fff;overflow:hidden;flex:none}
+  .avatar-prev img{width:100%;height:100%;object-fit:cover;display:block}
+  .foto-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .foto-acts button{padding:9px 14px;font-size:.95rem}
+  .foto-info{color:#7dd3fc;font-size:.92rem;font-weight:700;margin-top:6px;min-height:1.2em}
+  .filme{background:#111622;border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:12px;margin:10px 0 0 18px;
+         display:grid;grid-template-columns:150px 1fr auto;gap:14px;align-items:start}
+  .filme img{width:150px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:#000}
+  .sem-capa{width:150px;aspect-ratio:16/9;border-radius:8px;background:#2a1e33;display:flex;align-items:center;
+            justify-content:center;font-size:2.4rem}
+  input[type=color]{height:44px;padding:4px;cursor:pointer}
+  .linha2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .nav-topo{position:sticky;top:0;z-index:50;background:rgba(11,16,24,.96);backdrop-filter:blur(4px);
+            display:flex;gap:10px;flex-wrap:wrap;padding:12px 0;margin:0 0 6px;
+            border-bottom:2px solid rgba(0,229,255,.35)}
+  .nav-topo button{flex:1 1 auto;font-size:1.12rem;padding:16px 14px;border-radius:12px}
+  .nav-locadora{border-color:rgba(255,126,182,.8)!important;color:#ffb3d1}
+  .nav-locadora:hover{border-color:#ff7eb6!important}
+  .nav-cadastrar{background:#ff7eb6;color:#000;border-color:#ff7eb6}
+  html{scroll-behavior:smooth}
+  h2{scroll-margin-top:96px}
+  .rascunho{background:#241a08;border:2px solid #ffd166;border-radius:14px;padding:16px 18px;margin:14px 0}
+  .rascunho b{color:#ffd166}
+  .rascunho .bar{margin:12px 0 0}
+  #rascunho-status{color:#8fa3ba;font-size:.92rem;font-weight:700;min-height:1.3em;margin:4px 0 0}
+  #rascunho-status.erro{color:#ff8296}
+  .publicar{background:#0d2018;border:2px solid rgba(74,222,128,.55);border-radius:14px;padding:16px 18px;margin:14px 0}
+  .publicar b{color:#4ade80}
+  .publicar .grande{width:100%;font-size:1.2rem;padding:18px;background:#4ade80;color:#000;border-color:#4ade80}
+  .publicar details{margin-top:12px;color:#b6c2d2;line-height:1.65}
+  .publicar summary{cursor:pointer;font-weight:800;color:#4ade80;font-size:1.05rem}
+  .publicar .linha3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+  @media (max-width:700px){.publicar .linha3{grid-template-columns:1fr}}
+  #chave-status{color:#8fa3ba;font-weight:700;min-height:1.3em}
+  button:disabled{opacity:.55;cursor:wait}
+  /* Modo simples: postar um filme em 3 passos, sem ver o resto do editor. */
+  .simples{background:linear-gradient(180deg,#172033,#111827);border:3px solid #4ade80;
+           border-radius:22px;padding:24px;margin:16px 0 22px;box-shadow:0 14px 38px rgba(0,0,0,.35)}
+  .simples h2{color:#fff;font-size:2rem;line-height:1.15;margin:0 0 8px}
+  .simples .simples-intro{font-size:1.12rem;margin:0 0 20px}
+  .passo{display:grid;grid-template-columns:52px 1fr;gap:16px;padding:20px 0;border-top:1px solid rgba(255,255,255,.16)}
+  .passo:first-of-type{border-top:0;padding-top:4px}
+  .passo-num{width:52px;height:52px;border-radius:50%;background:#4ade80;color:#052e16;
+             display:flex;align-items:center;justify-content:center;font-size:1.55rem;font-weight:950}
+  .passo h3{font-size:1.45rem;margin:4px 0 14px;color:#fff}
+  .pessoas{display:flex;flex-wrap:wrap;gap:12px}
+  .pessoa-btn{min-width:138px;min-height:112px;padding:14px 16px;border-radius:18px;background:#0b1220;
+              border:3px solid rgba(255,255,255,.22);display:flex;flex-direction:column;align-items:center;
+              justify-content:center;gap:8px;font-size:1.18rem}
+  .pessoa-btn:hover{border-color:#4ade80}
+  .pessoa-btn.selecionada{border-color:#4ade80;background:#123524;box-shadow:0 0 0 3px rgba(74,222,128,.25)}
+  .pessoa-foto{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+               overflow:hidden;font-size:2rem;font-weight:900;color:#fff;background:#7c3aed;flex:none}
+  .pessoa-foto img{width:100%;height:100%;object-fit:cover;display:block}
+  .pessoa-nova-btn{min-width:138px;min-height:112px;border-style:dashed;color:#bbf7d0;background:transparent}
+  .nova-pessoa{margin-top:16px;background:#0b1220;border:2px solid rgba(74,222,128,.45);
+               border-radius:16px;padding:16px}
+  .nova-pessoa label{font-size:1rem;color:#dbeafe}
+  .nova-pessoa input{font-size:1.15rem;padding:14px}
+  .nova-pessoa .bar{margin:12px 0 0}
+  .simples-link{font-size:1.2rem;padding:17px 16px;border-radius:14px;border-width:3px}
+  .simples-tipo{color:#bbf7d0;font-size:1.05rem;font-weight:800;min-height:1.4em;margin:9px 0 0}
+  .simples-preview{display:none;gap:14px;align-items:center;background:#0b1220;border:1px solid rgba(255,255,255,.16);
+                   border-radius:14px;padding:12px;margin-top:12px}
+  .simples-preview img{width:150px;aspect-ratio:16/9;object-fit:cover;border-radius:9px;background:#000}
+  .simples-preview strong{font-size:1.12rem;line-height:1.35}
+  .simples-titulo-wrap{margin-top:14px}
+  .simples-titulo-wrap label{font-size:1rem;color:#dbeafe}
+  .simples-titulo-wrap input{font-size:1.12rem;padding:14px}
+  .simples-publicar{width:100%;font-size:1.45rem;line-height:1.2;padding:22px 18px;border-radius:18px;
+                    background:#4ade80;color:#052e16;border-color:#4ade80}
+  .simples-publicar:disabled{background:#334155;color:#cbd5e1;border-color:#475569;cursor:not-allowed}
+  .simples-ajuda{font-size:1rem;margin:10px 0 0}
+  .simples-msg{display:none;font-size:1.22rem;font-weight:900;line-height:1.45;border-radius:16px;
+               padding:17px 18px;margin:18px 0 0}
+  .simples-msg.ok{display:block;background:#052e16;color:#bbf7d0;border:2px solid #4ade80}
+  .simples-msg.erro{display:block;background:#3b0a16;color:#fecdd3;border:2px solid #fb7185}
+  .simples-msg.info{display:block;background:#172554;color:#dbeafe;border:2px solid #60a5fa}
+  .avancadas{margin:22px 0;border:2px solid rgba(255,255,255,.18);border-radius:18px;background:#0d1320}
+  .avancadas>summary{cursor:pointer;list-style:none;font-size:1.25rem;font-weight:900;padding:20px 22px;color:#e2e8f0}
+  .avancadas>summary::-webkit-details-marker{display:none}
+  .avancadas>summary:after{content:'  ▾';color:#94a3b8}
+  .avancadas[open]>summary:after{content:'  ▴'}
+  .avancadas-conteudo{padding:0 22px 22px}
+  @media (max-width:640px){
+    body{padding:14px}.simples{padding:18px}.simples h2{font-size:1.65rem}
+    .passo{grid-template-columns:42px 1fr;gap:11px}.passo-num{width:42px;height:42px;font-size:1.25rem}
+    .pessoa-btn,.pessoa-nova-btn{min-width:calc(50% - 6px);flex:1 1 calc(50% - 6px)}
+    .simples-preview{align-items:flex-start}.simples-preview img{width:112px}
+    .avancadas-conteudo{padding:0 14px 18px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📺 TV Mãe</h1>
+
+  <section class="simples" id="modo-simples" aria-labelledby="simples-titulo">
+    <h2 id="simples-titulo">🎬 Postar um filme para alguém</h2>
+    <p class="simples-intro">Só três passos. Não precisa mexer em canal, arquivo nem GitHub.</p>
+
+    <div class="passo">
+      <div class="passo-num" aria-hidden="true">1</div>
+      <div>
+        <h3>Para quem é?</h3>
+        <div class="pessoas" id="simples-pessoas" aria-live="polite"></div>
+        <div class="nova-pessoa" id="simples-nova-pessoa" style="display:none">
+          <label for="simples-novo-nome">Nome da pessoa nova</label>
+          <input id="simples-novo-nome" autocomplete="off" placeholder="Ex.: Maria">
+          <div class="bar">
+            <button id="simples-usar-nova" class="main" type="button">Usar esta pessoa</button>
+            <button id="simples-foto-nova" type="button">📷 Escolher foto (se quiser)</button>
+            <button id="simples-cancelar-nova" type="button">Cancelar</button>
+          </div>
+          <input id="simples-foto-arquivo" type="file" accept="image/*" style="display:none">
+          <p class="simples-ajuda" id="simples-foto-status">Sem foto também funciona: aparece a primeira letra do nome.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="passo">
+      <div class="passo-num" aria-hidden="true">2</div>
+      <div>
+        <h3>Cole o link do filme</h3>
+        <input class="simples-link" id="simples-link" autocomplete="off" inputmode="url"
+               placeholder="Cole aqui o link do YouTube, MP4 ou outro vídeo">
+        <p class="simples-tipo" id="simples-tipo"></p>
+        <div class="simples-preview" id="simples-preview">
+          <img id="simples-capa" alt="">
+          <strong id="simples-preview-titulo"></strong>
+        </div>
+        <div class="simples-titulo-wrap" id="simples-titulo-wrap" style="display:none">
+          <label for="simples-titulo-filme">Nome do filme</label>
+          <input id="simples-titulo-filme" autocomplete="off" placeholder="Escreva o nome que vai aparecer na TV">
+        </div>
+      </div>
+    </div>
+
+    <div class="passo">
+      <div class="passo-num" aria-hidden="true">3</div>
+      <div>
+        <h3>Pronto?</h3>
+        <button class="simples-publicar" id="simples-publicar" type="button" disabled>🚀 Publicar para todo mundo</button>
+        <p class="simples-ajuda" id="simples-ajuda">Escolha a pessoa e cole o link. O botão acende quando estiver tudo certo.</p>
+      </div>
+    </div>
+
+    <p class="simples-msg" id="simples-msg" aria-live="assertive"></p>
+  </section>
+
+  <details class="avancadas" id="opcoes-avancadas">
+    <summary>⚙ Opções avançadas — canais, cadastro completo e chave</summary>
+    <div class="avancadas-conteudo">
+  <p>Você é o servidor, bbnetto: mexe nos canais e nos pedidos aqui e clica em
+     <b>🚀 Publicar direto</b> — o editor manda a lista nova para o GitHub sozinho, sem você subir
+     arquivo na mão. As TVs pegam a lista nova sozinhas ao abrir o app
+     (ou em até 30 minutos com ele aberto).</p>
+
+  <div class="tipos">
+    <p style="margin:0"><b>Pode colar qualquer tipo de link</b> no endereço do canal — não é só .m3u8.
+    O app descobre sozinho o que é e toca do jeito certo:</p>
+    <ul style="color:#b6c2d2;line-height:1.65;margin:8px 0 0;padding-left:20px">
+      <li><b>Transmissão ao vivo</b> — link terminado em .m3u8 ou .mpd</li>
+      <li><b>Vídeo direto</b> — arquivo .mp4, .webm, .mkv, .mov, .avi… (.mkv/.avi dependem da TV; .mp4 e .webm tocam em quase toda TV)</li>
+      <li><b>YouTube</b> — vídeo, lista (playlist) ou pesquisa: toca sem anúncios, igual aos canais especiais</li>
+      <li><b>Página web</b> — página do canal de TV, abre dentro do app</li>
+      <li><b>Google Drive</b> — link de vídeo do Drive</li>
+    </ul>
+    <p style="margin:8px 0 0">Ao colar o link, o editor mostra embaixo o tipo que ele detectou.
+    O único cuidado: o link precisa começar com <b>http://</b> ou <b>https://</b>.</p>
+  </div>
+
+  <div id="rascunho-banner" class="rascunho" style="display:none">
+    <p style="margin:0">💾 <b>Você tem um rascunho salvo neste PC</b> <span id="rascunho-detalhe"></span>.
+    Ele foi guardado sozinho enquanto você mexia, para nada se perder se fechar a aba.
+    Quer continuar de onde parou ou começar da lista que está no GitHub?</p>
+    <div class="bar">
+      <button id="rascunho-continuar" class="main">▶ Continuar o rascunho salvo</button>
+      <button id="rascunho-github">🔄 Começar da lista do GitHub</button>
+    </div>
+  </div>
+
+  <div class="bar">
+    <button id="buscar">🔄 Buscar lista que está no GitHub</button>
+    <button id="add">➕ Adicionar canal</button>
+    <button id="publicar" class="main" style="background:#4ade80;border-color:#4ade80">🚀 Publicar direto (sem subir no Git na mão)</button>
+    <button id="baixar">⬇ Baixar canais.json (reserva)</button>
+  </div>
+  <p id="msg"></p>
+  <p id="rascunho-status"></p>
+
+  <div class="publicar" id="secao-publicar">
+    <p style="margin:0"><b>🚀 Publicar direto:</b> preencheu um pedido ou mexeu num canal?
+    Clica no botão verde aqui embaixo e pronto — o editor atualiza o <b>canais.json</b> no seu
+    GitHub sozinho. As TVs pegam a lista nova ao abrir o app, ou em até 30 minutos com ele aberto.
+    Você <b>não precisa mais baixar nem subir arquivo na mão</b>.</p>
+    <div class="bar">
+      <button id="publicar-grande" class="grande">🚀 Publicar direto (sem subir no Git na mão)</button>
+    </div>
+    <p id="aviso-arquivo-local" style="display:none;margin:0;background:#451a03;border:2px solid #f59e0b;
+    border-radius:12px;padding:10px 12px">📄 Você abriu o editor como <b>arquivo do PC</b>. Alguns navegadores
+    (principalmente o Brave, com os escudos levantados) bloqueiam a conversa com o GitHub desse jeito.
+    O caminho mais firme é usar o editor hospedado:
+    <b>i9filmes360-alt.github.io/Casino/editor.html</b> — lá a chave também fica só no seu navegador.</p>
+    <p style="margin:0">Para isso funcionar, o editor precisa de uma <b>chave de acesso do GitHub</b>,
+    colada <b>uma única vez</b> aqui embaixo. Ela fica guardada <b>só no navegador deste PC</b> —
+    nunca vai dentro do canais.json e só é usada para falar com o GitHub.</p>
+    <label for="gh-chave">Chave de acesso do GitHub (cole aqui uma única vez)</label>
+    <input id="gh-chave" type="password" autocomplete="off" placeholder="cole a chave aqui">
+    <p id="chave-status"></p>
+    <div class="bar" style="margin:8px 0">
+      <button id="gh-salvar-chave">💾 Guardar a chave neste PC</button>
+      <button id="gh-apagar-chave" class="del">🗑 Apagar a chave guardada</button>
+    </div>
+    <details>
+      <summary>🔑 Como criar a chave (só uma vez, passo a passo)</summary>
+      <ol>
+        <li>Abra o site <b>github.com</b> e entre na sua conta.</li>
+        <li>Abra este endereço: <b>github.com/settings/tokens</b></li>
+        <li>Clique em <b>"Generate new token"</b>.</li>
+        <li>Escolha <b>"Fine-grained token"</b> (é a chave limitada, mais segura).</li>
+        <li>Em <b>Token name</b> (nome), escreva: <b>editor-tv-mae</b></li>
+        <li>Em <b>Expiration</b> (validade), escolha o prazo mais longo que tiver
+            (por exemplo 1 ano) — assim você não precisa refazer tão cedo.</li>
+        <li>Em <b>Repository access</b>, escolha <b>"Only select repositories"</b>
+            (só alguns repositórios).</li>
+        <li>Na lista que abrir, marque só o repositório <b>Casino</b>.</li>
+        <li>Mais embaixo, em <b>Permissions</b>, clique em <b>"Repository permissions"</b>.</li>
+        <li>Procure <b>Contents</b> e mude para <b>"Read and write"</b> (ler e escrever).
+            Não mexa em mais nada.</li>
+        <li>Role até o fim e clique no botão verde <b>"Generate token"</b>.</li>
+        <li>O GitHub mostra a chave uma única vez: copie ela inteira.</li>
+        <li>Volte aqui no editor, cole a chave no campo aqui em cima e clique em
+            <b>"💾 Guardar a chave neste PC"</b>.</li>
+        <li>Pronto! Daí para frente é só preencher e clicar em <b>🚀 Publicar direto</b>.</li>
+      </ol>
+      <p>⚠ Não mande essa chave para ninguém e não cole ela em outro lugar. Se um dia desconfiar
+      de alguma coisa, é só apagar ela naquela mesma página do GitHub e criar outra.</p>
+    </details>
+    <details>
+      <summary>⚙ Endereço no GitHub (só mexa se mudar de lugar)</summary>
+      <div class="linha3">
+        <div><label for="gh-usuario">Usuário do GitHub</label>
+          <input id="gh-usuario" value="i9filmes360-alt" autocomplete="off"></div>
+        <div><label for="gh-repo">Repositório</label>
+          <input id="gh-repo" value="Casino" autocomplete="off"></div>
+        <div><label for="gh-pasta">Pasta dentro do repositório (vazio = raiz)</label>
+          <input id="gh-pasta" value="" placeholder="vazio" autocomplete="off"></div>
+      </div>
+      <p>O arquivo atualizado é o <b>canais.json</b> nesse lugar. Do jeito que está, ele publica em
+      <b>i9filmes360-alt/Casino/canais.json</b>, que é o endereço que as TVs já leem.</p>
+    </details>
+  </div>
+
+  <div class="nav-topo">
+    <button id="ir-canais">📺 Canais</button>
+    <button id="ir-locadora" class="nav-locadora">📼 Locadora da Família</button>
+    <button id="add-perfil-topo" class="nav-cadastrar">➕ Cadastrar membro</button>
+  </div>
+  <p style="margin:0 0 8px">👆 Use esses botões para pular direto: <b>📺 Canais</b> ou
+     <b>📼 Locadora da Família</b> (cadastro de membros e pedidos) — sem precisar rolar a lista toda.
+     O botão <b>➕ Cadastrar membro</b> já cria o membro novo e leva você até ele.</p>
+
+  <h2 id="secao-canais" style="color:#00e5ff;margin-top:10px">📺 Canais</h2>
+  <div id="lista"></div>
+
+  <h2 id="secao-locadora">📼 Locadora da Família — cadastro de usuários</h2>
+  <div class="tipos" style="border-color:rgba(255,126,182,.5)">
+    <p style="margin:0"><b>Como funciona, igual locadora de VHS:</b> cada membro da família tem a
+    <b>prateleira</b> dele no app da TV (botão <b>📼 Locadora da Família</b> no topo da lista de canais).
+    O familiar pede um filme, série ou clipe para você; você cadastra a pessoa aqui embaixo (uma vez só),
+    cola o link do pedido na prateleira dela e clica em <b>🚀 Publicar direto</b>.
+    O pedido aparece na TV sozinho — ninguém precisa reinstalar nada.</p>
+    <p style="margin:8px 0 0">📷 <b>Foto do membro:</b> no cadastro de cada pessoa tem o botão
+    <b>"Escolher foto"</b> — escolha uma foto do seu PC que o editor recorta em círculo, diminui e
+    comprime sozinho, e ela aparece redonda e grande no card da pessoa na TV. Sem foto, fica o emoji.
+    Também dá para colar um link de imagem.</p>
+    <p style="margin:8px 0 0">O link pode ser de <b>qualquer tipo</b>: YouTube (toca sem anúncios),
+    transmissão ao vivo (.m3u8/.mpd), vídeo direto (.mp4, .webm…), Google Drive ou página web.
+    Se for YouTube, o editor pega o <b>título e a capa sozinho</b>. Já deixei a <b>Mamãe</b> cadastrada
+    como exemplo — pode apagar ou deixar, e cadastrar o resto da família.</p>
+  </div>
+  <div class="bar">
+    <button id="add-perfil">➕ Cadastrar membro da família</button>
+    <button id="publicar2" class="main" style="background:#4ade80;border-color:#4ade80">🚀 Publicar direto (canais + locadora)</button>
+    <button id="baixar2">⬇ Baixar canais.json (reserva)</button>
+  </div>
+  <div id="lista-perfis"></div>
+
+  <h2>Depois de publicar</h2>
+  <ol>
+    <li>Pronto: nenhuma TV precisa reinstalar nada.</li>
+    <li>As TVs pegam a lista nova ao abrir o app, ou em até 30 minutos com ele aberto.</li>
+  </ol>
+  <p>O botão <b>⬇ Baixar canais.json</b> continua aqui como reserva: se um dia a publicação
+     direta falhar, baixe o arquivo e suba ele na mão na pasta <b>Casino</b> do GitHub,
+     substituindo o antigo.</p>
+  <p>Logo é opcional. Nome e link do canal são obrigatórios — o editor só confere se o link
+     começa com http:// ou https:// e avisa se faltar alguma coisa, para não subir lista quebrada.</p>
+    </div>
+  </details>
+</div>
+
+<script>
+var PADRAO = [
+  {"id":"ch-1","logo":"https://logocanais.pics/imagens/globo.png","name":"Globo SE","url":"https://rdcanais.cc/globose"},
+  {"id":"ch-2","logo":"https://logocanais.pics/imagens/record.png","name":"Record","url":"https://rdcanais.cc/record"},
+  {"id":"ch-3","logo":"https://logocanais.pics/imagens/band.png","name":"Band","url":"https://rdcanais.cc/band"},
+  {"id":"ch-4","logo":"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT0h6cJLfhBP79BKgydZv0TjNfiZok7AgRAY70_VK79WQ&s","name":"TV Brasil Angola","url":"https://video10.logicahost.com.br/tvbrasilangola/tvbrasilangola/chunklist_w146401506.m3u8"},
+  {"id":"ch-5","logo":"https://toquetec.com.br/wp-content/uploads/2026/06/Design-sem-nome-2026-06-08T174717.717-1024x683.jpg","name":"Tela Brasil","url":"https://stmv.webtvninjas.com.br/mailson6054/mailson6054/playlist.m3u8"},
+  {"id":"ch-6","logo":"https://logocanais.pics/imagens/sbt.png","name":"SBT","url":"https://d1jvs4svzaqp8n.cloudfront.net/indexMobile.m3u8"},
+  {"id":"ch-doramas","logo":"https://yt3.ggpht.com/jocSy_pg474X_tuQLSX3F86jdKPrbcXc9L3wQ-p6eiWiDrgMP-86cqtVpLFUO3qDhwJgFli_=s176-c-k-c0x00ffffff-no-rj-mo","name":"Doramas","url":"https://www.youtube.com/results?search_query=YOUKU+Portuguese+DUBLADO+EP","tipo":"youtube-search","termo":"YOUKU Portuguese DUBLADO EP","playlists":["PLJQu4a1LGQbg","PLIiTIj9yzFn8"],"autor":"YOUKU Portuguese"},
+  {"id":"ch-novelas-turcas","logo":"https://yt3.ggpht.com/22Zoqf4OC9_UAxQr-ipaccpyGDLVmZ4EEwFqYiHcQeN1Xbh-qUQsVGvoIQfk1MDutX0O95Z9=s176-c-k-c0x00ffffff-no-rj-mo","name":"Novelas Turcas","url":"https://www.youtube.com/results?search_query=Amor+de+Novo+episodio+dublagem+portugues","tipo":"youtube-search","termo":"Amor de Novo episodio dublagem portugues","playlist":"PL0KXPp58EtRFYxxab_2Z9kCXz9d2V0328","autor":"Amor de Novo"},
+  {"id":"ch-jeannie","logo":"https://i.ytimg.com/vi/BoYfvL03Tg0/hqdefault.jpg","name":"Jeannie é um Gênio","url":"https://www.youtube.com/results?search_query=Jeannie+%C3%A9+um+G%C3%AAnio+epis%C3%B3dio+completo+dublado","tipo":"youtube-search","termo":"Jeannie é um Gênio episódio completo dublado","icone":"📺","buscas":[{"termo":"Jeannie é um Gênio episódio completo dublado","autor":"Minha Série Antiga"},{"termo":"Jeannie é um Gênio 1965 dublado","autor":"Minha Série Antiga"},{"termo":"Minha Série Antiga Jeannie","autor":"Minha Série Antiga"},{"termo":"Jeannie é um Gênio Parte dublado","autor":"Minha Série Antiga"},{"termo":"Jeannie é um Gênio 01x08","autor":"PedroLuisAngeloBini"},{"termo":"Jeannie Segunda 03x02","autor":"PedroLuisAngeloBini"},{"termo":"Jeannie é um Gênio episódio","autor":"Séries Antigas"},{"termo":"Jeannie é um Gênio Pura Magia","autor":"Séries Antigas"},{"termo":"Jeannie ainda é um gênio filme","autor":"ESKDA"}],"autor":"Minha Série Antiga","filtro":"^(?!.*[Ll]egendado).*(Jeannie|Jennie|Jeanie)","subtitulo":"Jeannie é um Gênio • 57 vídeos dublados (episódios + filme) • sem anúncios"},
+  {"id":"ch-macgyver","logo":"https://i.ytimg.com/vi/rTMLyxLddlg/hqdefault.jpg","name":"MacGyver","url":"https://www.youtube.com/results?search_query=MacGyver+epis%C3%B3dio+dublado","tipo":"youtube-search","termo":"MacGyver episódio dublado","icone":"📺","buscas":[{"termo":"MacGyver episódio","autor":"Sol Costa"},{"termo":"MACGYVER PROFISSÃO PERIGO O julgamento final","autor":"POPULAR séries antigas"},{"termo":"Profissão perigo Macgyver ele pôs sua vida em risco","autor":"POPULAR séries antigas"},{"termo":"MacGyver O Julgamento Final dublada","autor":"Minha Série Antiga"}],"autor":"Sol Costa","filtro":"MacGyver","subtitulo":"MacGyver (Profissão Perigo) • 2 episódios + 2 filmes dublados • sem anúncios"},
+  {"id":"ch-sabrina","logo":"https://i.ytimg.com/vi/Ym3NnK1w5Y8/hqdefault.jpg","name":"Sabrina","url":"https://www.youtube.com/results?search_query=Sabrina+WildBrain+portugu%C3%AAs","tipo":"youtube-search","termo":"Sabrina WildBrain português","icone":"📺","playlists":["PLjWraLqVPr3vSqWemwE4LJHqui9dTYTX_"],"autor":"WildBrain Crianças","filtro":"Sabrina","subtitulo":"A Bruxinha Sabrina + filmes • 59 vídeos dublados • sem anúncios","buscas":[{"termo":"Sabrina Aprendiz de Feiticeira 1996 Dublado","autor":"Pedrinho MC"},{"termo":"Sabrina Vai A Roma Filme Dublado","autor":"Startcine"},{"termo":"Sabrina WildBrain episódios completos","autor":"WildBrain Crianças"}]},
+  {"id":"ch-feiticeira","logo":"https://i.ytimg.com/vi/efPmzvujG8s/hqdefault.jpg","name":"A Feiticeira","url":"https://www.youtube.com/results?search_query=A+Feiticeira+epis%C3%B3dio+dublado","tipo":"youtube-search","termo":"A Feiticeira episódio dublado","icone":"📺","playlists":["PL0QHkJqpSYa8GQFQmiN2BoCFlGkaNOGMr"],"autor":"ErgiaLoveRecicling","filtro":"feiticeira","subtitulo":"A Feiticeira • 1ª e 2ª temporadas, 43 episódios dublados • sem anúncios","buscas":[{"termo":"A FEITICEIRA 2ª TEMPORADA DUBLADO COMPLETO","autor":"ErgiaLoveRecicling"},{"termo":"A FEITICEIRA 1ª TEMPORADA DUBLADO COMPLETO","autor":"ErgiaLoveRecicling"}]},
+  {"id":"ch-casal20","logo":"https://i.ytimg.com/vi/WchnGIWw_5I/hqdefault.jpg","name":"Casal 20","url":"https://www.youtube.com/results?search_query=Casal+20+epis%C3%B3dio+dublado","tipo":"youtube-search","termo":"Casal 20 episódio dublado","icone":"📺","playlists":["PLFp56kvh5q_lxfAl4DqiS0ejrUu6CvtF9"],"autor":"Seriados Antigos Raros","filtro":"^(?!.*[Ll]egendado).*(CASAL 20|COUPLE 20)","subtitulo":"Casal 20 • 42 vídeos dublados (alguns com 2 episódios) • sem anúncios","buscas":[{"termo":"CASAL 20 DUBLADO","autor":"Seriados Antigos Raros"},{"termo":"Casal 20 episódio dublado","autor":"Minha Série Antiga"},{"termo":"Casal 20 winlioz","autor":"winlioz"},{"termo":"Casal 20 Lesley Dotson","autor":"Lesley Dotson"}]},
+  {"id":"ch-panteras","logo":"https://i.ytimg.com/vi/rvZhyJ79e1I/hqdefault.jpg","name":"As Panteras","url":"https://www.youtube.com/results?search_query=As+Panteras+epis%C3%B3dio+dublado","tipo":"youtube-search","termo":"As Panteras episódio dublado","icone":"📺","playlists":["PLFp56kvh5q_lxfAl4DqiS0ejrUu6CvtF9"],"autor":"Seriados Antigos Raros","filtro":"PANTERA","subtitulo":"As Panteras • 2 episódios dublados • sem anúncios"},
+  {"id":"ch-kojak","logo":"https://i.ytimg.com/vi/AZE4d2uyS7I/hqdefault.jpg","name":"Kojak","url":"https://www.youtube.com/results?search_query=Kojak+epis%C3%B3dio+dublado","tipo":"youtube-search","termo":"Kojak episódio dublado","icone":"📺","playlists":["PLFp56kvh5q_lxfAl4DqiS0ejrUu6CvtF9"],"autor":"Seriados Antigos Raros","filtro":"KOJAK","subtitulo":"Kojak • 4 vídeos dublados (alguns com 2 episódios) • sem anúncios"},
+  {"id":"ch-trovao-azul","logo":"https://i.ytimg.com/vi/MbJE5VWqKRk/hqdefault.jpg","name":"Trovão Azul","url":"https://www.youtube.com/results?search_query=Trov%C3%A3o+Azul+epis%C3%B3dio+dublado","tipo":"youtube-search","termo":"Trovão Azul episódio dublado","icone":"📺","playlists":["PLFp56kvh5q_lxfAl4DqiS0ejrUu6CvtF9"],"autor":"Seriados Antigos Raros","filtro":"TROVÃO AZUL","subtitulo":"Trovão Azul • 3 vídeos dublados (um com vários episódios) • sem anúncios"},
+  {"id":"ch-carro-comando","logo":"https://i.ytimg.com/vi/OuT00hhT6Ag/hqdefault.jpg","name":"Carro Comando","url":"https://www.youtube.com/results?search_query=Carro+Comando+epis%C3%B3dio+dublado","tipo":"youtube-search","termo":"Carro Comando episódio dublado","icone":"📺","playlists":["PLFp56kvh5q_lxfAl4DqiS0ejrUu6CvtF9"],"autor":"Seriados Antigos Raros","filtro":"CARRO COMANDO|HOOKER","subtitulo":"Carro Comando (T.J. Hooker) • 4 episódios, 3 dublados e 1 legendado • sem anúncios"},
+  {"id":"ch-vegas","logo":"https://i.ytimg.com/vi/a81yrrwSatI/hqdefault.jpg","name":"Vegas","url":"https://www.youtube.com/results?search_query=Vegas+epis%C3%B3dio+dublado","tipo":"youtube-search","termo":"Vegas episódio dublado","icone":"📺","playlists":["PLFp56kvh5q_lxfAl4DqiS0ejrUu6CvtF9"],"autor":"Seriados Antigos Raros","filtro":"VEGA","subtitulo":"Vegas • 5 vídeos dublados (alguns com 2 episódios) • sem anúncios"},
+  {"id":"ch-barnaby-jones","logo":"https://i.ytimg.com/vi/XX_dSqARkcY/hqdefault.jpg","name":"Barnaby Jones","url":"https://www.youtube.com/results?search_query=Barnaby+Jones+epis%C3%B3dio+dublado","tipo":"youtube-search","termo":"Barnaby Jones episódio dublado","icone":"📺","playlists":["PLFp56kvh5q_lxfAl4DqiS0ejrUu6CvtF9"],"autor":"Seriados Antigos Raros","filtro":"BARNABY JONES","subtitulo":"Barnaby Jones • 5 vídeos dublados (alguns com 2 episódios) • sem anúncios"},
+  {"id":"ch-rei-dos-ladroes","logo":"https://i.ytimg.com/vi/jrpf61D42B8/hqdefault.jpg","name":"Rei dos Ladrões","url":"https://www.youtube.com/results?search_query=Rei+dos+Ladr%C3%B5es+epis%C3%B3dio+dublado","tipo":"youtube-search","termo":"Rei dos Ladrões episódio dublado","icone":"📺","playlists":["PLFp56kvh5q_lxfAl4DqiS0ejrUu6CvtF9"],"autor":"Seriados Antigos Raros","filtro":"REI DOS LADRÕES|IT TAKES A THIEF","subtitulo":"Rei dos Ladrões • 4 vídeos dublados (alguns com 2 episódios) • sem anúncios"},
+  {"id":"ch-swat","logo":"https://i.ytimg.com/vi/Xey0AeWXrfw/hqdefault.jpg","name":"S.W.A.T.","url":"https://www.youtube.com/results?search_query=SWAT+epis%C3%B3dio+dublado","tipo":"youtube-search","termo":"SWAT episódio dublado","icone":"📺","playlists":["PLFp56kvh5q_lxfAl4DqiS0ejrUu6CvtF9"],"autor":"Seriados Antigos Raros","filtro":"S\\.?W\\.?A\\.?T","subtitulo":"S.W.A.T. • 3 vídeos dublados (alguns com 2 episódios) • sem anúncios"},
+  {"id":"ch-outros-classicos","logo":"https://i.ytimg.com/vi/3Qj6pTB0nEQ/hqdefault.jpg","name":"Outros Clássicos","url":"https://www.youtube.com/results?search_query=seriados+antigos+dublados","tipo":"youtube-search","termo":"seriados antigos dublados","icone":"📺","playlists":["PLFp56kvh5q_lxfAl4DqiS0ejrUu6CvtF9"],"autor":"Seriados Antigos Raros","filtro":"MESTRE|DAMA DE OURO|BARETTA|XERIFE LOBO|MCCLOUD|AUTOMAN","subtitulo":"O Mestre • A Dama de Ouro • Baretta • Xerife Lobo • McCloud • Automan • 9 vídeos dublados • sem anúncios"},
+  {"id":"ch-cultura-fast","logo":"https://i.ibb.co/HDv0ZPZ1/quadrada-3-pequeno-1723832301.png","name":"Cultura Fast","url":"https://fpa-gateway.tvcultura.com.br:8181/memfs/606caef0-a290-413d-9f1f-8fcdb3a73831.m3u8"},
+  {"id":"ch-tv-camara","logo":"https://i.imgur.com/Sdou1Ab.png","name":"TV Câmara","url":"https://stream3.camara.gov.br/tv1/manifest.m3u8"},
+  {"id":"ch-tv-justica","logo":"https://i.imgur.com/rOQKiMO.png","name":"TV Justiça","url":"http://170.83.16.50/TV_JUSTICA/index.m3u8"},
+  {"id":"ch-tv-senado","logo":"https://i.imgur.com/duy6waL.png","name":"TV Senado","url":"http://170.83.16.50/TV_SENADO/index.m3u8"},
+  {"id":"ch-redetv","logo":"https://i.imgur.com/ZJgD38F.png","name":"RedeTV!","url":"http://170.83.16.50/REDE_TV/index.m3u8"},
+  {"id":"ch-gazeta","logo":"https://i.imgur.com/0sksWse.png","name":"TV Gazeta","url":"http://186.219.52.187/gazeta/index.m3u8"},
+  {"id":"ch-aparecida","logo":"https://i.imgur.com/kxrja0X.png","name":"TV Aparecida","url":"https://cdn.jmvstream.com/w/LVW-9716/LVW9716_HbtQtezcaw/playlist.m3u8"},
+  {"id":"ch-record-news","logo":"https://i.imgur.com/HZDRG0K.png","name":"Record News","url":"https://rnw-rn.otteravision.com/rnw/rn/rnw_rn.m3u8"},
+  {"id":"ch-rede-brasil","logo":"https://i.imgur.com/TXJKwzZ.png","name":"Rede Brasil","url":"https://redebrasil.nuvemplay.live/hls/stream.m3u8"},
+  {"id":"ch-rede-gospel","logo":"https://i.imgur.com/mttSwgO.png","name":"Rede Gospel","url":"https://cdn.live.br1.jmvstream.com/w/LVW-8719/LVW8719_AcLVAxWy5J/playlist.m3u8"},
+  {"id":"ch-seculo-21","logo":"","name":"Rede Século 21","url":"http://186.219.52.187/seculo21/index.m3u8"},
+  {"id":"ch-cancao-nova","logo":"https://i.imgur.com/OaM9hkH.png","name":"TV Canção Nova","url":"http://170.83.16.50/CANCAO_NOVA/index.m3u8"},
+  {"id":"ch-futura","logo":"https://i.imgur.com/LgynEBC.png","name":"Futura","url":"http://170.83.16.50/FUTURA/index.m3u8"},
+  {"id":"ch-redetv-mais","logo":"https://i.ibb.co/F0Tm2WP/2103f4c07b851d64b4c96955765a9a95.png","name":"RedeTV! Mais","url":"https://cdn.live.br1.jmvstream.com/webtv/AVJ-15235/playlist/playlist.m3u8"},
+  {"id":"ch-sbt-news","logo":"https://upload.wikimedia.org/wikipedia/commons/4/42/SBT_News_2025.svg","name":"SBT News","url":"https://dai.google.com/linear/hls/event/1XSOdtQ0SH2G8OEmEfGgjQ/master.m3u8"},
+  {"id":"ch-rit","logo":"https://i.imgur.com/Unjs1wi.png","name":"RIT TV","url":"https://acesso.ecast.site:3648/live/ritlive.m3u8"},
+  {"id":"ch-pai-eterno","logo":"https://i.imgur.com/iuoXchN.png","name":"TV Pai Eterno","url":"http://186.219.52.187/pai_eterno/index.m3u8"},
+  {"id":"ch-novo-tempo","logo":"","name":"Novo Tempo","url":"http://186.219.52.187/novo_tempo/index.m3u8"},
+  {"id":"ch-rede-familia","logo":"https://i.imgur.com/7KVFCrQ.png","name":"Rede Família","url":"http://186.219.52.187/rede_familia/index.m3u8"},
+  {"id":"ch-evangelizar","logo":"https://i.imgur.com/IrYR7Kp.png","name":"TV Evangelizar","url":"http://170.83.16.50/TV_EVANGELIZAR/index.m3u8"},
+  {"id":"ch-canal-do-boi","logo":"https://i.imgur.com/pVM5MhS.png","name":"Canal do Boi","url":"http://170.83.16.50/CANAL_DO_BOI/index.m3u8"}
+];
+var canais = JSON.parse(JSON.stringify(PADRAO));
+var perfis = [{"id": "perfil-mamae", "nome": "Mamãe", "avatar": "💖", "cor": "#ff7eb6", "itens": []}, {"id": "perfil-bbnetto", "nome": "bbnetto", "avatar": "🚗", "cor": "#111827", "itens": [{"titulo": "Super Máquina T1 E01-02 — Piloto — A Super Máquina", "url": "https://archive.org/download/a-super-maquina-temporada-1/01%20e%2002%20-%20A%20Super%20M%C3%A1quina.mp4", "capa": "https://archive.org/services/img/a-super-maquina-temporada-1", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T1 E03 — Manobras Mortais", "url": "https://archive.org/download/a-super-maquina-temporada-1/03%20-%20Manobras%20Mortais.mp4", "capa": "https://archive.org/services/img/a-super-maquina-temporada-1", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T1 E04 — Férias em White Rock", "url": "https://archive.org/download/a-super-maquina-temporada-1/04%20-%20F%C3%A9rias%20em%20White%20Rock.mp4", "capa": "https://archive.org/services/img/a-super-maquina-temporada-1", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T1 E05 — Rodas Acrobáticas", "url": "https://archive.org/download/a-super-maquina-temporada-1/05%20-%20Rodas%20Acrob%C3%A1ticas.mp4", "capa": "https://archive.org/services/img/a-super-maquina-temporada-1", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T1 E06 — Eu Voto Contra!", "url": "https://archive.org/download/a-super-maquina-temporada-1/06%20-%20Eu%20Voto%20Contra%21.mp4", "capa": "https://archive.org/services/img/a-super-maquina-temporada-1", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T1 E07 — Nem uma Gota para Beber", "url": "https://archive.org/download/a-super-maquina-temporada-1/07%20-%20Nem%20uma%20Gota%20para%20Beber.mp4", "capa": "https://archive.org/services/img/a-super-maquina-temporada-1", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T1 E08 — Pequena Infração", "url": "https://archive.org/download/a-super-maquina-temporada-1/08%20-%20Pequena%20Infra%C3%A7%C3%A3o.mp4", "capa": "https://archive.org/services/img/a-super-maquina-temporada-1", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T1 E09 — O Irmão Gêmeo", "url": "https://archive.org/download/a-super-maquina-temporada-1/09_By_KirogaHBS.mp4", "capa": "https://archive.org/services/img/a-super-maquina-temporada-1", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T1 E10 — De Dentro para Fora", "url": "https://archive.org/download/a-super-maquina-temporada-1/10_By_KirogaHBS.mp4", "capa": "https://archive.org/services/img/a-super-maquina-temporada-1", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T1 E11 — O Veredito Final", "url": "https://archive.org/download/a-super-maquina-temporada-1/11_By_KirogaHBS.mp4", "capa": "https://archive.org/services/img/a-super-maquina-temporada-1", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T1 E12 — Uma Viagem de Luxo", "url": "https://archive.org/download/a-super-maquina-temporada-1/12_By_KirogaHBS.mp4", "capa": "https://archive.org/services/img/a-super-maquina-temporada-1", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T1 E13 — À Procura de uma Lembrança", "url": "https://archive.org/download/a-super-maquina-temporada-1/13_By_KirogaHBS.mp4", "capa": "https://archive.org/services/img/a-super-maquina-temporada-1", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T1 E14 — Corações de Pedra", "url": "https://archive.org/download/a-super-maquina-temporada-1/14_By_KirogaHBS.mp4", "capa": "https://archive.org/services/img/a-super-maquina-temporada-1", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T1 E15 — Corrida Fatal", "url": "https://archive.org/download/a-super-maquina-temporada-1/15_By_KirogaHBS.mp4", "capa": "https://archive.org/services/img/a-super-maquina-temporada-1", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T1 E16 — A Ligação Topázio", "url": "https://archive.org/download/a-super-maquina-temporada-1/16_By_KirogaHBS.mp4", "capa": "https://archive.org/services/img/a-super-maquina-temporada-1", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T1 E17 — O Carro de Ouro", "url": "https://archive.org/download/a-super-maquina-temporada-1/17_By_KirogaHBS.mp4", "capa": "https://archive.org/services/img/a-super-maquina-temporada-1", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T1 E18 — Uma Cidade Pequena, Porém Indecente", "url": "https://archive.org/download/a-super-maquina-temporada-1/18_By_KirogaHBS.mp4", "capa": "https://archive.org/services/img/a-super-maquina-temporada-1", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T1 E19 — Pássaro Branco", "url": "https://archive.org/download/a-super-maquina-temporada-1/19_By_KirogaHBS.mp4", "capa": "https://archive.org/services/img/a-super-maquina-temporada-1", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T1 E20 — Ladrões de Caminhões", "url": "https://archive.org/download/a-super-maquina-temporada-1/20_By_KirogaHBS.mp4", "capa": "https://archive.org/services/img/a-super-maquina-temporada-1", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T1 E21 — Espionagem Industrial", "url": "https://archive.org/download/a-super-maquina-temporada-1/21_By_KirogaHBS.mp4", "capa": "https://archive.org/services/img/a-super-maquina-temporada-1", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T1 E22 — A Filha Pródiga", "url": "https://archive.org/download/a-super-maquina-temporada-1/22_By_KirogaHBS.mp4", "capa": "https://archive.org/services/img/a-super-maquina-temporada-1", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T2 E01 — Golias", "url": "https://archive.org/download/a-super-maquina-temporada-2/01%20-%20Golias.mp4", "capa": "https://archive.org/services/img/a-super-maquina-temporada-2", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T2 E02 — O Meio Irmão", "url": "https://archive.org/download/a-super-maquina-temporada-2/02%20-%20O%20Meio%20Irm%C3%A3o.mp4", "capa": "https://archive.org/services/img/a-super-maquina-temporada-2", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T2 E03 — Mercadores da Morte", "url": "https://archive.org/download/a-super-maquina-temporada-2/03%20-%20Mercadores%20da%20Morte.mp4", "capa": "https://archive.org/services/img/a-super-maquina-temporada-2", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T2 E04 — Testemunha Cega", "url": "https://archive.org/download/a-super-maquina-temporada-2/04%20-%20Testemunha%20Cega.mp4", "capa": "https://archive.org/services/img/a-super-maquina-temporada-2", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T2 E05 — A Volta a Cádiz", "url": "https://archive.org/download/a-super-maquina-temporada-2/05%20-%20A%20Volta%20a%20C%C3%A1diz.mp4", "capa": "https://archive.org/services/img/a-super-maquina-temporada-2", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T2 E06 — K.I.T.T., o Gato", "url": "https://archive.org/download/a-super-maquina-temporada-2/06%20-%20K.I.T.T.%2C%20o%20Gato.mp4", "capa": "https://archive.org/services/img/a-super-maquina-temporada-2", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T2 E07 — Ladrões de Carros", "url": "https://archive.org/download/a-super-maquina-temporada-2/07%20-%20Ladr%C3%B5es%20de%20Carros.mp4", "capa": "https://archive.org/services/img/a-super-maquina-temporada-2", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T2 E09 — Aliança de Fogo", "url": "https://archive.org/download/a-super-maquina-temporada-2/09%20-%20Alian%C3%A7a%20de%20Fogo.mp4", "capa": "https://archive.org/services/img/a-super-maquina-temporada-2", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T2 E10 — Pesadelos", "url": "https://archive.org/download/a-super-maquina-temporada-2/10%20-%20Pesadelos.mp4", "capa": "https://archive.org/services/img/a-super-maquina-temporada-2", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T2 E11 — O Cigano", "url": "https://archive.org/download/a-super-maquina-temporada-2/11%20-%20O%20Cigano.mp4", "capa": "https://archive.org/services/img/a-super-maquina-temporada-2", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T2 E12 — Um Cavaleiro em Brilhante Armadura", "url": "https://archive.org/download/a-super-maquina-temporada-2/12%20-%20Um%20Cavaleiro%20em%20Brilhante%20Armadura.mp4", "capa": "https://archive.org/services/img/a-super-maquina-temporada-2", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T2 E13 — Diamantes Não São os Melhores Amigos", "url": "https://archive.org/download/a-super-maquina-temporada-2/13%20-%20Diamantes%20N%C3%A3o%20S%C3%A3o%20os%20Melhores%20Amigos.mp4", "capa": "https://archive.org/services/img/a-super-maquina-temporada-2", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T2 E14 — Guerreiros da Estrada", "url": "https://archive.org/download/a-super-maquina-temporada-2/14%20-%20Guerreiros%20da%20Estrada.mp4", "capa": "https://archive.org/services/img/a-super-maquina-temporada-2", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T2 E15 — Corrida pela Vida", "url": "https://archive.org/download/a-super-maquina-temporada-2/15%20-%20Corrida%20pela%20Vida.mp4", "capa": "https://archive.org/services/img/a-super-maquina-temporada-2", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T2 E16 — Demônios da Velocidade", "url": "https://archive.org/download/a-super-maquina-temporada-2/16%20-%20Dem%C3%B4nios%20da%20Velocidade.mp4", "capa": "https://archive.org/services/img/a-super-maquina-temporada-2", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T2 E17 — A Volta de Golias", "url": "https://archive.org/download/a-super-maquina-temporada-2/17%20-%20A%20Volta%20de%20Golias.mp4", "capa": "https://archive.org/services/img/a-super-maquina-temporada-2", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T2 E18 — Um Trabalho Perfeito", "url": "https://archive.org/download/a-super-maquina-temporada-2/18%20-%20Um%20Trabalho%20Perfeito.mp4", "capa": "https://archive.org/services/img/a-super-maquina-temporada-2", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T2 E19 — A Boca da Cobra", "url": "https://archive.org/download/a-super-maquina-temporada-2/19%20-%20A%20Boca%20da%20Cobra.mp4", "capa": "https://archive.org/services/img/a-super-maquina-temporada-2", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T2 E20 — Canção Para Lembrar Você", "url": "https://archive.org/download/a-super-maquina-temporada-2/20%20-%20Can%C3%A7%C3%A3o%20Para%20Lembrar%20Voc%C3%AA.mp4", "capa": "https://archive.org/services/img/a-super-maquina-temporada-2", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T2 E21 — Equipamento Pesado", "url": "https://archive.org/download/a-super-maquina-temporada-2/21%20-%20Equipamento%20Pesado.mp4", "capa": "https://archive.org/services/img/a-super-maquina-temporada-2", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T3 E01 — Super Força Total (1ª parte)", "url": "https://archive.org/download/kr-s-3-e-01-720p-pt-br-classico.-super-forca-total-parte-1/KR-S3E01_720p_pt-br-classico.%20Super_for%C3%A7a_total_parte1.mp4", "capa": "https://archive.org/services/img/kr-s-3-e-01-720p-pt-br-classico.-super-forca-total-parte-1", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T3 E02 — Super Força Total (2ª parte)", "url": "https://archive.org/download/kr-s-3-e-02-720p-pt-br-classico.-super-forca-total-parte-2/KR-S3E02_720p_pt-br-classico.%20Super_for%C3%A7a_total_parte2.mp4", "capa": "https://archive.org/services/img/kr-s-3-e-02-720p-pt-br-classico.-super-forca-total-parte-2", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T3 E03 — Cara Nova no Pedaço", "url": "https://archive.org/download/kr-s-03e-03-720p-pt-br-classico/KR_S03e03_720p_pt_br_classico.mp4", "capa": "https://archive.org/services/img/kr-s-03e-03-720p-pt-br-classico", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T3 E05 — Psicose na Noite das Bruxas", "url": "https://archive.org/download/kr-s-305-pt-br-classico/KR_S305_pt_br-classico.mp4", "capa": "https://archive.org/services/img/kr-s-305-pt-br-classico", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T3 E06 — K.I.T.T. x K.A.R.R.", "url": "https://archive.org/download/kr-s-306-pt-br-classico/KR_S306_pt_br-classico.mp4", "capa": "https://archive.org/services/img/kr-s-306-pt-br-classico", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T3 E07 — Os Diabinhos", "url": "https://archive.org/download/kr-s-307-pt-br-classico/KR_S307_pt_br-classico.mp4", "capa": "https://archive.org/services/img/kr-s-307-pt-br-classico", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T3 E08 — A Traição de Michael", "url": "https://archive.org/download/kr-s-308-pt-br-classico/KR_S308_pt_br-classico.mp4", "capa": "https://archive.org/services/img/kr-s-308-pt-br-classico", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T4 E01 — A Nova Aparência de K.I.T.T", "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_01_A_Nova_Apar%C3%AAncia_de_K.I.T.T.mp4", "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T4 E02 — Marcado Para Morrer", "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_02_Marcado_Para_Morrer.mp4", "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T4 E03 — Quem Tem Medo de Avião", "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_03_Quem_Tem_Medo_de_Avi%C3%A3o.mp4", "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T4 E04 — Solo Sagrado", "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_04_Solo_Sagrado.mp4", "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T4 E05 — Más Companhias", "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_05_M%C3%A1s_Companhias.mp4", "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T4 E06 — Golpe de Mestre da Fundação", "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_06_Golpe_de_Mestre_da_Funda%C3%A7%C3%A3o.mp4", "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T4 E07 — Que Esta Data Se Repita", "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_07_Que_Esta_Data_Se_Repita.mp4", "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T4 E08 — Corrida Decisiva", "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_08_Corrida_Decisiva.mp4", "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T4 E09 — Atrás das Grades", "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_09_Atr%C3%A1s_das_Grades.mp4", "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T4 E10 — A União Faz a Força", "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_10_A_Uni%C3%A3o_Faz_a_For%C3%A7a.mp4", "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T4 E11 — O Perfume das Rosas", "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_11_O_Perfume_das_Rosas.mp4", "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T4 E12 — K.I.T.T. O Assassino", "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_12_K.I.T.T._O_Assassino.mp4", "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T4 E13 — Fato Consumado", "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_13_Fato_Consumado.mp4", "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T4 E14 — A Sombra Mortal", "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_14_A_Sombra_Mortal.mp4", "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T4 E15 — Redenção de um Campeão", "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_15_Reden%C3%A7%C3%A3o_de_um_Campe%C3%A3o.mp4", "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T4 E16 — A Noite dos Mil Demônios", "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_16_A_Noite_dos_Mil_Dem%C3%B4nios.mp4", "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T4 E17 — Colinas de Fogo", "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_17_Colinas_de_Fogo.mp4", "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T4 E18 — Voo Para a Liberdade", "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_18_Voo_Para_a_Liberdade.mp4", "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina T4 E19 — O Fantasma do Estúdio 28", "url": "https://archive.org/download/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T/A_Super_M%C3%A1quina_Knight_Rider_4%C2%AA_Temporada_-_Epis%C3%B3dio_19_O_Fantasma_do_Est%C3%BAdio_28.mp4", "capa": "https://archive.org/services/img/ASuperMaquinaKnightRider44TemporadaEpisodio01ANovaAparenciaDeK.I.T.T", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "Super Máquina 2000 — O Filme (dublado)", "url": "https://archive.org/download/super-maquina-2000/Super%20M%C3%A1quina%202000%20%E2%80%93%20Dublado.mp4", "capa": "https://archive.org/services/img/super-maquina-2000", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}, {"titulo": "A Nova Super Máquina — O Filme (2008, dublado)", "url": "https://archive.org/download/a-nova-super-maquina-filme-2008/A%20Nova%20Super%20M%C3%A1quina%20Filme%202008.mp4", "capa": "https://archive.org/services/img/a-nova-super-maquina-filme-2008", "pedidoPor": "bbnetto", "pedidoEm": "2026-12-18"}]}];
+var PERFIS_PADRAO = JSON.parse(JSON.stringify(perfis));
+var listaPerfis = document.getElementById('lista-perfis');
+var lista = document.getElementById('lista');
+var msg = document.getElementById('msg');
+
+function avisar(texto, ok) {
+  msg.textContent = texto;
+  msg.className = ok ? 'ok' : 'erro';
+}
+// ---- Rascunho automatico -------------------------------------------------
+// Toda alteracao (canais + perfis + prateleiras + fotos) e guardada sozinha
+// no navegador deste PC (localStorage). Se fechar a aba sem baixar o
+// canais.json, ao reabrir o editor ele oferece continuar o rascunho --
+// nunca restaura por cima sem o bbnetto escolher.
+var RASCUNHO_CHAVE = 'tvmae-editor-rascunho-v1';
+var rascunhoStatus = document.getElementById('rascunho-status');
+var rascunhoTimer = null;
+var aguardandoEscolhaRascunho = false; // nao salvar por cima do rascunho guardado
+var rascunhoGuardado = null;           // copia do rascunho ainda nao restaurado
+var estadoBaseConhecidoJson = null;    // ultima lista buscada/publicada conhecida
+var ultimoEstadoJson = null;           // ultimo estado ja guardado/conhecido
+function estadoJson(){ return JSON.stringify({canais: canais, perfis: perfis}); }
+function estadoPadraoJson(){ return JSON.stringify({canais: PADRAO, perfis: PERFIS_PADRAO}); }
+function horaDe(quando){
+  var d = new Date(quando);
+  return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+}
+function mostrarStatusRascunho(texto, erro){
+  rascunhoStatus.textContent = texto;
+  rascunhoStatus.className = erro ? 'erro' : '';
+}
+function gravarRascunho(publicado, direto){
+  var estado = estadoJson();
+  if (estado === ultimoEstadoJson && !publicado) return; // nada mudou de verdade
+  var registro = {v: 1, salvoEm: Date.now(), publicado: !!publicado,
+                  canais: canais, perfis: perfis};
+  try {
+    localStorage.setItem(RASCUNHO_CHAVE, JSON.stringify(registro));
+    ultimoEstadoJson = estado;
+    mostrarStatusRascunho(publicado
+      ? (direto
+          ? '✔ Publicado direto no GitHub às ' + horaDe(registro.salvoEm) +
+            ' — as TVs pegam a lista nova ao abrir o app, ou em até 30 minutos.'
+          : '✔ canais.json baixado às ' + horaDe(registro.salvoEm) +
+            ' — rascunho marcado como publicado. Agora é só subir ele na pasta Casino do GitHub.')
+      : '💾 Rascunho salvo neste PC às ' + horaDe(registro.salvoEm) +
+        ' — pode fechar a aba sem medo, ao reabrir o editor ele oferece continuar daqui.');
+  } catch (e) {
+    // Provavel estouro de espaco (fotos embutidas). Tenta guardar sem as
+    // fotos embutidas, avisando -- melhor perder so a foto do rascunho do
+    // que perder o cadastro inteiro. O editor continua funcionando.
+    try {
+      var perfisSemFoto = JSON.parse(JSON.stringify(perfis));
+      var tirouFoto = false;
+      perfisSemFoto.forEach(function(pf){
+        if (/^data:/.test(pf.foto || '')) { pf.foto = ''; tirouFoto = true; }
+      });
+      registro.perfis = perfisSemFoto;
+      localStorage.setItem(RASCUNHO_CHAVE, JSON.stringify(registro));
+      ultimoEstadoJson = estado;
+      mostrarStatusRascunho('⚠ Rascunho salvo neste PC às ' + horaDe(registro.salvoEm) +
+        (tirouFoto ? ', mas SEM as fotos (faltou espaço no navegador) — baixe o canais.json logo para não perder as fotos.'
+                   : ' (o navegador está sem espaço — baixe o canais.json logo).'), true);
+    } catch (e2) {
+      mostrarStatusRascunho('⚠ Não consegui salvar o rascunho automático neste PC (navegador sem espaço ou bloqueado). ' +
+        'Baixe o canais.json antes de fechar a aba para não perder o trabalho.', true);
+    }
+  }
+}
+function salvarRascunho(imediato, publicado, direto){
+  if (aguardandoEscolhaRascunho) return;
+  if (rascunhoTimer) { clearTimeout(rascunhoTimer); rascunhoTimer = null; }
+  if (imediato) { gravarRascunho(publicado, direto); return; }
+  rascunhoTimer = setTimeout(function(){ rascunhoTimer = null; gravarRascunho(false); }, 350);
+}
+function limparRascunho(){
+  try { localStorage.removeItem(RASCUNHO_CHAVE); } catch (e) {}
+  rascunhoGuardado = null;
+  ultimoEstadoJson = estadoJson(); // o estado atual vira a base conhecida
+  mostrarStatusRascunho('');
+}
+window.addEventListener('beforeunload', function(){ salvarRascunho(true); });
+document.addEventListener('visibilitychange', function(){
+  if (document.visibilityState === 'hidden') salvarRascunho(true);
+});
+function detectarTipo(url) {
+  url = (url || '').trim();
+  if (!url) return '';
+  if (!/^https?:\/\//i.test(url)) return '⚠ O link precisa começar com http:// ou https://';
+  var limpo = url.split('?')[0].split('#')[0].toLowerCase();
+  if (/(^|\.)youtube\.com\//.test(url) || /youtu\.be\//.test(url)) {
+    if (/[?&]list=/.test(url) || /\/playlist/.test(url)) return '▶ Tipo detectado: YouTube — lista de vídeos (sem anúncios)';
+    if (/\/results\?/.test(url)) return '▶ Tipo detectado: YouTube — pesquisa (sem anúncios)';
+    return '▶ Tipo detectado: YouTube (sem anúncios)';
+  }
+  if (/\.m3u8($|[?&#])/.test(url.toLowerCase())) return '▶ Tipo detectado: transmissão ao vivo';
+  if (/\.mpd($|[?&#])/.test(url.toLowerCase())) return '▶ Tipo detectado: transmissão ao vivo (DASH)';
+  var m = limpo.match(/\.(mp4|mkv|webm|mov|avi|ogg|ogv|m4v|ts|mts|3gp|wmv|flv)$/);
+  if (m) {
+    var ext = m[1].toUpperCase();
+    return '▶ Tipo detectado: vídeo direto (.' + ext + ')' +
+      (['MKV','AVI','WMV','FLV'].indexOf(ext) >= 0 ? ' — esse formato depende da TV; MP4 e WebM tocam em quase toda TV.' : '');
+  }
+  if (url.indexOf('drive.google.com/file/d/') >= 0) return '▶ Tipo detectado: Google Drive';
+  if (/\.m3u$/.test(limpo)) return '▶ Tipo detectado: lista de canais (.m3u) — toca o primeiro; para importar todos, use o botão + M3U na TV';
+  return '▶ Tipo detectado: página web (se for fluxo de vídeo, o app tenta tocar direto primeiro)';
+}
+function campo(rotulo, valor, aoMudar) {
+  var box = document.createElement('div');
+  var lab = document.createElement('label'); lab.textContent = rotulo;
+  var inp = document.createElement('input'); inp.value = valor || '';
+  inp.addEventListener('input', function(){ aoMudar(inp.value); salvarRascunho(); });
+  box.appendChild(lab); box.appendChild(inp);
+  return box;
+}
+function desenhar() {
+  salvarRascunho(); // adicionar/excluir/reordenar canal tambem guarda o rascunho
+  lista.innerHTML = '';
+  canais.forEach(function(c, i){
+    var card = document.createElement('div'); card.className = 'card';
+    var num = document.createElement('div'); num.className = 'num'; num.textContent = i + 1;
+    var campos = document.createElement('div');
+    campos.appendChild(campo('Nome do canal', c.name, function(v){ c.name = v; }));
+    if (c.tipo === 'youtube-search') {
+      campos.appendChild(campo('💖 ' + (c.name || 'Canal especial') + ' — termo de pesquisa (sem anúncios)', c.termo || '', function(v){
+        c.termo = v;
+        c.url = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(v.trim()).replace(/%20/g, '+');
+      }));
+    } else {
+      var tipoDiv = document.createElement('div');
+      tipoDiv.className = 'tipo-detectado';
+      tipoDiv.textContent = detectarTipo(c.url);
+      campos.appendChild(campo('Endereço do canal — cole qualquer link de vídeo', c.url, function(v){
+        c.url = v;
+        tipoDiv.textContent = detectarTipo(v);
+      }));
+      campos.appendChild(tipoDiv);
+    }
+    campos.appendChild(campo('Logo (opcional)', c.logo, function(v){ c.logo = v; }));
+    var acts = document.createElement('div'); acts.className = 'acts';
+    function botao(texto, fn, classe){
+      var b = document.createElement('button'); b.textContent = texto;
+      if (classe) b.className = classe;
+      b.addEventListener('click', fn); acts.appendChild(b);
+    }
+    botao('⬆ Subir', function(){
+      if (i === 0) return;
+      var t = canais[i-1]; canais[i-1] = canais[i]; canais[i] = t; desenhar();
+    });
+    botao('⬇ Descer', function(){
+      if (i === canais.length - 1) return;
+      var t = canais[i+1]; canais[i+1] = canais[i]; canais[i] = t; desenhar();
+    });
+    botao('🗑 Excluir', function(){
+      if (confirm('Excluir o canal "' + (c.name || 'sem nome') + '" da lista?')) {
+        canais.splice(i, 1); desenhar();
+      }
+    }, 'del');
+    card.appendChild(num); card.appendChild(campos); card.appendChild(acts);
+    lista.appendChild(card);
+  });
+}
+function idNovo(prefixo){ return prefixo + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function ytId(url){
+  var m = String(url||'').match(/(?:youtube\.com\/(?:watch\?[^#]*v=|shorts\/|live\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+  return m ? m[1] : '';
+}
+function campoCor(rotulo, valor, aoMudar){
+  var box = document.createElement('div');
+  var lab = document.createElement('label'); lab.textContent = rotulo;
+  var inp = document.createElement('input'); inp.type = 'color';
+  inp.value = /^#[0-9a-fA-F]{6}$/.test(valor||'') ? valor : '#7c3aed';
+  inp.addEventListener('input', function(){ aoMudar(inp.value); salvarRascunho(); });
+  box.appendChild(lab); box.appendChild(inp);
+  return box;
+}
+function botaoEm(pai, texto, fn, classe){
+  var b = document.createElement('button'); b.textContent = texto;
+  if (classe) b.className = classe;
+  b.addEventListener('click', fn); pai.appendChild(b);
+  return b;
+}
+// Foto do membro: recorta quadrado (centro), reduz para 256x256 e comprime
+// em JPEG no proprio navegador, ate ficar leve (meta: dezenas de KB), para
+// ir embutida no canais.json e funcionar em qualquer TV sem link externo.
+function tamanhoFotoKb(dataUrl){
+  var b64 = String(dataUrl || '').split(',')[1] || '';
+  return Math.max(1, Math.round(b64.length * 3 / 4 / 1024));
+}
+function comprimirFoto(img){
+  var tamanhos = [256, 224, 192, 160];
+  var qualidades = [0.82, 0.72, 0.62, 0.52, 0.42];
+  var lado = Math.min(img.naturalWidth || img.width, img.naturalHeight || img.height);
+  var sx = ((img.naturalWidth || img.width) - lado) / 2;
+  var sy = ((img.naturalHeight || img.height) - lado) / 2;
+  var melhor = '';
+  for (var t = 0; t < tamanhos.length; t++) {
+    var canvas = document.createElement('canvas');
+    canvas.width = tamanhos[t]; canvas.height = tamanhos[t];
+    var ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#111827'; ctx.fillRect(0, 0, tamanhos[t], tamanhos[t]);
+    ctx.drawImage(img, sx, sy, lado, lado, 0, 0, tamanhos[t], tamanhos[t]);
+    for (var q = 0; q < qualidades.length; q++) {
+      var url = canvas.toDataURL('image/jpeg', qualidades[q]);
+      melhor = url;
+      if (tamanhoFotoKb(url) <= 45) return url;
+    }
+  }
+  return melhor;
+}
+function processarFotoArquivo(arquivo, pf, aoPronto, aoErro){
+  function falharFoto(texto){ avisar(texto, false); if (aoErro) aoErro(texto); }
+  if (!arquivo) return;
+  if (!/^image\//.test(arquivo.type || '')) {
+    falharFoto('Esse arquivo não é uma foto. Escolha uma imagem (JPG, PNG…).');
+    return;
+  }
+  avisar('Preparando a foto de ' + (pf.nome || 'membro') + '…', true);
+  var leitor = new FileReader();
+  leitor.onload = function(){
+    var img = new Image();
+    img.onload = function(){
+      try {
+        var foto = comprimirFoto(img);
+        if (!foto || tamanhoFotoKb(foto) > 120) {
+          falharFoto('Essa foto ficou pesada demais mesmo comprimindo. Tente outra foto, mais simples.');
+          return;
+        }
+        pf.foto = foto;
+        aoPronto();
+        avisar('Foto de ' + (pf.nome || 'membro') + ' pronta: recortada em círculo e comprimida para ' +
+               tamanhoFotoKb(foto) + ' KB. Baixe o canais.json e suba no GitHub para aparecer na TV.', true);
+      } catch (e) {
+        falharFoto('Não consegui preparar essa foto. Tente outra imagem (JPG ou PNG).');
+      }
+    };
+    img.onerror = function(){ falharFoto('Não consegui abrir essa foto. Tente outra imagem (JPG ou PNG).'); };
+    img.src = leitor.result;
+  };
+  leitor.onerror = function(){ falharFoto('Não consegui ler o arquivo da foto. Tente de novo.'); };
+  leitor.readAsDataURL(arquivo);
+}
+function desenharPerfis(){
+  salvarRascunho(); // membro/pedido/foto novo tambem guarda o rascunho
+  listaPerfis.innerHTML = '';
+  if (!perfis.length) {
+    var vazio = document.createElement('p');
+    vazio.textContent = 'Ninguém cadastrado ainda. Clique em "➕ Cadastrar membro da família" para começar a locadora.';
+    listaPerfis.appendChild(vazio);
+    if (typeof desenharPessoasSimples === 'function') desenharPessoasSimples();
+    return;
+  }
+  perfis.forEach(function(pf, pi){
+    var box = document.createElement('div'); box.className = 'perfil';
+    var cab = document.createElement('div'); cab.className = 'perfil-cab';
+    var av = document.createElement('div'); av.className = 'avatar-prev';
+    av.style.background = pf.cor || '#7c3aed';
+    function mostrarAvatar(){
+      av.innerHTML = '';
+      if (pf.foto) {
+        var img = document.createElement('img'); img.alt = '';
+        img.onerror = function(){ img.remove(); av.textContent = pf.avatar || (pf.nome || '?').charAt(0).toUpperCase(); };
+        img.src = pf.foto;
+        av.appendChild(img);
+      } else {
+        av.textContent = pf.avatar || (pf.nome || '?').charAt(0).toUpperCase();
+      }
+    }
+    mostrarAvatar();
+    var campos = document.createElement('div');
+    campos.appendChild(campo('Nome do membro da família', pf.nome, function(v){
+      pf.nome = v; if (!pf.foto && !pf.avatar) av.textContent = (v || '?').charAt(0).toUpperCase();
+      if (typeof desenharPessoasSimples === 'function') desenharPessoasSimples();
+    }));
+    var linha = document.createElement('div'); linha.className = 'linha2';
+    linha.appendChild(campo('Avatar (um emoji, se não tiver foto)', pf.avatar, function(v){
+      pf.avatar = v; if (!pf.foto) av.textContent = v || (pf.nome || '?').charAt(0).toUpperCase();
+      if (typeof desenharPessoasSimples === 'function') desenharPessoasSimples();
+    }));
+    linha.appendChild(campoCor('Cor da prateleira', pf.cor, function(v){
+      pf.cor = v; av.style.background = v;
+      if (typeof desenharPessoasSimples === 'function') desenharPessoasSimples();
+    }));
+    campos.appendChild(linha);
+    var fotoLab = document.createElement('label');
+    fotoLab.textContent = 'Foto do membro (opcional — aparece redonda e grande na TV)';
+    campos.appendChild(fotoLab);
+    var fotoActs = document.createElement('div'); fotoActs.className = 'foto-acts';
+    var arquivoFoto = document.createElement('input');
+    arquivoFoto.type = 'file'; arquivoFoto.accept = 'image/*'; arquivoFoto.style.display = 'none';
+    arquivoFoto.addEventListener('change', function(){
+      processarFotoArquivo(arquivoFoto.files && arquivoFoto.files[0], pf, desenharPerfis);
+      arquivoFoto.value = '';
+    });
+    botaoEm(fotoActs, pf.foto ? '📷 Trocar foto' : '📷 Escolher foto', function(){ arquivoFoto.click(); });
+    if (pf.foto) botaoEm(fotoActs, '🗑 Remover foto (volta ao emoji)', function(){
+      pf.foto = ''; desenharPerfis();
+      avisar('Foto de ' + (pf.nome || 'membro') + ' removida — volta o emoji. Baixe o canais.json e suba no GitHub.', true);
+    }, 'del');
+    campos.appendChild(fotoActs);
+    campos.appendChild(arquivoFoto);
+    var fotoInfo = document.createElement('div'); fotoInfo.className = 'foto-info';
+    fotoInfo.textContent = pf.foto
+      ? (/^data:/.test(pf.foto)
+          ? '✓ Foto pronta (' + tamanhoFotoKb(pf.foto) + ' KB, já comprimida — vai dentro do canais.json)'
+          : '✓ Foto por link de imagem')
+      : 'Sem foto por enquanto — na TV aparece o emoji.';
+    campos.appendChild(fotoInfo);
+    campos.appendChild(campo('…ou cole um link de imagem (opcional)', /^https?:/.test(pf.foto || '') ? pf.foto : '', function(v){
+      pf.foto = v.trim(); mostrarAvatar();
+      if (typeof desenharPessoasSimples === 'function') desenharPessoasSimples();
+    }));
+    var acts = document.createElement('div'); acts.className = 'acts';
+    botaoEm(acts, '⬆ Subir', function(){
+      if (pi === 0) return;
+      var t = perfis[pi-1]; perfis[pi-1] = perfis[pi]; perfis[pi] = t; desenharPerfis();
+    });
+    botaoEm(acts, '⬇ Descer', function(){
+      if (pi === perfis.length - 1) return;
+      var t = perfis[pi+1]; perfis[pi+1] = perfis[pi]; perfis[pi] = t; desenharPerfis();
+    });
+    botaoEm(acts, '🗑 Excluir membro', function(){
+      if (confirm('Excluir "' + (pf.nome || 'sem nome') + '" e toda a prateleira dele(a)?')) {
+        perfis.splice(pi, 1); desenharPerfis();
+      }
+    }, 'del');
+    cab.appendChild(av); cab.appendChild(campos); cab.appendChild(acts);
+    box.appendChild(cab);
+
+    (pf.itens || []).forEach(function(item, ii){
+      var f = document.createElement('div'); f.className = 'filme';
+      var capaBox = document.createElement('div');
+      function mostrarCapa(){
+        capaBox.innerHTML = '';
+        var capa = item.capa || (ytId(item.url) ? 'https://i.ytimg.com/vi/' + ytId(item.url) + '/hq720.jpg' : '');
+        if (capa) {
+          var img = document.createElement('img'); img.src = capa; img.alt = '';
+          img.onerror = function(){ img.onerror = null; img.src = 'https://i.ytimg.com/vi/' + ytId(item.url) + '/hqdefault.jpg'; };
+          capaBox.appendChild(img);
+        } else {
+          var sem = document.createElement('div'); sem.className = 'sem-capa'; sem.textContent = '📼';
+          capaBox.appendChild(sem);
+        }
+      }
+      mostrarCapa();
+      var fc = document.createElement('div');
+      var tipoDiv = document.createElement('div');
+      tipoDiv.className = 'tipo-detectado';
+      tipoDiv.textContent = detectarTipo(item.url);
+      fc.appendChild(campo('Link do filme/clipe — cole qualquer tipo de link', item.url, function(v){
+        item.url = v;
+        tipoDiv.textContent = detectarTipo(v);
+        if (ytId(v) && !item.capa) mostrarCapa();
+        if (ytId(v) && !item.titulo.trim()) pegarTituloYoutube(item, fc);
+      }));
+      fc.appendChild(tipoDiv);
+      fc.appendChild(campo('Título (como vai aparecer na prateleira)', item.titulo, function(v){ item.titulo = v; }));
+      fc.appendChild(campo('Capa (opcional — YouTube pega sozinho)', item.capa, function(v){
+        item.capa = v; mostrarCapa();
+      }));
+      var linha2 = document.createElement('div'); linha2.className = 'linha2';
+      linha2.appendChild(campo('Quem pediu (opcional)', item.pedidoPor, function(v){ item.pedidoPor = v; }));
+      linha2.appendChild(campo('Quando pediu (opcional)', item.pedidoEm, function(v){ item.pedidoEm = v; }));
+      fc.appendChild(linha2);
+      var facts = document.createElement('div'); facts.className = 'acts';
+      botaoEm(facts, '🎬 Título/capa do YouTube', function(){ pegarTituloYoutube(item, fc, true); });
+      botaoEm(facts, '⬆ Subir', function(){
+        if (ii === 0) return;
+        var t = pf.itens[ii-1]; pf.itens[ii-1] = pf.itens[ii]; pf.itens[ii] = t; desenharPerfis();
+      });
+      botaoEm(facts, '⬇ Descer', function(){
+        if (ii === pf.itens.length - 1) return;
+        var t = pf.itens[ii+1]; pf.itens[ii+1] = pf.itens[ii]; pf.itens[ii] = t; desenharPerfis();
+      });
+      botaoEm(facts, '🗑 Tirar da prateleira', function(){
+        if (confirm('Tirar "' + (item.titulo || 'este filme') + '" da prateleira de ' + pf.nome + '?')) {
+          pf.itens.splice(ii, 1); desenharPerfis();
+        }
+      }, 'del');
+      f.appendChild(capaBox); f.appendChild(fc); f.appendChild(facts);
+      box.appendChild(f);
+    });
+
+    var addFilme = document.createElement('button');
+    addFilme.textContent = '➕ Adicionar pedido na prateleira de ' + (pf.nome || '...');
+    addFilme.style.marginTop = '14px';
+    addFilme.addEventListener('click', function(){
+      pf.itens = pf.itens || [];
+      var hoje = new Date();
+      pf.itens.push({titulo:'', url:'', capa:'', pedidoPor: pf.nome || '',
+        pedidoEm: String(hoje.getDate()).padStart(2,'0') + '/' +
+                  String(hoje.getMonth()+1).padStart(2,'0') + '/' + hoje.getFullYear()});
+      desenharPerfis();
+      var inputs = listaPerfis.querySelectorAll('.perfil')[pi].querySelectorAll('.filme input');
+      if (inputs.length) inputs[inputs.length - 5].focus();
+      avisar('Pedido novo na prateleira de ' + pf.nome + ': cole o link do filme/clipe que ele(a) pediu.', true);
+    });
+    box.appendChild(addFilme);
+    listaPerfis.appendChild(box);
+  });
+  if (typeof desenharPessoasSimples === 'function') desenharPessoasSimples();
+}
+function pegarTituloYoutube(item, fc, avisarSeFalhar){
+  var id = ytId(item.url);
+  if (!id) { if (avisarSeFalhar) avisar('Esse link não é de vídeo do YouTube — preencha o título na mão.', false); return; }
+  if (!item.capa) item.capa = 'https://i.ytimg.com/vi/' + id + '/hq720.jpg';
+  fetch('https://noembed.com/embed?url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id))
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if (d && d.title) {
+        item.titulo = d.title;
+        if (d.thumbnail_url) item.capa = d.thumbnail_url;
+        desenharPerfis();
+        avisar('Título e capa pegos do YouTube: ' + d.title, true);
+      } else if (avisarSeFalhar) avisar('Não consegui pegar o título agora — preencha na mão.', false);
+    })
+    .catch(function(){
+      if (avisarSeFalhar) avisar('Não consegui pegar o título agora (sem internet?) — preencha na mão. A capa já entrou.', false);
+      desenharPerfis();
+    });
+}
+function irPara(id){
+  var el = document.getElementById(id);
+  if (el) el.scrollIntoView({behavior:'smooth', block:'start'});
+}
+document.getElementById('ir-canais').addEventListener('click', function(){ irPara('secao-canais'); });
+document.getElementById('ir-locadora').addEventListener('click', function(){ irPara('secao-locadora'); });
+function cadastrarMembro(){
+  document.getElementById('opcoes-avancadas').open = true;
+  var cores = ['#ff7eb6','#00b4d8','#06d6a0','#ffd166','#ef476f','#7c3aed','#f97316'];
+  perfis.push({id: idNovo('perfil'), nome:'', avatar:'', foto:'', cor: cores[perfis.length % cores.length], itens:[]});
+  desenharPerfis();
+  var boxes = listaPerfis.querySelectorAll('.perfil');
+  var box = boxes[boxes.length-1];
+  if (box) box.scrollIntoView({behavior:'smooth', block:'center'});
+  var inputs = box ? box.querySelectorAll('input') : [];
+  if (inputs.length) setTimeout(function(){ inputs[0].focus({preventScroll:true}); }, 450);
+  avisar('Membro novo cadastrado: escreva o nome, escolha a foto (botão 📷 Escolher foto) ou um emoji, e uma cor. Depois adicione os pedidos na prateleira dele(a).', true);
+}
+document.getElementById('add-perfil').addEventListener('click', cadastrarMembro);
+document.getElementById('add-perfil-topo').addEventListener('click', cadastrarMembro);
+document.getElementById('add').addEventListener('click', function(){
+  canais.push({id:'', logo:'', name:'', url:''});
+  desenhar();
+  var cards = lista.querySelectorAll('.card');
+  if (cards.length) cards[cards.length-1].scrollIntoView({behavior:'smooth', block:'center'});
+  var inputs = lista.querySelectorAll('input');
+  if (inputs.length) setTimeout(function(){ inputs[inputs.length - 3].focus({preventScroll:true}); }, 450);
+  avisar('Canal novo no fim da lista: preencha o nome e cole qualquer link de vídeo (transmissão, MP4, YouTube, página web…).', true);
+});
+function normalizarCanal(c){
+  c = c || {};
+  var item = {id:c.id||'', logo:c.logo||'', name:c.name||'', url:c.url||''};
+  ['tipo','termo','playlist','playlists','buscas','autor','filtro','subtitulo','icone'].forEach(function(chave){
+    if (c[chave]) item[chave] = c[chave];
+  });
+  return item;
+}
+function normalizarPerfil(pf){
+  pf = pf || {};
+  return {id: pf.id || idNovo('perfil'), nome: pf.nome || '', avatar: pf.avatar || '',
+          foto: pf.foto || '', cor: pf.cor || '#7c3aed',
+          itens: (Array.isArray(pf.itens) ? pf.itens : []).map(function(it){
+            it = it || {};
+            return {titulo: it.titulo || '', url: it.url || '', capa: it.capa || '',
+                    pedidoPor: it.pedidoPor || '', pedidoEm: it.pedidoEm || ''};
+          })};
+}
+function normalizarDados(dados){
+  var arr = Array.isArray(dados) ? dados : (dados && dados.canais);
+  return {
+    canais: Array.isArray(arr) ? arr.map(normalizarCanal) : [],
+    perfis: dados && !Array.isArray(dados) && Array.isArray(dados.perfis)
+      ? dados.perfis.map(normalizarPerfil) : null
+  };
+}
+function buscarGithub(aoConcluir){
+  avisar('Buscando a lista no GitHub…', true);
+  fetch('https://i9filmes360-alt.github.io/Casino/canais.json?t=' + Date.now())
+    .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function(dados){
+      var normalizado = normalizarDados(dados);
+      if (!normalizado.canais.length) throw new Error('lista vazia');
+      canais = normalizado.canais;
+      var temPerfis = !!normalizado.perfis;
+      if (temPerfis) perfis = normalizado.perfis;
+      if (typeof registrarListaRemotaSimples === 'function') registrarListaRemotaSimples(dados);
+      // Comecou da lista do GitHub: o rascunho antigo sai de cena e o
+      // estado buscado vira a base (so volta a salvar quando ele mexer).
+      aguardandoEscolhaRascunho = false;
+      document.getElementById('rascunho-banner').style.display = 'none';
+      limparRascunho();
+      estadoBaseConhecidoJson = estadoJson();
+      desenhar();
+      desenharPerfis();
+      avisar('Lista do GitHub carregada: ' + canais.length + ' canais' +
+             (temPerfis ? ' e ' + perfis.length + ' membro(s) da locadora.' :
+                          '. (O arquivo de lá ainda não tinha locadora — mantive os membros daqui.)'), true);
+      if (aoConcluir) aoConcluir(true);
+    })
+    .catch(function(){
+      avisar('Não achei o canais.json no GitHub ainda — mostrando a lista atual conhecida. ' +
+             'Depois que você subir ele lá, este botão passa a buscar a lista de verdade.', false);
+      if (aoConcluir) aoConcluir(false);
+    });
+}
+document.getElementById('buscar').addEventListener('click', function(){ buscarGithub(); });
+function montarJson(){
+  for (var pi = 0; pi < perfis.length; pi++) {
+    if (!perfis[pi].nome.trim()) {
+      avisar('Tem um membro da locadora sem nome. Escreva o nome dele(a) antes de baixar.', false);
+      return;
+    }
+    var foto = (perfis[pi].foto || '').trim();
+    if (foto && !/^data:image\/(jpeg|jpg|png|webp);base64,/.test(foto) && !/^https?:\/\//.test(foto)) {
+      avisar('A foto de ' + perfis[pi].nome + ' está estranha — escolha a foto de novo pelo botão 📷 ou cole um link de imagem válido.', false);
+      return;
+    }
+    if (foto.length > 400000) {
+      avisar('A foto de ' + perfis[pi].nome + ' está pesada demais para o canais.json — escolha ela de novo pelo botão 📷 que o editor comprime sozinho.', false);
+      return;
+    }
+    var itens = perfis[pi].itens || [];
+    for (var ii = 0; ii < itens.length; ii++) {
+      if (!/^https?:\/\//.test((itens[ii].url || '').trim())) {
+        avisar('Um pedido da prateleira de ' + perfis[pi].nome + ' está sem link válido (precisa começar com http:// ou https://).', false);
+        return;
+      }
+      if (!itens[ii].titulo.trim()) itens[ii].titulo = 'Vídeo pedido por ' + perfis[pi].nome;
+    }
+  }
+  for (var i = 0; i < canais.length; i++) {
+    if (!canais[i].name.trim() || !/^https?:\/\//.test(canais[i].url.trim())) {
+      avisar('O canal ' + (i+1) + ' está sem nome ou o link não começa com http:// ou https://. Corrige ele antes de baixar.', false);
+      return;
+    }
+  }
+  if (!canais.length) { avisar('A lista está vazia — adiciona pelo menos um canal.', false); return; }
+  var saida = canais.map(function(c, i){
+    var item = {id: c.id || ('ch-' + (i+1)), logo: c.logo.trim(), name: c.name.trim(), url: c.url.trim()};
+    if (c.tipo) item.tipo = c.tipo;
+    if (c.termo) item.termo = c.termo.trim();
+    if (c.playlist) item.playlist = c.playlist;
+    if (c.playlists) item.playlists = c.playlists;
+    if (c.buscas) item.buscas = c.buscas;
+    if (c.autor) item.autor = c.autor;
+    if (c.filtro) item.filtro = c.filtro;
+    if (c.subtitulo) item.subtitulo = c.subtitulo;
+    if (c.icone) item.icone = c.icone;
+    return item;
+  });
+  var saidaPerfis = perfis.map(function(pf){
+    var perfil = {id: pf.id || idNovo('perfil'), nome: pf.nome.trim(), avatar: (pf.avatar || '').trim(),
+            cor: pf.cor || '#7c3aed',
+            itens: (pf.itens || []).map(function(it){
+              var item = {titulo: it.titulo.trim(), url: it.url.trim()};
+              if ((it.capa || '').trim()) item.capa = it.capa.trim();
+              if ((it.pedidoPor || '').trim()) item.pedidoPor = it.pedidoPor.trim();
+              if ((it.pedidoEm || '').trim()) item.pedidoEm = it.pedidoEm.trim();
+              return item;
+            })};
+    if ((pf.foto || '').trim()) perfil.foto = pf.foto.trim();
+    return perfil;
+  });
+  var completo = {canais: saida, perfis: saidaPerfis};
+  var totalPedidos = saidaPerfis.reduce(function(n, pf){ return n + pf.itens.length; }, 0);
+  return {texto: JSON.stringify(completo, null, 2) + '\n',
+          canais: saida.length, membros: saidaPerfis.length, pedidos: totalPedidos};
+}
+function baixarJson(){
+  var pronto = montarJson();
+  if (!pronto) return;
+  var blob = new Blob([pronto.texto], {type:'application/json'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'canais.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+  salvarRascunho(true, true); // baixou: rascunho marcado como publicado
+  avisar('canais.json baixado com ' + pronto.canais + ' canais e ' + pronto.membros +
+         ' membro(s) da locadora (' + pronto.pedidos + ' pedido(s)). Agora é só subir na pasta Casino do GitHub, substituindo o antigo.', true);
+}
+document.getElementById('baixar').addEventListener('click', baixarJson);
+document.getElementById('baixar2').addEventListener('click', baixarJson);
+
+
+// ---- Publicar direto no GitHub -------------------------------------------
+// Atualiza o canais.json no repositorio dele pela API do GitHub, sem ele
+// baixar/subir arquivo na mao. A chave fica guardada so no navegador deste
+// PC (localStorage), nunca entra no canais.json e so e enviada para
+// api.github.com. Ela nunca e mostrada de volta inteira.
+var GITHUB_CHAVE = 'tvmae-editor-github-v1';
+function limparChave(valor){
+  // Chave colada pode vir com espaco ou quebra de linha no meio (copiar de
+  // outro lugar). Espaco dentro da chave faz o navegador recusar o pedido
+  // antes de sair do PC -- e isso parecia "falta de internet".
+  return String(valor || '').replace(/\s+/g, '');
+}
+function chavePareceValida(token){
+  return /^(github_pat_|ghp_|gho_|ghu_|ghs_|ghr_)[A-Za-z0-9_]+$/.test(token) ||
+         /^[0-9a-f]{40}$/i.test(token);
+}
+function cabecalhosGithub(token){
+  // So o necessario: cabecalho extra a mais e mais uma coisa para o
+  // navegador conferir antes de deixar o pedido sair.
+  return { 'Authorization': 'Bearer ' + limparChave(token) };
+}
+function fetchGithub(url, opcoes, etapa){
+  opcoes = opcoes || {};
+  var metodo = String(opcoes.method || 'GET').toUpperCase();
+  function umaVez(){
+    return fetch(url, opcoes).catch(function(e){
+      throw {rede: true, etapa: etapa || '', nome: e && e.name, detalhe: e && e.message};
+    });
+  }
+  if (metodo !== 'GET') return umaVez();
+  // Leitura pode tentar de novo uma vez: falha passageira nao vira erro.
+  return umaVez().catch(function(e){
+    return new Promise(function(resolve){ setTimeout(resolve, 900); }).then(umaVez);
+  });
+}
+function mensagemErroRede(e){
+  var onde = e && e.etapa === 'publicar' ? 'na hora de gravar no GitHub'
+           : e && e.etapa === 'arquivo' ? 'na hora de ler a lista que está no ar'
+           : 'na hora de falar com o GitHub';
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    return 'Parece que este PC está sem internet agora (' + onde + '). ' +
+           'Confira a conexão e aperte o botão verde de novo. ' +
+           'O filme continua preenchido aqui, nada se perdeu.';
+  }
+  var local = typeof location !== 'undefined' && location.protocol === 'file:';
+  return 'Não consegui publicar agora: o navegador não deixou o editor falar com o GitHub ' +
+         '(' + onde + '). Isso NÃO é falta de internet — você está online. ' +
+         'Pode ser o escudo do Brave, antivírus, ou o editor aberto como arquivo do PC. ' +
+         'Tente nesta ordem: 1) aperte o botão verde de novo; ' +
+         '2) se usa o Brave, baixe os escudos (ícone do leão na barra de endereço) para esta pagina; ' +
+         '3) use o editor hospedado em i9filmes360-alt.github.io/Casino/editor.html ' +
+         '(cole a chave lá uma única vez; ela fica só no seu navegador). ' +
+         'O filme continua preenchido aqui, nada se perdeu.' +
+         (local ? ' (Você está com o editor aberto como arquivo do PC, que é o jeito que mais dá esse bloqueio.)' : '');
+}
+function lerConfigGithub(){
+  var cfg = {usuario:'i9filmes360-alt', repo:'Casino', pasta:'', token:''};
+  try {
+    var salvo = JSON.parse(localStorage.getItem(GITHUB_CHAVE) || 'null');
+    if (salvo) {
+      if (salvo.usuario) cfg.usuario = salvo.usuario;
+      if (salvo.repo) cfg.repo = salvo.repo;
+      if (typeof salvo.pasta === 'string') cfg.pasta = salvo.pasta;
+      if (salvo.token) cfg.token = limparChave(salvo.token);
+    }
+  } catch (e) {}
+  return cfg;
+}
+function gravarConfigGithub(cfg){
+  try { localStorage.setItem(GITHUB_CHAVE, JSON.stringify(cfg)); return true; }
+  catch (e) { return false; }
+}
+function configDaTela(){
+  var cfg = lerConfigGithub();
+  cfg.usuario = document.getElementById('gh-usuario').value.trim() || cfg.usuario;
+  cfg.repo = document.getElementById('gh-repo').value.trim() || cfg.repo;
+  cfg.pasta = document.getElementById('gh-pasta').value.trim().replace(/^\/+|\/+$/g, '');
+  var digitada = limparChave(document.getElementById('gh-chave').value);
+  if (digitada) cfg.token = digitada;
+  return cfg;
+}
+function atualizarStatusChave(){
+  var cfg = lerConfigGithub();
+  var el = document.getElementById('chave-status');
+  var campo = document.getElementById('gh-chave');
+  if (cfg.token) {
+    el.textContent = '🔑 Chave guardada neste PC •••• — pode publicar direto.';
+    campo.placeholder = 'chave guardada •••• (cole outra só se quiser trocar)';
+  } else {
+    el.textContent = '🔑 Nenhuma chave guardada ainda — crie a chave uma única vez ' +
+                     '(passo a passo aqui embaixo) e cole ela no campo acima.';
+    campo.placeholder = 'cole a chave aqui';
+  }
+}
+(function iniciarConfigGithub(){
+  if (location.protocol === 'file:') {
+    var avisoLocal = document.getElementById('aviso-arquivo-local');
+    if (avisoLocal) avisoLocal.style.display = '';
+  }
+  var cfg = lerConfigGithub();
+  document.getElementById('gh-usuario').value = cfg.usuario;
+  document.getElementById('gh-repo').value = cfg.repo;
+  document.getElementById('gh-pasta').value = cfg.pasta;
+  atualizarStatusChave();
+  ['gh-usuario','gh-repo','gh-pasta'].forEach(function(id){
+    document.getElementById(id).addEventListener('change', function(){
+      gravarConfigGithub(configDaTela());
+    });
+  });
+  document.getElementById('gh-salvar-chave').addEventListener('click', function(){
+    var cfg2 = configDaTela();
+    if (!cfg2.token) {
+      avisar('Cole a chave no campo primeiro, depois clique em guardar.', false);
+      document.getElementById('gh-chave').focus();
+      return;
+    }
+    if (!chavePareceValida(cfg2.token)) {
+      avisar('Isso que foi colado não parece uma chave do GitHub (ela começa com github_pat_ ou ghp_). ' +
+             'Confira se copiou a chave inteira, sem faltar pedaço, e cole de novo.', false);
+      document.getElementById('gh-chave').focus();
+      return;
+    }
+    if (!gravarConfigGithub(cfg2)) {
+      avisar('Não consegui guardar a chave neste PC (navegador sem espaço ou bloqueado). ' +
+             'Você ainda pode publicar agora, mas vai precisar colar a chave de novo na próxima vez.', false);
+      return;
+    }
+    document.getElementById('gh-chave').value = ''; // nao deixa a chave a mostra
+    atualizarStatusChave();
+    avisar('🔑 Chave guardada neste PC. Daqui para frente é só preencher e clicar em 🚀 Publicar direto.', true);
+  });
+  document.getElementById('gh-apagar-chave').addEventListener('click', function(){
+    var cfg3 = configDaTela();
+    cfg3.token = '';
+    gravarConfigGithub(cfg3);
+    document.getElementById('gh-chave').value = '';
+    atualizarStatusChave();
+    avisar('Chave apagada deste PC. Para publicar direto de novo, cole a chave outra vez.', true);
+  });
+})();
+function textoParaBase64(texto){
+  var bytes = new TextEncoder().encode(texto);
+  var bin = '';
+  for (var i = 0; i < bytes.length; i += 0x8000) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(bin);
+}
+function erroGithub(status, etapa){
+  if (status === 401) return 'A chave foi recusada pelo GitHub — ela pode estar errada, vencida ou apagada. ' +
+    'Confira se colou a chave inteira, ou crie uma nova pelo passo a passo e cole aqui de novo.';
+  if (status === 403) return 'O GitHub não deixou publicar com essa chave. Confira se, ao criar a chave, ' +
+    'você marcou só o repositório Casino e colocou Contents em "Read and write". ' +
+    'Se acabou de tentar muitas vezes seguidas, espere alguns minutos e tente de novo.';
+  if (status === 404) return etapa === 'repo'
+    ? 'Não achei esse repositório com essa chave. Confira o usuário e o repositório em ' +
+      '"⚙ Endereço no GitHub" e se a chave foi criada marcando o repositório Casino.'
+    : 'Não achei o lugar do arquivo no GitHub. Confira a pasta em "⚙ Endereço no GitHub" ' +
+      '(do jeito normal ela fica vazia, porque o canais.json fica na raiz do repositório Casino).';
+  if (status === 409 || status === 422) return 'O arquivo mudou no GitHub enquanto você mexia aqui (conflito). ' +
+    'Seu rascunho continua guardado neste PC. Clique em "🔄 Buscar lista que está no GitHub" para ver a lista ' +
+    'de lá, confira o que mudou, refaça o pedido se precisar e publique de novo.';
+  return 'O GitHub respondeu com um erro (' + status + ') e não publicou. ' +
+         'Tente de novo daqui a pouco; se continuar, use o botão ⬇ Baixar canais.json e suba na mão.';
+}
+function base64ParaTexto(b64){
+  var bin = atob(String(b64 || '').replace(/\s/g, ''));
+  var bytes = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+function dadosDoArquivoGithub(atual, cabecalhos){
+  if (!atual) return Promise.resolve(null);
+  if (atual.content) {
+    try { return Promise.resolve(JSON.parse(base64ParaTexto(atual.content))); }
+    catch (e) { return Promise.reject(e); }
+  }
+  if (atual.download_url) {
+    return fetchGithub(atual.download_url, {headers: cabecalhos}, 'arquivo').then(function(r){
+      if (!r.ok) throw {status: r.status, etapa: 'arquivo'};
+      return r.json();
+    });
+  }
+  return Promise.resolve(null);
+}
+function chaveTextoSimples(valor){
+  return String(valor || '').trim().toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+function itensQueFaltamNoLocal(dadosRemotos){
+  var remoto = normalizarDados(dadosRemotos);
+  var faltando = [];
+  remoto.canais.forEach(function(canalRemoto){
+    var existe = canais.some(function(canalLocal){
+      return (canalRemoto.id && canalLocal.id === canalRemoto.id) ||
+        (chaveTextoSimples(canalLocal.url) === chaveTextoSimples(canalRemoto.url) &&
+         chaveTextoSimples(canalLocal.name) === chaveTextoSimples(canalRemoto.name));
+    });
+    if (!existe && canalRemoto.name) faltando.push('o canal ' + canalRemoto.name);
+  });
+  (remoto.perfis || []).forEach(function(perfilRemoto){
+    var perfilLocal = perfis.filter(function(pf){
+      return (perfilRemoto.id && pf.id === perfilRemoto.id) ||
+        chaveTextoSimples(pf.nome) === chaveTextoSimples(perfilRemoto.nome);
+    })[0];
+    if (!perfilLocal) {
+      if (perfilRemoto.nome) faltando.push('a prateleira de ' + perfilRemoto.nome);
+      return;
+    }
+    (perfilRemoto.itens || []).forEach(function(itemRemoto){
+      var existe = (perfilLocal.itens || []).some(function(itemLocal){
+        return chaveTextoSimples(itemLocal.url) === chaveTextoSimples(itemRemoto.url);
+      });
+      if (!existe && itemRemoto.titulo) {
+        faltando.push('“' + itemRemoto.titulo + '” na prateleira de ' + perfilRemoto.nome);
+      }
+    });
+  });
+  return faltando;
+}
+var publicando = false;
+function publicarDireto(){
+  if (publicando) return;
+  var pronto = montarJson();
+  if (!pronto) return; // montarJson ja avisou o que falta corrigir
+  var cfg = configDaTela();
+  if (!cfg.token) {
+    avisar('Falta a chave de acesso do GitHub. Crie ela uma única vez pelo passo a passo ' +
+           'na caixa verde aqui embaixo, cole no campo e clique em guardar. Depois é só publicar.', false);
+    document.getElementById('opcoes-avancadas').open = true;
+    irPara('secao-publicar');
+    setTimeout(function(){ document.getElementById('gh-chave').focus({preventScroll:true}); }, 450);
+    return;
+  }
+  gravarConfigGithub(cfg); // guarda chave/endereco para as proximas vezes
+  var caminho = (cfg.pasta ? cfg.pasta + '/' : '') + 'canais.json';
+  var caminhoUrl = caminho.split('/').map(encodeURIComponent).join('/');
+  var base = 'https://api.github.com/repos/' + encodeURIComponent(cfg.usuario) +
+             '/' + encodeURIComponent(cfg.repo);
+  var cabecalhos = cabecalhosGithub(cfg.token);
+  var botoes = ['publicar','publicar-grande','publicar2','simples-publicar'].map(function(id){
+    return document.getElementById(id);
+  }).filter(Boolean);
+  var textos = botoes.map(function(b){ return b.textContent; });
+  var desabilitados = botoes.map(function(b){ return b.disabled; });
+  publicando = true;
+  botoes.forEach(function(b){ b.disabled = true; b.textContent = '🚀 Publicando… espera um pouquinho'; });
+  avisar('Publicando direto no GitHub…', true);
+  function terminar(){
+    publicando = false;
+    botoes.forEach(function(b, i){ b.disabled = desabilitados[i]; b.textContent = textos[i]; });
+    if (typeof atualizarBotaoSimples === 'function') atualizarBotaoSimples();
+  }
+  fetchGithub(base, {headers: cabecalhos}, 'repo')
+    .then(function(r){
+      if (!r.ok) throw {status: r.status, etapa: 'repo'};
+      return fetchGithub(base + '/contents/' + caminhoUrl, {headers: cabecalhos}, 'arquivo');
+    })
+    .then(function(r){
+      if (r.status === 404) return null; // arquivo ainda nao existe: cria
+      if (!r.ok) throw {status: r.status, etapa: 'arquivo'};
+      return r.json();
+    })
+    .then(function(atual){
+      return dadosDoArquivoGithub(atual, cabecalhos).then(function(dadosRemotos){
+        return {atual: atual, dadosRemotos: dadosRemotos};
+      }, function(){
+        return {atual: atual, dadosRemotos: null, naoConferiu: true};
+      });
+    })
+    .then(function(info){
+      var atual = info.atual;
+      if (info.dadosRemotos) {
+        var faltando = itensQueFaltamNoLocal(info.dadosRemotos);
+        if (faltando.length) {
+          var exemplos = faltando.slice(0, 4).join(', ');
+          if (!confirm('⚠ Atenção: a lista que está no ar tem coisas que não estão nesta tela: ' +
+                       exemplos + (faltando.length > 4 ? ' e mais ' + (faltando.length - 4) : '') +
+                       '.\n\nSe publicar assim, essas coisas vão sair do ar. ' +
+                       'O caminho seguro é cancelar, clicar em “Continuar o rascunho salvo” ou ' +
+                       '“Buscar lista que está no GitHub” e conferir.\n\nQuer publicar apagando mesmo assim?')) {
+            throw {cancelado: true};
+          }
+        }
+        if (typeof registrarListaRemotaSimples === 'function') registrarListaRemotaSimples(info.dadosRemotos);
+      } else if (atual && info.naoConferiu) {
+        if (!confirm('⚠ Não consegui conferir a lista que está no ar antes de publicar. ' +
+                     'Se esta tela estiver antiga, alguma coisa pode sair do ar.\n\nQuer publicar mesmo assim?')) {
+          throw {cancelado: true};
+        }
+      }
+      var corpo = {
+        message: 'Atualiza canais e locadora pelo editor TV Mae',
+        content: textoParaBase64(pronto.texto)
+      };
+      if (atual && atual.sha) corpo.sha = atual.sha;
+      return fetchGithub(base + '/contents/' + caminhoUrl, {
+        method: 'PUT',
+        headers: Object.assign({'Content-Type': 'application/json'}, cabecalhos),
+        body: JSON.stringify(corpo)
+      }, 'publicar');
+    })
+    .then(function(r){
+      if (!r.ok) throw {status: r.status, etapa: 'publicar'};
+      return r.json().catch(function(){ return {}; });
+    })
+    .then(function(){
+      terminar();
+      document.getElementById('gh-chave').value = ''; // nao deixa a chave a mostra
+      atualizarStatusChave();
+      if (typeof registrarListaRemotaSimples === 'function') {
+        try { registrarListaRemotaSimples(JSON.parse(pronto.texto)); } catch (e) {}
+      }
+      estadoBaseConhecidoJson = estadoJson();
+      salvarRascunho(true, true, true); // publicado direto: rascunho marcado
+      avisar('🚀 Publicado direto no GitHub: ' + pronto.canais + ' canais e ' + pronto.membros +
+             ' membro(s) da locadora (' + pronto.pedidos + ' pedido(s)). Pronto, bbnetto — ' +
+             'as TVs pegam a lista nova ao abrir o app, ou em até 30 minutos com ele aberto.', true);
+    })
+    .catch(function(e){
+      terminar();
+      if (e && e.cancelado) avisar('Publicação cancelada para não apagar nada que está no ar. ' +
+                                   'Continue o rascunho salvo ou busque a lista do GitHub e confira.', false);
+      else if (e && e.status) avisar(erroGithub(e.status, e.etapa), false);
+      else avisar(mensagemErroRede(e), false);
+    });
+}
+['publicar','publicar-grande','publicar2'].forEach(function(id){
+  var b = document.getElementById(id);
+  if (b) b.addEventListener('click', publicarDireto);
+});
+
+// ---- Modo simples: postar um filme em 3 passos ---------------------------
+// A tela principal so pede pessoa + link. Ao publicar, o editor busca a
+// lista que esta no ar naquele momento, mistura com cuidado qualquer
+// rascunho guardado, acrescenta o filme e so entao publica. Assim uma tela
+// antiga nunca apaga pessoa/filme que ja estava publicado.
+var simplesPessoasRemotas = null;
+var simplesPessoaSelecionada = null;
+var simplesPessoaNova = null;
+var simplesTituloAutomatico = '';
+var simplesCapaAutomatica = '';
+var simplesProcurandoTitulo = false;
+var simplesTituloManual = false;
+var simplesBuscaTituloSeq = 0;
+
+function elSimples(id){ return document.getElementById(id); }
+function clonarSimples(obj){ return JSON.parse(JSON.stringify(obj || null)); }
+function chavePerfilSimples(pf){
+  if (!pf) return '';
+  return pf.id ? 'id:' + pf.id : 'nome:' + chaveTextoSimples(pf.nome);
+}
+function perfilValidoSimples(pf){
+  return !!(pf && String(pf.nome || '').trim());
+}
+function avisarSimples(texto, tipo){
+  var el = elSimples('simples-msg');
+  if (!el) return;
+  el.textContent = texto || '';
+  el.className = 'simples-msg' + (texto ? ' ' + (tipo || 'info') : '');
+}
+function pessoasParaSimples(){
+  var lista = [];
+  var vistos = {};
+  function adicionar(pf){
+    if (!perfilValidoSimples(pf)) return;
+    var chave = chavePerfilSimples(pf);
+    var chaveNome = 'nome:' + chaveTextoSimples(pf.nome);
+    if (vistos[chave] || vistos[chaveNome]) return;
+    vistos[chave] = true;
+    vistos[chaveNome] = true;
+    lista.push(clonarSimples(normalizarPerfil(pf)));
+  }
+  if (simplesPessoasRemotas) simplesPessoasRemotas.forEach(adicionar);
+  if (rascunhoGuardado && Array.isArray(rascunhoGuardado.perfis)) {
+    rascunhoGuardado.perfis.forEach(adicionar);
+  }
+  // A lista embutida pode estar antiga. Ela so entra como fonte de pessoas
+  // antes de a lista atual chegar, ou se a pessoa mexeu no editor/rascunho.
+  if (!simplesPessoasRemotas || estadoJson() !== estadoPadraoJson()) {
+    perfis.forEach(adicionar);
+  }
+  if (simplesPessoaNova && perfilValidoSimples(simplesPessoaNova) &&
+      simplesPessoaSelecionada &&
+      chavePerfilSimples(simplesPessoaSelecionada) === chavePerfilSimples(simplesPessoaNova)) {
+    adicionar(simplesPessoaNova);
+  }
+  return lista;
+}
+function desenharPessoasSimples(){
+  var caixa = elSimples('simples-pessoas');
+  if (!caixa) return;
+  var pessoas = pessoasParaSimples();
+  if (simplesPessoaSelecionada) {
+    var atualizada = pessoas.filter(function(pf){
+      return chavePerfilSimples(pf) === chavePerfilSimples(simplesPessoaSelecionada) ||
+        chaveTextoSimples(pf.nome) === chaveTextoSimples(simplesPessoaSelecionada.nome);
+    })[0];
+    if (atualizada) {
+      var eraNova = !!simplesPessoaSelecionada.nova;
+      simplesPessoaSelecionada = clonarSimples(atualizada);
+      simplesPessoaSelecionada.nova = eraNova &&
+        !(simplesPessoasRemotas || []).some(function(pf){
+          return chavePerfilSimples(pf) === chavePerfilSimples(atualizada) ||
+            chaveTextoSimples(pf.nome) === chaveTextoSimples(atualizada.nome);
+        });
+    } else if (!simplesPessoaSelecionada.nova) {
+      simplesPessoaSelecionada = null;
+    }
+  }
+  caixa.innerHTML = '';
+  pessoas.forEach(function(pf){
+    var botao = document.createElement('button');
+    botao.type = 'button';
+    botao.className = 'pessoa-btn' +
+      (simplesPessoaSelecionada &&
+       chaveTextoSimples(simplesPessoaSelecionada.nome) === chaveTextoSimples(pf.nome)
+        ? ' selecionada' : '');
+    botao.setAttribute('aria-pressed', botao.className.indexOf('selecionada') >= 0 ? 'true' : 'false');
+    var foto = document.createElement('span');
+    foto.className = 'pessoa-foto';
+    foto.style.background = pf.cor || '#7c3aed';
+    if (pf.foto) {
+      var img = document.createElement('img');
+      img.alt = '';
+      img.onerror = function(){
+        img.remove();
+        foto.textContent = pf.avatar || String(pf.nome || '?').charAt(0).toUpperCase();
+      };
+      img.src = pf.foto;
+      foto.appendChild(img);
+    } else {
+      foto.textContent = pf.avatar || String(pf.nome || '?').charAt(0).toUpperCase();
+    }
+    var nome = document.createElement('span');
+    nome.textContent = pf.nome;
+    botao.appendChild(foto);
+    botao.appendChild(nome);
+    botao.addEventListener('click', function(){
+      simplesPessoaSelecionada = clonarSimples(pf);
+      simplesPessoaSelecionada.nova = false;
+      elSimples('simples-nova-pessoa').style.display = 'none';
+      avisarSimples('', 'info');
+      desenharPessoasSimples();
+      elSimples('simples-link').focus();
+    });
+    caixa.appendChild(botao);
+  });
+  var nova = document.createElement('button');
+  nova.type = 'button';
+  nova.className = 'pessoa-btn pessoa-nova-btn';
+  nova.innerHTML = '<span class="pessoa-foto" style="background:#14532d">+</span><span>pessoa nova</span>';
+  nova.addEventListener('click', abrirPessoaNovaSimples);
+  caixa.appendChild(nova);
+  atualizarBotaoSimples();
+}
+function abrirPessoaNovaSimples(){
+  if (!simplesPessoaNova) {
+    var cores = ['#ff7eb6','#00b4d8','#06d6a0','#ffd166','#ef476f','#7c3aed','#f97316'];
+    simplesPessoaNova = {id: idNovo('perfil'), nome:'', avatar:'🎬', foto:'',
+                         cor: cores[pessoasParaSimples().length % cores.length], itens:[]};
+  }
+  elSimples('simples-nova-pessoa').style.display = '';
+  elSimples('simples-novo-nome').value = simplesPessoaNova.nome || '';
+  elSimples('simples-foto-status').textContent = simplesPessoaNova.foto
+    ? '✓ Foto escolhida. Ela vai aparecer redondinha na TV.'
+    : 'Sem foto também funciona: aparece a primeira letra do nome.';
+  setTimeout(function(){ elSimples('simples-novo-nome').focus(); }, 50);
+}
+function usarPessoaNovaSimples(){
+  if (!simplesPessoaNova) abrirPessoaNovaSimples();
+  simplesPessoaNova.nome = elSimples('simples-novo-nome').value.trim();
+  if (!simplesPessoaNova.nome) {
+    avisarSimples('Escreva o nome da pessoa nova primeiro.', 'erro');
+    elSimples('simples-novo-nome').focus();
+    return;
+  }
+  var existente = pessoasParaSimples().filter(function(pf){
+    return chavePerfilSimples(pf) !== chavePerfilSimples(simplesPessoaNova) &&
+      chaveTextoSimples(pf.nome) === chaveTextoSimples(simplesPessoaNova.nome);
+  })[0];
+  if (existente) {
+    simplesPessoaSelecionada = clonarSimples(existente);
+    simplesPessoaSelecionada.nova = false;
+    simplesPessoaNova = null;
+    elSimples('simples-nova-pessoa').style.display = 'none';
+    avisarSimples(existente.nome + ' já estava cadastrado(a). Escolhi essa pessoa para você.', 'info');
+  } else {
+    simplesPessoaSelecionada = clonarSimples(simplesPessoaNova);
+    simplesPessoaSelecionada.nova = true;
+    elSimples('simples-nova-pessoa').style.display = 'none';
+    avisarSimples('', 'info');
+  }
+  desenharPessoasSimples();
+  elSimples('simples-link').focus();
+}
+function tituloDoLinkSimples(url){
+  try {
+    var caminho = new URL(url).pathname;
+    var arquivo = decodeURIComponent(caminho.split('/').filter(Boolean).pop() || '');
+    arquivo = arquivo.replace(/\.[a-z0-9]{2,5}$/i, '').replace(/[+_-]+/g, ' ').replace(/\s+/g, ' ').trim();
+    return arquivo ? arquivo.charAt(0).toUpperCase() + arquivo.slice(1) : '';
+  } catch (e) { return ''; }
+}
+function tituloEfetivoSimples(){
+  var campoTitulo = elSimples('simples-titulo-filme');
+  var wrap = elSimples('simples-titulo-wrap');
+  if (wrap && wrap.style.display !== 'none') return campoTitulo.value.trim();
+  return (simplesTituloAutomatico || campoTitulo.value || '').trim();
+}
+function atualizarPreviewSimples(){
+  var preview = elSimples('simples-preview');
+  var img = elSimples('simples-capa');
+  var titulo = tituloEfetivoSimples();
+  if (!simplesCapaAutomatica && !titulo && !simplesProcurandoTitulo) {
+    preview.style.display = 'none';
+    return;
+  }
+  preview.style.display = 'flex';
+  img.style.display = simplesCapaAutomatica ? '' : 'none';
+  if (simplesCapaAutomatica) img.src = simplesCapaAutomatica;
+  elSimples('simples-preview-titulo').textContent = simplesProcurandoTitulo
+    ? 'Procurando o nome do filme…'
+    : (titulo || 'Filme sem nome ainda');
+}
+function atualizarBotaoSimples(){
+  var botao = elSimples('simples-publicar');
+  if (!botao) return;
+  var link = elSimples('simples-link').value.trim();
+  var linkOk = /^https?:\/\//i.test(link);
+  var titulo = tituloEfetivoSimples();
+  var pronto = !publicando && !!simplesPessoaSelecionada &&
+    perfilValidoSimples(simplesPessoaSelecionada) && linkOk && !!titulo &&
+    !simplesProcurandoTitulo;
+  botao.disabled = !pronto;
+  if (!publicando) botao.textContent = '🚀 Publicar para todo mundo';
+  var ajuda = elSimples('simples-ajuda');
+  if (publicando) ajuda.textContent = 'Publicando… espera um pouquinho.';
+  else if (!simplesPessoaSelecionada) ajuda.textContent = 'Primeiro escolha para quem é o filme.';
+  else if (!link) ajuda.textContent = 'Agora cole o link do filme para ' + simplesPessoaSelecionada.nome + '.';
+  else if (!linkOk) ajuda.textContent = 'Esse link precisa começar com http:// ou https://.';
+  else if (simplesProcurandoTitulo) ajuda.textContent = 'Espera um pouquinho: estou pegando o nome do filme.';
+  else if (!titulo) ajuda.textContent = 'Escreva o nome do filme para ele aparecer bonito na TV.';
+  else {
+    ajuda.textContent = 'Vai entrar na prateleira de ' + simplesPessoaSelecionada.nome +
+      ' em todas as TVs.';
+    if (!configDaTela().token) {
+      ajuda.textContent += ' Na primeira vez, o editor vai pedir a chave em Opções avançadas.';
+    }
+  }
+  atualizarPreviewSimples();
+}
+function aoMudarLinkSimples(){
+  var seq = ++simplesBuscaTituloSeq;
+  var link = elSimples('simples-link').value.trim();
+  var tipo = elSimples('simples-tipo');
+  var wrap = elSimples('simples-titulo-wrap');
+  var campoTitulo = elSimples('simples-titulo-filme');
+  simplesTituloAutomatico = '';
+  simplesCapaAutomatica = '';
+  simplesProcurandoTitulo = false;
+  simplesTituloManual = false;
+  campoTitulo.value = '';
+  avisarSimples('', 'info');
+  if (!link) {
+    tipo.textContent = '';
+    wrap.style.display = 'none';
+    atualizarBotaoSimples();
+    return;
+  }
+  tipo.textContent = detectarTipo(link).replace(/^▶ Tipo detectado: /, '✓ ');
+  var idYoutube = ytId(link);
+  if (idYoutube) {
+    simplesCapaAutomatica = 'https://i.ytimg.com/vi/' + idYoutube + '/hq720.jpg';
+    simplesProcurandoTitulo = true;
+    wrap.style.display = 'none';
+    atualizarBotaoSimples();
+    fetch('https://noembed.com/embed?url=' +
+          encodeURIComponent('https://www.youtube.com/watch?v=' + idYoutube))
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        if (seq !== simplesBuscaTituloSeq) return;
+        simplesProcurandoTitulo = false;
+        if (d && d.title) {
+          simplesTituloAutomatico = d.title;
+          if (d.thumbnail_url) simplesCapaAutomatica = d.thumbnail_url;
+          wrap.style.display = 'none';
+        } else {
+          wrap.style.display = '';
+          campoTitulo.placeholder = 'Escreva o nome do filme';
+        }
+        atualizarBotaoSimples();
+      })
+      .catch(function(){
+        if (seq !== simplesBuscaTituloSeq) return;
+        simplesProcurandoTitulo = false;
+        wrap.style.display = '';
+        campoTitulo.placeholder = 'Escreva o nome do filme';
+        atualizarBotaoSimples();
+      });
+    return;
+  }
+  var tituloArquivo = tituloDoLinkSimples(link);
+  var ehVideoDireto = /vídeo direto|transmissão ao vivo/.test(detectarTipo(link));
+  wrap.style.display = '';
+  campoTitulo.value = ehVideoDireto ? tituloArquivo : '';
+  campoTitulo.placeholder = ehVideoDireto
+    ? 'Confira o nome do filme'
+    : 'Escreva o nome que vai aparecer na TV';
+  atualizarBotaoSimples();
+}
+function registrarListaRemotaSimples(dados){
+  var normalizado = normalizarDados(dados);
+  if (normalizado.perfis) simplesPessoasRemotas = normalizado.perfis;
+  desenharPessoasSimples();
+}
+function carregarPessoasSimples(){
+  fetch('https://i9filmes360-alt.github.io/Casino/canais.json?t=' + Date.now())
+    .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function(dados){ registrarListaRemotaSimples(dados); })
+    .catch(function(){
+      // Sem problema: ao publicar, o editor confere a lista atual de novo
+      // pela API antes de mandar qualquer coisa.
+      desenharPessoasSimples();
+    });
+}
+function itemValidoParaMesclar(item){
+  return !!(item && /^https?:\/\//i.test(String(item.url || '').trim()));
+}
+function perfilSanitizadoSimples(pf){
+  var perfil = normalizarPerfil(pf);
+  perfil.nome = perfil.nome.trim();
+  perfil.avatar = String(perfil.avatar || '').trim();
+  perfil.foto = String(perfil.foto || '').trim();
+  if (perfil.foto &&
+      !/^data:image\/(jpeg|jpg|png|webp);base64,/.test(perfil.foto) &&
+      !/^https?:\/\//.test(perfil.foto)) perfil.foto = '';
+  if (perfil.foto.length > 400000) perfil.foto = '';
+  perfil.itens = (perfil.itens || []).filter(itemValidoParaMesclar).map(function(item){
+    return {
+      titulo: String(item.titulo || '').trim() || ('Vídeo pedido por ' + perfil.nome),
+      url: String(item.url || '').trim(),
+      capa: String(item.capa || '').trim(),
+      pedidoPor: String(item.pedidoPor || '').trim(),
+      pedidoEm: String(item.pedidoEm || '').trim()
+    };
+  }).map(function(item){
+    var limpo = {titulo:item.titulo, url:item.url};
+    if (item.capa) limpo.capa = item.capa;
+    if (item.pedidoPor) limpo.pedidoPor = item.pedidoPor;
+    if (item.pedidoEm) limpo.pedidoEm = item.pedidoEm;
+    return limpo;
+  });
+  var saida = {id: perfil.id, nome: perfil.nome, avatar: perfil.avatar,
+               cor: perfil.cor || '#7c3aed', itens: perfil.itens};
+  if (perfil.foto) saida.foto = perfil.foto;
+  return saida;
+}
+function mesclarFonteNoCandidato(candidato, fonte, atualizarMetadados){
+  if (!fonte) return;
+  (Array.isArray(fonte.canais) ? fonte.canais : []).forEach(function(canalFonte){
+    if (!canalFonte || !String(canalFonte.name || '').trim() ||
+        !/^https?:\/\//i.test(String(canalFonte.url || '').trim())) return;
+    var existe = candidato.canais.some(function(canalAtual){
+      return (canalFonte.id && canalAtual.id === canalFonte.id) ||
+        (chaveTextoSimples(canalAtual.url) === chaveTextoSimples(canalFonte.url) &&
+         chaveTextoSimples(canalAtual.name) === chaveTextoSimples(canalFonte.name));
+    });
+    if (!existe) candidato.canais.push(clonarSimples(normalizarCanal(canalFonte)));
+  });
+  (Array.isArray(fonte.perfis) ? fonte.perfis : []).forEach(function(perfilFonte){
+    if (!perfilValidoSimples(perfilFonte)) return;
+    var limpo = perfilSanitizadoSimples(perfilFonte);
+    var atual = candidato.perfis.filter(function(pf){
+      return (limpo.id && pf.id === limpo.id) ||
+        chaveTextoSimples(pf.nome) === chaveTextoSimples(limpo.nome);
+    })[0];
+    if (!atual) {
+      candidato.perfis.push(limpo);
+      return;
+    }
+    if (atualizarMetadados) {
+      if (limpo.nome) atual.nome = limpo.nome;
+      if (limpo.foto) atual.foto = limpo.foto;
+      if (limpo.avatar) atual.avatar = limpo.avatar;
+      if (limpo.cor) atual.cor = limpo.cor;
+    } else {
+      if (!atual.foto && limpo.foto) atual.foto = limpo.foto;
+      if (!atual.avatar && limpo.avatar) atual.avatar = limpo.avatar;
+      if (!atual.cor && limpo.cor) atual.cor = limpo.cor;
+    }
+    atual.itens = Array.isArray(atual.itens) ? atual.itens : [];
+    limpo.itens.forEach(function(item){
+      var existe = atual.itens.some(function(itemAtual){
+        return chaveTextoSimples(itemAtual.url) === chaveTextoSimples(item.url);
+      });
+      if (!existe) atual.itens.push(clonarSimples(item));
+    });
+  });
+}
+function fonteDeAdicoesLocais(){
+  var baseJson = estadoBaseConhecidoJson || estadoPadraoJson();
+  if (estadoJson() === baseJson) return null;
+  if (!estadoBaseConhecidoJson && estadoJson() === estadoPadraoJson()) return null;
+  var base;
+  try { base = JSON.parse(baseJson); } catch (e) { return {canais: canais, perfis: perfis}; }
+  var canaisNovos = canais.filter(function(canal){
+    return !(base.canais || []).some(function(canalBase){
+      return (canal.id && canalBase.id === canal.id) ||
+        (chaveTextoSimples(canalBase.url) === chaveTextoSimples(canal.url) &&
+         chaveTextoSimples(canalBase.name) === chaveTextoSimples(canal.name));
+    });
+  });
+  var perfisNovos = [];
+  perfis.forEach(function(pf){
+    if (!perfilValidoSimples(pf)) return;
+    var basePerfil = (base.perfis || []).filter(function(pfBase){
+      return (pf.id && pfBase.id === pf.id) ||
+        chaveTextoSimples(pfBase.nome) === chaveTextoSimples(pf.nome);
+    })[0];
+    if (!basePerfil) { perfisNovos.push(pf); return; }
+    var itensNovos = (pf.itens || []).filter(function(item){
+      return !(basePerfil.itens || []).some(function(itemBase){
+        return chaveTextoSimples(itemBase.url) === chaveTextoSimples(item.url);
+      });
+    });
+    var metadadosMudaram = pf.nome !== basePerfil.nome || pf.foto !== basePerfil.foto ||
+      pf.avatar !== basePerfil.avatar || pf.cor !== basePerfil.cor;
+    if (itensNovos.length || metadadosMudaram) {
+      var copia = clonarSimples(pf);
+      copia.itens = itensNovos;
+      perfisNovos.push(copia);
+    }
+  });
+  return {canais: canaisNovos, perfis: perfisNovos};
+}
+function candidatoComGuardados(remoto){
+  var candidato = remoto && !Array.isArray(remoto)
+    ? clonarSimples(remoto)
+    : {canais: Array.isArray(remoto) ? clonarSimples(remoto) : [], perfis: []};
+  if (!Array.isArray(candidato.canais)) candidato.canais = [];
+  if (!Array.isArray(candidato.perfis)) candidato.perfis = [];
+  // Rascunho ainda nao restaurado e alteracoes da tela avancada entram de
+  // forma aditiva: nada que ja esta no ar some por causa de uma tela antiga.
+  if (rascunhoGuardado) mesclarFonteNoCandidato(candidato, rascunhoGuardado, false);
+  var adicoesLocais = fonteDeAdicoesLocais();
+  if (adicoesLocais) mesclarFonteNoCandidato(candidato, adicoesLocais, true);
+  return candidato;
+}
+function aplicarPedidoSimples(candidato, operacao){
+  var perfil = candidato.perfis.filter(function(pf){
+    return (operacao.perfilId && pf.id === operacao.perfilId) ||
+      chaveTextoSimples(pf.nome) === chaveTextoSimples(operacao.perfilNome);
+  })[0];
+  if (!perfil) {
+    if (!operacao.novoPerfil) {
+      throw {mensagemSimples: operacao.perfilNome +
+        ' não está mais na lista atual. Atualizei os nomes aqui em cima; escolha a pessoa de novo.'};
+    }
+    perfil = perfilSanitizadoSimples(operacao.novoPerfil);
+    perfil.itens = [];
+    candidato.perfis.push(perfil);
+  }
+  perfil.itens = Array.isArray(perfil.itens) ? perfil.itens : [];
+  var jaExistia = perfil.itens.some(function(item){
+    return chaveTextoSimples(item.url) === chaveTextoSimples(operacao.item.url);
+  });
+  if (!jaExistia) perfil.itens.push(clonarSimples(operacao.item));
+  return {perfil: perfil, jaExistia: jaExistia};
+}
+function limparFormularioSimples(){
+  simplesBuscaTituloSeq++;
+  simplesTituloAutomatico = '';
+  simplesCapaAutomatica = '';
+  simplesProcurandoTitulo = false;
+  simplesTituloManual = false;
+  elSimples('simples-link').value = '';
+  elSimples('simples-titulo-filme').value = '';
+  elSimples('simples-tipo').textContent = '';
+  elSimples('simples-titulo-wrap').style.display = 'none';
+}
+function concluirPublicacaoSimples(candidato, operacao, jaExistia){
+  var normalizado = normalizarDados(candidato);
+  canais = normalizado.canais;
+  perfis = normalizado.perfis || [];
+  simplesPessoasRemotas = perfis;
+  aguardandoEscolhaRascunho = false;
+  rascunhoGuardado = null;
+  document.getElementById('rascunho-banner').style.display = 'none';
+  simplesPessoaNova = null;
+  elSimples('simples-nova-pessoa').style.display = 'none';
+  elSimples('simples-novo-nome').value = '';
+  var pessoa = perfis.filter(function(pf){
+    return chaveTextoSimples(pf.nome) === chaveTextoSimples(operacao.perfilNome);
+  })[0];
+  simplesPessoaSelecionada = pessoa ? clonarSimples(pessoa) : null;
+  if (simplesPessoaSelecionada) simplesPessoaSelecionada.nova = false;
+  limparFormularioSimples();
+  desenhar();
+  desenharPerfis();
+  estadoBaseConhecidoJson = estadoJson();
+  salvarRascunho(true, true, true);
+  publicando = false;
+  atualizarBotaoSimples();
+  avisarSimples(jaExistia
+    ? 'Esse filme já estava na prateleira de ' + operacao.perfilNome +
+      ' em todas as TVs. Não dupliquei nada.'
+    : 'Pronto! “' + operacao.item.titulo + '” já está na prateleira de ' +
+      operacao.perfilNome + ' em todas as TVs.', 'ok');
+  elSimples('simples-link').focus();
+}
+function publicarSimples(){
+  if (publicando) return;
+  var link = elSimples('simples-link').value.trim();
+  var titulo = tituloEfetivoSimples();
+  if (!simplesPessoaSelecionada || !perfilValidoSimples(simplesPessoaSelecionada)) {
+    avisarSimples('Escolha para quem é o filme primeiro.', 'erro');
+    return;
+  }
+  if (!/^https?:\/\//i.test(link)) {
+    avisarSimples('Cole um link válido do filme. Ele precisa começar com http:// ou https://.', 'erro');
+    elSimples('simples-link').focus();
+    return;
+  }
+  if (!titulo) {
+    avisarSimples('Escreva o nome do filme para ele aparecer bonito na TV.', 'erro');
+    elSimples('simples-titulo-wrap').style.display = '';
+    elSimples('simples-titulo-filme').focus();
+    return;
+  }
+  var cfg = configDaTela();
+  if (!cfg.token) {
+    avisarSimples('Falta só guardar a chave uma única vez. Abri as Opções avançadas para você.', 'erro');
+    document.getElementById('opcoes-avancadas').open = true;
+    irPara('secao-publicar');
+    setTimeout(function(){ document.getElementById('gh-chave').focus({preventScroll:true}); }, 450);
+    return;
+  }
+  gravarConfigGithub(cfg);
+  var hoje = new Date();
+  var operacao = {
+    perfilId: simplesPessoaSelecionada.id || '',
+    perfilNome: simplesPessoaSelecionada.nome.trim(),
+    novoPerfil: simplesPessoaSelecionada.nova ? clonarSimples(simplesPessoaSelecionada) : null,
+    item: {
+      titulo: titulo,
+      url: link,
+      pedidoPor: simplesPessoaSelecionada.nome.trim(),
+      pedidoEm: String(hoje.getDate()).padStart(2,'0') + '/' +
+                String(hoje.getMonth()+1).padStart(2,'0') + '/' + hoje.getFullYear()
+    }
+  };
+  if (simplesCapaAutomatica) operacao.item.capa = simplesCapaAutomatica;
+  var caminho = (cfg.pasta ? cfg.pasta + '/' : '') + 'canais.json';
+  var caminhoUrl = caminho.split('/').map(encodeURIComponent).join('/');
+  var base = 'https://api.github.com/repos/' + encodeURIComponent(cfg.usuario) +
+             '/' + encodeURIComponent(cfg.repo);
+  var cabecalhos = cabecalhosGithub(cfg.token);
+  publicando = true;
+  elSimples('simples-publicar').disabled = true;
+  elSimples('simples-publicar').textContent = '🚀 Publicando… espera um pouquinho';
+  atualizarBotaoSimples();
+  avisarSimples('Publicando para todo mundo…', 'info');
+
+  function tentar(tentativa){
+    return fetchGithub(base + '/contents/' + caminhoUrl, {headers: cabecalhos}, 'arquivo')
+      .then(function(r){
+        if (r.status === 404) return null;
+        if (!r.ok) throw {status: r.status, etapa: 'arquivo'};
+        return r.json();
+      })
+      .then(function(atual){
+        return dadosDoArquivoGithub(atual, cabecalhos).then(function(remoto){
+          return {atual: atual, remoto: remoto};
+        }, function(){
+          throw {mensagemSimples: 'Não consegui ler a lista que está no ar, então não publiquei nada ' +
+                                  'para não apagar filme de ninguém. Tente de novo daqui a pouco.'};
+        });
+      })
+      .then(function(info){
+        if (info.atual && !info.remoto) {
+          throw {mensagemSimples: 'Não consegui ler a lista que está no ar, então não publiquei nada ' +
+                                  'para não apagar filme de ninguém. Tente de novo daqui a pouco.'};
+        }
+        var remoto = info.remoto || {canais: canais, perfis: perfis};
+        registrarListaRemotaSimples(remoto);
+        var candidato = candidatoComGuardados(remoto);
+        if (!candidato.canais.length) {
+          throw {mensagemSimples: 'A lista que está no ar veio sem canais, então não publiquei nada ' +
+                                  'para não quebrar o app. Abra as Opções avançadas e confira a lista.'};
+        }
+        var resultado = aplicarPedidoSimples(candidato, operacao);
+        if (resultado.jaExistia) {
+          concluirPublicacaoSimples(candidato, operacao, true);
+          return null;
+        }
+        var corpo = {
+          message: 'Posta filme para ' + operacao.perfilNome + ' pelo editor TV Mae',
+          content: textoParaBase64(JSON.stringify(candidato, null, 2) + '\n')
+        };
+        if (info.atual && info.atual.sha) corpo.sha = info.atual.sha;
+        return fetchGithub(base + '/contents/' + caminhoUrl, {
+          method: 'PUT',
+          headers: Object.assign({'Content-Type': 'application/json'}, cabecalhos),
+          body: JSON.stringify(corpo)
+        }, 'publicar').then(function(r){
+          if ((r.status === 409 || r.status === 422) && tentativa < 2) {
+            // Alguem publicou no meio do caminho: busca a lista nova,
+            // reaplica so este filme e tenta outra vez.
+            return tentar(tentativa + 1);
+          }
+          if (!r.ok) throw {status: r.status, etapa: 'publicar'};
+          return r.json().catch(function(){ return {}; }).then(function(){
+            concluirPublicacaoSimples(candidato, operacao, false);
+          });
+        });
+      });
+  }
+
+  fetchGithub(base, {headers: cabecalhos}, 'repo')
+    .then(function(r){
+      if (!r.ok) throw {status: r.status, etapa: 'repo'};
+      return tentar(0);
+    })
+    .catch(function(e){
+      publicando = false;
+      atualizarBotaoSimples();
+      if (e && e.mensagemSimples) {
+        avisarSimples(e.mensagemSimples, 'erro');
+        desenharPessoasSimples();
+      } else if (e && e.status) {
+        avisarSimples(erroGithub(e.status, e.etapa), 'erro');
+        if (e.status === 401 || e.status === 403 || e.status === 404) {
+          document.getElementById('opcoes-avancadas').open = true;
+        }
+      } else {
+        avisarSimples(mensagemErroRede(e), 'erro');
+      }
+    });
+}
+function iniciarModoSimples(){
+  elSimples('simples-link').addEventListener('input', aoMudarLinkSimples);
+  elSimples('simples-link').addEventListener('paste', function(){
+    setTimeout(aoMudarLinkSimples, 0);
+  });
+  elSimples('simples-titulo-filme').addEventListener('input', function(){
+    simplesTituloManual = true;
+    atualizarBotaoSimples();
+  });
+  elSimples('simples-novo-nome').addEventListener('input', function(){
+    if (simplesPessoaNova) simplesPessoaNova.nome = this.value;
+  });
+  elSimples('simples-novo-nome').addEventListener('keydown', function(e){
+    if (e.key === 'Enter') { e.preventDefault(); usarPessoaNovaSimples(); }
+  });
+  elSimples('simples-usar-nova').addEventListener('click', usarPessoaNovaSimples);
+  elSimples('simples-cancelar-nova').addEventListener('click', function(){
+    elSimples('simples-nova-pessoa').style.display = 'none';
+    if (!simplesPessoaSelecionada || !simplesPessoaSelecionada.nova) {
+      simplesPessoaNova = null;
+      elSimples('simples-novo-nome').value = '';
+    }
+  });
+  elSimples('simples-foto-nova').addEventListener('click', function(){
+    if (!simplesPessoaNova) abrirPessoaNovaSimples();
+    elSimples('simples-foto-arquivo').click();
+  });
+  elSimples('simples-foto-arquivo').addEventListener('change', function(){
+    var arquivo = this.files && this.files[0];
+    this.value = '';
+    if (!arquivo || !simplesPessoaNova) return;
+    processarFotoArquivo(arquivo, simplesPessoaNova, function(){
+      elSimples('simples-foto-status').textContent =
+        '✓ Foto escolhida. Ela vai aparecer redondinha na TV.';
+      if (simplesPessoaSelecionada && simplesPessoaSelecionada.nova) {
+        simplesPessoaSelecionada.foto = simplesPessoaNova.foto;
+        desenharPessoasSimples();
+      }
+    }, function(texto){
+      elSimples('simples-foto-status').textContent = texto;
+      avisarSimples(texto, 'erro');
+    });
+  });
+  elSimples('simples-publicar').addEventListener('click', publicarSimples);
+  desenharPessoasSimples();
+  atualizarBotaoSimples();
+  carregarPessoasSimples();
+}
+
+
+// Ao abrir: se houver rascunho guardado diferente da lista embutida,
+// oferece continuar -- sem restaurar nada por cima antes da escolha.
+(function verificarRascunho(){
+  var bruto = null;
+  try { bruto = localStorage.getItem(RASCUNHO_CHAVE); } catch (e) {}
+  var rascunho = null;
+  if (bruto) { try { rascunho = JSON.parse(bruto); } catch (e) { rascunho = null; } }
+  var valido = rascunho && Array.isArray(rascunho.canais) && rascunho.canais.length &&
+               Array.isArray(rascunho.perfis);
+  if (!valido) {
+    if (bruto) { try { localStorage.removeItem(RASCUNHO_CHAVE); } catch (e) {} }
+    ultimoEstadoJson = estadoJson();
+    return;
+  }
+  var estadoRascunho = JSON.stringify({canais: rascunho.canais, perfis: rascunho.perfis});
+  if (estadoRascunho === estadoPadraoJson()) { // igual a lista embutida: nada a oferecer
+    ultimoEstadoJson = estadoJson();
+    return;
+  }
+  aguardandoEscolhaRascunho = true;
+  rascunhoGuardado = rascunho;
+  var pedidos = rascunho.perfis.reduce(function(n, pf){
+    return n + ((pf && pf.itens && pf.itens.length) || 0);
+  }, 0);
+  var quando = rascunho.salvoEm ? new Date(rascunho.salvoEm) : null;
+  document.getElementById('rascunho-detalhe').textContent =
+    '(salvo às ' + (quando ? horaDe(quando) : '--:--') + ', com ' + rascunho.canais.length +
+    ' canais e ' + rascunho.perfis.length + ' membro(s) da locadora, ' + pedidos + ' pedido(s)' +
+    (rascunho.publicado ? ' — esse rascunho já foi baixado como canais.json, falta só subir no GitHub' : '') + ')';
+  document.getElementById('rascunho-banner').style.display = '';
+  document.getElementById('rascunho-continuar').addEventListener('click', function(){
+    canais = rascunho.canais;
+    perfis = rascunho.perfis.map(function(pf){
+      pf = pf || {};
+      pf.itens = Array.isArray(pf.itens) ? pf.itens : [];
+      return pf;
+    });
+    aguardandoEscolhaRascunho = false;
+    rascunhoGuardado = null;
+    estadoBaseConhecidoJson = null;
+    ultimoEstadoJson = estadoJson(); // restaurado do jeito que estava guardado
+    document.getElementById('rascunho-banner').style.display = 'none';
+    desenhar();
+    desenharPerfis();
+    mostrarStatusRascunho('💾 Rascunho restaurado — continua salvo neste PC a cada alteração, até você baixar o canais.json.');
+    avisar('Rascunho restaurado: ' + canais.length + ' canais e ' + perfis.length +
+           ' membro(s) da locadora, do jeito que você deixou. Quando terminar, baixe o canais.json e suba no GitHub.', true);
+  });
+  document.getElementById('rascunho-github').addEventListener('click', function(){
+    // So descarta o rascunho depois que a lista do GitHub chegar de verdade;
+    // se a busca falhar, o rascunho continua guardado e a oferta continua.
+    buscarGithub(function(ok){
+      if (!ok) avisar('Não consegui buscar a lista do GitHub agora — seu rascunho continua guardado aqui em cima, sem perder nada.', false);
+    });
+  });
+})();
+desenhar();
+desenharPerfis();
+iniciarModoSimples();
+</script>
+</body>
+</html>
