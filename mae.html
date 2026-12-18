@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>i9TV - Android TV</title>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17"></script>
+  <style>
+    :root {
+      --bg-dark: #06080c;
+      --panel-bg: rgba(12, 16, 24, 0.96);
+      --card-bg: #151b28;
+      --accent: #00e5ff;
+      --accent-glow: rgba(0, 229, 255, 0.45);
+      --danger: #ff3b5c;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    html, body {
+      background-color: #000;
+      color: var(--text-main);
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .focusable:focus,
+    button:focus,
+    input:focus,
+    textarea:focus {
+      outline: 4px solid var(--accent) !important;
+      outline-offset: 2px;
+      border-color: var(--accent) !important;
+      box-shadow: 0 0 0 6px var(--accent-glow) !important;
+    }
+
+    .channel-card:focus {
+      background: #1e2c47 !important;
+      transform: scale(1.025);
+    }
+
+    #tv-focus-anchor:focus {
+      outline: none !important;
+      box-shadow: none !important;
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 36px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(10, 14, 22, 0.95);
+      border: 2px solid var(--accent);
+      border-radius: 12px;
+      padding: 14px 26px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      z-index: 60;
+      max-width: 86vw;
+      text-align: center;
+      pointer-events: none;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.85);
+    }
+
+    /* Player 100% Tela Cheia */
+    #player-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      background: #000;
+      z-index: 1;
+    }
+
+    video, iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #000;
+      object-fit: contain;
+    }
+
+    #focus-shield {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      background: transparent;
+    }
+
+    #focus-shield.passthrough {
+      pointer-events: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Visor Numérico de TV (Canto Superior Direito) */
+    #numpad-osd {
+      position: fixed;
+      top: 28px;
+      right: 36px;
+      background: rgba(8, 12, 20, 0.94);
+      border: 2px solid var(--accent);
+      border-radius: 14px;
+      padding: 14px 24px;
+      z-index: 40;
+      min-width: 210px;
+      text-align: right;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.85);
+    }
+
+    #numpad-digits {
+      font-size: 2.8rem;
+      font-weight: 900;
+      color: var(--accent);
+      letter-spacing: 3px;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #numpad-preview {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-top: 6px;
+      white-space: nowrap;
+    }
+
+    /* Banner OSD do Canal Sintonizado */
+    #osd-banner {
+      position: fixed;
+      bottom: 32px;
+      left: 36px;
+      background: rgba(10, 14, 22, 0.92);
+      border-left: 5px solid var(--accent);
+      padding: 14px 24px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      z-index: 25;
+      pointer-events: none;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75);
+    }
+
+    #osd-num-badge {
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--accent);
+      min-width: 42px;
+      text-align: center;
+    }
+
+    #osd-banner img {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+      border-radius: 8px;
+      background: #fff;
+      padding: 3px;
+    }
+
+    #osd-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    #osd-sub {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    /* Guia / Gerenciador de Canais */
+    #sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 430px;
+      height: 100vh;
+      background: var(--panel-bg);
+      border-right: 1px solid rgba(255, 255, 255, 0.1);
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 16px;
+      transition: transform 0.25s ease;
+      backdrop-filter: blur(12px);
+    }
+
+    #sidebar.collapsed {
+      transform: translateX(-100%);
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      gap: 6px;
+    }
+
+    .brand {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-top {
+      background: var(--card-bg);
+      color: var(--text-main);
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-add {
+      background: rgba(0, 229, 255, 0.16);
+      border-color: rgba(0, 229, 255, 0.45);
+      color: var(--accent);
+    }
+
+    #channel-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding-right: 4px;
+    }
+
+    .channel-card {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--card-bg);
+      border: 2px solid transparent;
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: var(--text-main);
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .channel-card:hover {
+      background: #1a2335;
+    }
+
+    .channel-card.active {
+      border-color: var(--accent);
+      background: #1b263b;
+    }
+
+    .ch-number {
+      background: rgba(0, 229, 255, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      font-size: 1.15rem;
+      font-weight: 900;
+      min-width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .channel-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 7px;
+      background: #fff;
+      object-fit: contain;
+      padding: 2px;
+      flex-shrink: 0;
+    }
+
+    .channel-info {
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .channel-name {
+      font-size: 1.02rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .channel-type {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .hint-footer {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    /* Modais */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.86);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-box {
+      background: #111622;
+      border: 2px solid rgba(0, 229, 255, 0.4);
+      border-radius: 16px;
+      width: 92%;
+      max-width: 520px;
+      padding: 24px;
+    }
+
+    .modal-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 14px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      background: #080b12;
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      border-radius: 9px;
+      padding: 10px 12px;
+      color: #fff;
+      font-size: 0.96rem;
+      font-family: inherit;
+    }
+
+    .modal-buttons {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .modal-buttons-right {
+      display: flex;
+      gap: 10px;
+      margin-left: auto;
+    }
+
+    .btn-save {
+      background: var(--accent);
+      color: #000;
+      border: 2px solid var(--accent);
+      padding: 9px 18px;
+      border-radius: 9px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-cancel {
+      background: #1e2536;
+      color: #fff;
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      padding: 9px 16px;
+      border-radius: 9px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-delete-modal {
+      background: rgba(255, 59, 92, 0.16);
+      color: var(--danger);
+      border: 2px solid var(--danger);
+      padding: 9px 16px;
+      border-radius: 9px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-delete-modal:hover,
+    .btn-delete-modal:focus {
+      background: var(--danger);
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+
+  <button id="tv-focus-anchor" tabindex="-1" aria-hidden="true" style="position:fixed;opacity:0;width:1px;height:1px;pointer-events:none;"></button>
+  <div id="toast" class="hidden"></div>
+
+  <!-- Player Tela Cheia -->
+  <div id="player-container">
+    <video id="video-player" autoplay playsinline class="hidden"></video>
+    <iframe id="iframe-player" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="no-referrer" class="hidden"></iframe>
+  </div>
+
+  <!-- Escudo Inteligente -->
+  <div id="focus-shield"></div>
+
+  <!-- Visor Numérico ao Digitar no Controle/Teclado -->
+  <div id="numpad-osd" class="hidden">
+    <div id="numpad-digits">1</div>
+    <div id="numpad-preview">Globo SE</div>
+  </div>
+
+  <!-- Banner Inferior Esquerdo do Canal Ativo -->
+  <div id="osd-banner" class="hidden">
+    <div id="osd-num-badge">1</div>
+    <img id="osd-logo" src="" alt="Logo" />
+    <div>
+      <div id="osd-title">Canal</div>
+      <div id="osd-sub">OK: Lista • ↑/↓ Canal +/- • Nº + OK: ir ao canal</div>
+    </div>
+  </div>
+
+  <!-- Painel de Canais / Gerenciamento -->
+  <aside id="sidebar" class="collapsed">
+    <div class="sidebar-header">
+      <div class="brand">i9TV • Guia</div>
+      <div class="header-actions">
+        <button id="btn-open-add" class="btn-top btn-add focusable" tabindex="0">+ Canal</button>
+        <button id="btn-open-m3u" class="btn-top focusable" tabindex="0">+ M3U</button>
+        <button id="btn-hide-menu" class="btn-top focusable" tabindex="0">Fechar</button>
+      </div>
+    </div>
+
+    <div id="channel-list"></div>
+
+    <div class="hint-footer">
+      <strong>Controle:</strong> Setas navegam • <strong>OK</strong> assiste • <strong>Voltar</strong> fecha<br>
+      Segure o <strong>OK</strong> (ou seta <strong>→</strong>) num canal para Editar / Excluir
+    </div>
+  </aside>
+
+  <!-- Modal Adicionar Canal -->
+  <div id="modal-add" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-title">Adicionar Canal ou Vídeo</div>
+      <div class="form-group">
+        <label for="inp-name">Nome do Canal</label>
+        <input type="text" id="inp-name" placeholder="Ex: SBT, Globo, Filme..." tabindex="0" />
+      </div>
+      <div class="form-group">
+        <label for="inp-url">Link (.m3u8, .mp4, .mkv, .webm, Drive ou Web)</label>
+        <input type="url" id="inp-url" placeholder="https://..." tabindex="0" />
+      </div>
+      <div class="form-group">
+        <label for="inp-logo">Link do Logo (Opcional)</label>
+        <input type="url" id="inp-logo" placeholder="https://..." tabindex="0" />
+      </div>
+      <div class="modal-buttons">
+        <div class="modal-buttons-right">
+          <button id="btn-cancel-add" class="btn-cancel focusable" tabindex="0">Cancelar</button>
+          <button id="btn-save-channel" class="btn-save focusable" tabindex="0">Salvar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Editar / Excluir Canal (Aberto APENAS com Botão Direito do Mouse) -->
+  <div id="modal-edit" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-title" id="edit-modal-title">Editar Canal</div>
+      <div class="form-group">
+        <label for="edit-name">Nome do Canal</label>
+        <input type="text" id="edit-name" tabindex="0" />
+      </div>
+      <div class="form-group">
+        <label for="edit-url">Link do Canal / Vídeo</label>
+        <input type="url" id="edit-url" tabindex="0" />
+      </div>
+      <div class="form-group">
+        <label for="edit-logo">Link do Logo</label>
+        <input type="url" id="edit-logo" tabindex="0" />
+      </div>
+      <div class="modal-buttons">
+        <button id="btn-delete-channel" class="btn-delete-modal focusable" tabindex="0">Excluir Canal</button>
+        <div class="modal-buttons-right">
+          <button id="btn-cancel-edit" class="btn-cancel focusable" tabindex="0">Cancelar</button>
+          <button id="btn-update-channel" class="btn-save focusable" tabindex="0">Salvar Alterações</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Importar M3U -->
+  <div id="modal-m3u" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-title">Importar Lista M3U / M3U8</div>
+      <div class="form-group">
+        <label for="inp-m3u-url">Link da Lista (.m3u)</label>
+        <input type="url" id="inp-m3u-url" placeholder="https://..." tabindex="0" />
+      </div>
+      <div class="form-group">
+        <label for="inp-m3u-text">Ou cole o conteúdo #EXTM3U:</label>
+        <textarea id="inp-m3u-text" rows="4" placeholder="#EXTM3U..." tabindex="0"></textarea>
+      </div>
+      <div class="modal-buttons">
+        <div class="modal-buttons-right">
+          <button id="btn-cancel-m3u" class="btn-cancel focusable" tabindex="0">Cancelar</button>
+          <button id="btn-import-m3u" class="btn-save focusable" tabindex="0">Importar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'i9tv_numeric_channels_v8';
+    // Lista oficial de canais controlada por bbnetto no GitHub Pages.
+    // Editar o canais.json la atualiza todas as TVs na proxima abertura
+    // (e a cada 30 min com o app aberto), sem reinstalar nada.
+    const REMOTE_CHANNELS_URL = 'https://i9filmes360-alt.github.io/Casino/canais.json';
+    const REMOTE_STORAGE_KEY = 'i9tv_remote_channels_v1';
+
+    const fallbackLogo = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 24 24' fill='none' stroke='%2300e5ff' stroke-width='2'%3E%3Crect x='2' y='7' width='20' height='15' rx='2' ry='2'/%3E%3Cpolyline points='17 2 12 7 7 2'/%3E%3C/svg%3E";
+
+    const defaultChannels = [
+      {
+        id: 'ch-1',
+        name: 'Globo SE',
+        url: 'https://rdcanais.cc/globose',
+        logo: 'https://logocanais.pics/imagens/globo.png'
+      },
+      {
+        id: 'ch-2',
+        name: 'Record',
+        url: 'https://rdcanais.cc/record',
+        logo: 'https://logocanais.pics/imagens/record.png'
+      },
+      {
+        id: 'ch-3',
+        name: 'Band',
+        url: 'https://rdcanais.cc/band',
+        logo: 'https://logocanais.pics/imagens/band.png'
+      },
+      {
+        id: 'ch-4',
+        name: 'TV Brasil Angola',
+        url: 'https://video10.logicahost.com.br/tvbrasilangola/tvbrasilangola/chunklist_w146401506.m3u8',
+        logo: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT0h6cJLfhBP79BKgydZv0TjNfiZok7AgRAY70_VK79WQ&s'
+      },
+      {
+        id: 'ch-5',
+        name: 'Tela Brasil',
+        url: 'https://stmv.webtvninjas.com.br/mailson6054/mailson6054/playlist.m3u8',
+        logo: 'https://toquetec.com.br/wp-content/uploads/2026/06/Design-sem-nome-2026-06-08T174717.717-1024x683.jpg'
+      },
+      {
+        id: 'ch-6',
+        name: 'SBT',
+        url: 'https://rdcanais.cc/sbt',
+        logo: 'https://logocanais.pics/imagens/sbt.png'
+      }
+    ];
+
+    let channels;
+    try {
+      const savedRaw =
+        localStorage.getItem(STORAGE_KEY) ||
+        localStorage.getItem('i9tv_numeric_channels_v7') ||
+        localStorage.getItem('i9tv_numeric_channels_v6') ||
+        localStorage.getItem(REMOTE_STORAGE_KEY);
+      channels = savedRaw ? JSON.parse(savedRaw) : defaultChannels;
+      if (!Array.isArray(channels) || channels.length === 0) channels = defaultChannels;
+    } catch (err) {
+      channels = defaultChannels;
+    }
+    // Corrige listas antigas salvas onde "Record" apontava para o mesmo link da Globo
+    channels.forEach((ch) => {
+      if (ch.id === 'ch-2' && /rdcanais\.cc\/globose/.test(ch.url)) {
+        ch.url = 'https://rdcanais.cc/record';
+      }
+    });
+    let currentIndex = 0;
+    let editingIndex = null;
+    let hlsInstance = null;
+    let osdTimeout = null;
+    let shieldTimer = null;
+
+    let digitBuffer = '';
+    let digitTimer = null;
+    let lastFocusBeforeModal = null;
+    let deleteArmed = false;
+    let deleteArmTimer = null;
+    let okHoldTimer = null;
+    let okHoldFired = false;
+    let toastTimer = null;
+
+    const anchor = document.getElementById('tv-focus-anchor');
+    const sidebar = document.getElementById('sidebar');
+    const channelListEl = document.getElementById('channel-list');
+    const videoEl = document.getElementById('video-player');
+    const iframeEl = document.getElementById('iframe-player');
+    const focusShield = document.getElementById('focus-shield');
+    const numpadOsd = document.getElementById('numpad-osd');
+    const numpadDigits = document.getElementById('numpad-digits');
+    const numpadPreview = document.getElementById('numpad-preview');
+    const osdBanner = document.getElementById('osd-banner');
+    const osdNumBadge = document.getElementById('osd-num-badge');
+    const osdLogo = document.getElementById('osd-logo');
+    const osdTitle = document.getElementById('osd-title');
+    const osdSub = document.getElementById('osd-sub');
+    const modalAdd = document.getElementById('modal-add');
+    const modalEdit = document.getElementById('modal-edit');
+    const modalM3u = document.getElementById('modal-m3u');
+
+    function saveChannels() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(channels));
+    }
+
+    // ---- Lista remota (servidor = bbnetto, via canais.json no GitHub) ----
+    function sanitizeChannelList(list) {
+      if (!Array.isArray(list)) return null;
+      const out = [];
+      list.forEach((ch, i) => {
+        if (ch && typeof ch.url === 'string' && ch.url.trim()) {
+          out.push({
+            id: String(ch.id || ('remoto-' + (i + 1))),
+            name: String(ch.name || ('Canal ' + (i + 1))),
+            url: ch.url.trim(),
+            logo: typeof ch.logo === 'string' ? ch.logo : ''
+          });
+        }
+      });
+      return out.length ? out : null;
+    }
+
+    // A lista remota e a oficial. Canais adicionados manualmente na TV
+    // (ids locais, que nunca estiveram na lista remota nem nos padroes)
+    // sao preservados ao final. Nao interrompe o canal que esta tocando:
+    // so a grade/lista muda; o player nao e tocado.
+    function applyRemoteChannels(raw) {
+      const remote = sanitizeChannelList(raw);
+      if (!remote) return false;
+      if (isAnyModalOpen()) return false; // nao mexer nos indices com modal aberto; tenta de novo depois
+      let prevRemote = [];
+      try {
+        prevRemote = sanitizeChannelList(JSON.parse(localStorage.getItem(REMOTE_STORAGE_KEY) || 'null')) || [];
+      } catch (err) { prevRemote = []; }
+      const knownIds = new Set();
+      defaultChannels.forEach((c) => knownIds.add(c.id));
+      prevRemote.forEach((c) => knownIds.add(c.id));
+      remote.forEach((c) => knownIds.add(c.id));
+      const locals = channels.filter((ch) => ch && !knownIds.has(ch.id));
+      const playing = channels[currentIndex] || null;
+      channels = remote.concat(locals);
+      if (playing) {
+        let idx = channels.findIndex((c) => c.id === playing.id);
+        if (idx < 0) idx = channels.findIndex((c) => c.url === playing.url);
+        // Se o canal tocando sumiu da lista, ele continua tocando;
+        // currentIndex fica num vizinho valido para CH+/CH- nao quebrarem.
+        currentIndex = idx >= 0 ? idx : Math.min(currentIndex, channels.length - 1);
+      } else {
+        currentIndex = 0;
+      }
+      try { localStorage.setItem(REMOTE_STORAGE_KEY, JSON.stringify(remote)); } catch (err) {}
+      saveChannels();
+      renderChannels();
+      return true;
+    }
+
+    let remoteFetchBusy = false;
+    function fetchRemoteChannels() {
+      if (remoteFetchBusy || typeof fetch !== 'function') return;
+      remoteFetchBusy = true;
+      const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 8000) : null;
+      const opts = { cache: 'no-store' };
+      if (ctrl) opts.signal = ctrl.signal;
+      fetch(REMOTE_CHANNELS_URL + '?t=' + Date.now(), opts)
+        .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then((data) => {
+          const list = Array.isArray(data) ? data : (data && (data.channels || data.canais));
+          applyRemoteChannels(list);
+        })
+        .catch(() => { /* sem internet ou arquivo fora do ar: segue com a lista guardada, em silencio */ })
+        .then(() => {
+          if (timer) clearTimeout(timer);
+          remoteFetchBusy = false;
+        });
+    }
+
+    function isAnyModalOpen() {
+      return (
+        !modalAdd.classList.contains('hidden') ||
+        !modalEdit.classList.contains('hidden') ||
+        !modalM3u.classList.contains('hidden')
+      );
+    }
+
+    function isSidebarOpen() {
+      return !sidebar.classList.contains('collapsed');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 4200);
+    }
+
+    function openModal(modal, firstEl) {
+      lastFocusBeforeModal = document.activeElement;
+      deleteArmed = false;
+      const delBtn = document.getElementById('btn-delete-channel');
+      if (delBtn) delBtn.textContent = 'Excluir Canal';
+      modal.classList.remove('hidden');
+      if (firstEl) firstEl.focus();
+    }
+
+    function closeModal(modal, restoreEl) {
+      modal.classList.add('hidden');
+      deleteArmed = false;
+      const target = restoreEl || lastFocusBeforeModal;
+      if (target && document.contains(target) && target.offsetParent !== null) {
+        target.focus();
+      } else if (isSidebarOpen()) {
+        focusCard(currentIndex);
+      } else {
+        anchor.focus({ preventScroll: true });
+      }
+    }
+
+    function openModalEl() {
+      if (!modalAdd.classList.contains('hidden')) return modalAdd;
+      if (!modalEdit.classList.contains('hidden')) return modalEdit;
+      if (!modalM3u.classList.contains('hidden')) return modalM3u;
+      return null;
+    }
+
+    function focusCard(index) {
+      const cards = channelListEl.querySelectorAll('.channel-card');
+      if (cards.length === 0) {
+        document.getElementById('btn-open-add').focus();
+        return;
+      }
+      const i = Math.max(0, Math.min(index, cards.length - 1));
+      cards[i].focus();
+      cards[i].scrollIntoView({ block: 'nearest' });
+    }
+
+    function visibleFocusables(scope) {
+      return Array.from(scope.querySelectorAll('button, input, textarea, [tabindex="0"]'))
+        .filter(el => el.id !== 'tv-focus-anchor' && !el.disabled &&
+          el.getClientRects().length > 0 &&
+          getComputedStyle(el).visibility !== 'hidden');
+    }
+
+    // Navegacao espacial pelas setas do controle (geometria na tela)
+    function spatialMove(dir, scope) {
+      const active = document.activeElement;
+      const items = visibleFocusables(scope);
+      if (items.length === 0) return;
+      if (!items.includes(active)) { items[0].focus(); return; }
+      const r = active.getBoundingClientRect();
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      let best = null, bestScore = Infinity;
+      for (const el of items) {
+        if (el === active) continue;
+        const b = el.getBoundingClientRect();
+        const bx = b.left + b.width / 2, by = b.top + b.height / 2;
+        const dx = bx - cx, dy = by - cy;
+        let primary, secondary;
+        if (dir === 'right') { if (dx < 8) continue; primary = dx; secondary = Math.abs(dy); }
+        else if (dir === 'left') { if (dx > -8) continue; primary = -dx; secondary = Math.abs(dy); }
+        else if (dir === 'down') { if (dy < 8) continue; primary = dy; secondary = Math.abs(dx); }
+        else { if (dy > -8) continue; primary = -dy; secondary = Math.abs(dx); }
+        const score = primary + secondary * 2.2;
+        if (score < bestScore) { bestScore = score; best = el; }
+      }
+      if (best) {
+        best.focus();
+        best.scrollIntoView({ block: 'nearest' });
+      }
+    }
+
+    function keepFocusOnApp() {
+      if (isAnyModalOpen() || isSidebarOpen()) return;
+      if (focusShield.classList.contains('passthrough')) return;
+      const active = document.activeElement;
+      if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA')) return;
+      if (active !== anchor) {
+        window.focus();
+        anchor.focus({ preventScroll: true });
+      }
+    }
+
+    setInterval(keepFocusOnApp, 300);
+
+    function requestNativeFullscreen() {
+      const docEl = document.documentElement;
+      if (!document.fullscreenElement) {
+        if (docEl.requestFullscreen) {
+          docEl.requestFullscreen().catch(() => {});
+        } else if (docEl.webkitRequestFullscreen) {
+          docEl.webkitRequestFullscreen();
+        }
+      }
+    }
+
+    function detectStreamType(rawUrl) {
+      const clean = rawUrl.split('?')[0].split('#')[0].toLowerCase();
+      if (clean.endsWith('.m3u8') || rawUrl.toLowerCase().includes('.m3u8')) {
+        return { type: 'hls', label: 'HLS (.m3u8)' };
+      }
+      if (/\.(mp4|mkv|webm|mov|avi|ogg|m4v|ts)$/.test(clean)) {
+        const ext = clean.split('.').pop().toUpperCase();
+        return { type: 'direct', label: `Vídeo (.${ext})` };
+      }
+      if (rawUrl.includes('drive.google.com/file/d/')) {
+        return { type: 'gdrive', label: 'Google Drive' };
+      }
+      return { type: 'web', label: 'Player Web' };
+    }
+
+    function showChannelOSD(channel, num, modeText) {
+      osdNumBadge.textContent = num;
+      osdTitle.textContent = channel.name;
+      osdSub.textContent = `${modeText} • OK: Lista • ↑/↓ Canal • Nº + OK: ir ao canal`;
+      osdLogo.onerror = () => { osdLogo.src = fallbackLogo; };
+      osdLogo.src = channel.logo || fallbackLogo;
+      osdBanner.classList.remove('hidden');
+
+      clearTimeout(osdTimeout);
+      osdTimeout = setTimeout(() => {
+        osdBanner.classList.add('hidden');
+      }, 4500);
+    }
+
+    function buildAutoplayWebUrl(rawUrl) {
+      if (rawUrl.includes('autoplay=')) return rawUrl;
+      const sep = rawUrl.includes('?') ? '&' : '?';
+      return rawUrl + sep + 'autoplay=1&muted=0';
+    }
+
+    function playChannelByIndex(index) {
+      if (channels.length === 0) return;
+      if (index < 0) index = channels.length - 1;
+      if (index >= channels.length) index = 0;
+
+      currentIndex = index;
+      const channel = channels[index];
+      const channelNumber = index + 1;
+
+      sidebar.classList.add('collapsed');
+      renderChannels();
+      clearTimeout(shieldTimer);
+
+      if (hlsInstance) {
+        hlsInstance.destroy();
+        hlsInstance = null;
+      }
+
+      const url = channel.url.trim();
+      const detected = detectStreamType(url);
+
+      if (detected.type === 'hls') {
+        focusShield.classList.remove('passthrough');
+        iframeEl.classList.add('hidden');
+        iframeEl.src = 'about:blank';
+        videoEl.classList.remove('hidden');
+
+        if (typeof Hls !== 'undefined' && Hls.isSupported()) {
+          hlsInstance = new Hls({ enableWorker: true, lowLatencyMode: true });
+          hlsInstance.loadSource(url);
+          hlsInstance.attachMedia(videoEl);
+          hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => {
+            videoEl.play().catch(() => {});
+          });
+        } else if (videoEl.canPlayType('application/vnd.apple.mpegurl')) {
+          videoEl.src = url;
+          videoEl.play().catch(() => {});
+        } else {
+          showToast('Nao foi possivel carregar o player HLS. Verifique a internet.');
+        }
+        keepFocusOnApp();
+        showChannelOSD(channel, channelNumber, 'AO VIVO');
+
+      } else if (detected.type === 'direct') {
+        focusShield.classList.remove('passthrough');
+        iframeEl.classList.add('hidden');
+        iframeEl.src = 'about:blank';
+        videoEl.classList.remove('hidden');
+
+        videoEl.src = url;
+        videoEl.load();
+        videoEl.play().catch(() => {});
+        keepFocusOnApp();
+        showChannelOSD(channel, channelNumber, detected.label);
+
+      } else if (detected.type === 'gdrive') {
+        videoEl.pause();
+        videoEl.classList.add('hidden');
+        videoEl.removeAttribute('src');
+
+        const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+        const embedUrl = match ? `https://drive.google.com/file/d/${match[1]}/preview` : url;
+        iframeEl.classList.remove('hidden');
+        iframeEl.src = embedUrl;
+
+        focusShield.classList.add('passthrough');
+        shieldTimer = setTimeout(() => {
+          focusShield.classList.remove('passthrough');
+          keepFocusOnApp();
+        }, 8000);
+
+        anchor.focus({ preventScroll: true });
+        showChannelOSD(channel, channelNumber, 'Google Drive');
+
+      } else {
+        videoEl.pause();
+        videoEl.classList.add('hidden');
+        videoEl.removeAttribute('src');
+
+        iframeEl.classList.remove('hidden');
+        iframeEl.src = buildAutoplayWebUrl(url);
+
+        // Permite interação direta no iframe nos primeiros 8s;
+        // se apertar OK sem digitar número, foca o player interno para dar Play
+        focusShield.classList.add('passthrough');
+        shieldTimer = setTimeout(() => {
+          focusShield.classList.remove('passthrough');
+          keepFocusOnApp();
+        }, 8000);
+
+        anchor.focus({ preventScroll: true });
+        showChannelOSD(channel, channelNumber, 'Player Web (segure OK ou ▶/⏸ se pausado)');
+      }
+    }
+
+    function nextChannel() {
+      if (channels.length === 0) return;
+      focusShield.classList.remove('passthrough');
+      playChannelByIndex((currentIndex + 1) % channels.length);
+    }
+
+    function prevChannel() {
+      if (channels.length === 0) return;
+      focusShield.classList.remove('passthrough');
+      playChannelByIndex((currentIndex - 1 + channels.length) % channels.length);
+    }
+
+    function commitNumericSelection() {
+      clearTimeout(digitTimer);
+      numpadOsd.classList.add('hidden');
+
+      if (!digitBuffer) return;
+      const num = parseInt(digitBuffer, 10);
+      digitBuffer = '';
+
+      if (num === 0) {
+        toggleSidebar(sidebar.classList.contains('collapsed'));
+        return;
+      }
+
+      const targetIndex = num - 1;
+      if (targetIndex >= 0 && targetIndex < channels.length) {
+        playChannelByIndex(targetIndex);
+      }
+    }
+
+    function handleDigitPress(digit) {
+      if (digitBuffer.length >= 4) digitBuffer = '';
+      digitBuffer += digit;
+
+      const num = parseInt(digitBuffer, 10);
+      numpadDigits.textContent = digitBuffer;
+
+      if (num === 0) {
+        numpadPreview.textContent = 'Abrir / Fechar Lista de Canais';
+      } else if (channels[num - 1]) {
+        numpadPreview.textContent = channels[num - 1].name;
+      } else {
+        numpadPreview.textContent = 'Canal não encontrado';
+      }
+
+      numpadOsd.classList.remove('hidden');
+
+      clearTimeout(digitTimer);
+      digitTimer = setTimeout(() => {
+        commitNumericSelection();
+      }, 2200);
+    }
+
+    function parseM3UContent(text) {
+      const lines = text.split(/\r?\n/);
+      const imported = [];
+      let currentName = null;
+      let currentLogo = '';
+
+      for (let line of lines) {
+        line = line.trim();
+        if (!line) continue;
+
+        if (line.startsWith('#EXTINF:')) {
+          const logoMatch = line.match(/tvg-logo="([^"]*)"/i);
+          currentLogo = logoMatch ? logoMatch[1] : '';
+          const commaIdx = line.lastIndexOf(',');
+          currentName = commaIdx !== -1 ? line.substring(commaIdx + 1).trim() : 'Canal M3U';
+        } else if (!line.startsWith('#')) {
+          imported.push({
+            id: 'ch-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            name: currentName || 'Canal ' + (imported.length + 1),
+            url: line,
+            logo: currentLogo
+          });
+          currentName = null;
+          currentLogo = '';
+        }
+      }
+      return imported;
+    }
+
+    function openEditModal(index) {
+      const ch = channels[index];
+      if (!ch) return;
+      editingIndex = index;
+      document.getElementById('edit-modal-title').textContent = `Editar Canal #${index + 1}`;
+      document.getElementById('edit-name').value = ch.name;
+      document.getElementById('edit-url').value = ch.url;
+      document.getElementById('edit-logo').value = ch.logo || '';
+      openModal(modalEdit, document.getElementById('edit-name'));
+    }
+
+    function renderChannels() {
+      const prevCards = Array.from(channelListEl.querySelectorAll('.channel-card'));
+      const prevFocusIdx = prevCards.indexOf(document.activeElement);
+      channelListEl.innerHTML = '';
+
+      channels.forEach((ch, index) => {
+        const chNumber = index + 1;
+        const info = detectStreamType(ch.url);
+
+        const btnCard = document.createElement('button');
+        btnCard.className = 'channel-card focusable' + (index === currentIndex ? ' active' : '');
+        btnCard.tabIndex = 0;
+
+        const numDiv = document.createElement('div');
+        numDiv.className = 'ch-number';
+        numDiv.textContent = chNumber;
+
+        const imgEl = document.createElement('img');
+        imgEl.className = 'channel-logo';
+        imgEl.alt = ch.name;
+        imgEl.onerror = () => {
+          imgEl.onerror = null;
+          imgEl.src = fallbackLogo;
+        };
+        imgEl.src = ch.logo && ch.logo.trim() !== '' ? ch.logo.trim() : fallbackLogo;
+
+        const infoDiv = document.createElement('div');
+        infoDiv.className = 'channel-info';
+
+        const nameDiv = document.createElement('div');
+        nameDiv.className = 'channel-name';
+        nameDiv.textContent = ch.name;
+
+        const typeDiv = document.createElement('div');
+        typeDiv.className = 'channel-type';
+        typeDiv.textContent = info.label;
+
+        infoDiv.appendChild(nameDiv);
+        infoDiv.appendChild(typeDiv);
+
+        btnCard.appendChild(numDiv);
+        btnCard.appendChild(imgEl);
+        btnCard.appendChild(infoDiv);
+
+        btnCard.addEventListener('click', () => {
+          playChannelByIndex(index);
+        });
+
+        btnCard.addEventListener('contextmenu', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          openEditModal(index);
+        });
+
+        channelListEl.appendChild(btnCard);
+      });
+
+      if (prevFocusIdx >= 0 && isSidebarOpen() && !isAnyModalOpen()) {
+        focusCard(prevFocusIdx);
+      }
+    }
+
+    function toggleSidebar(show) {
+      if (show) {
+        focusShield.classList.remove('passthrough');
+        clearTimeout(shieldTimer);
+        sidebar.classList.remove('collapsed');
+        focusCard(currentIndex);
+      } else {
+        sidebar.classList.add('collapsed');
+        anchor.focus({ preventScroll: true });
+      }
+    }
+
+    // Eventos Modal Adicionar
+    document.getElementById('btn-open-add').addEventListener('click', () => {
+      document.getElementById('inp-name').value = '';
+      document.getElementById('inp-url').value = '';
+      document.getElementById('inp-logo').value = '';
+      openModal(modalAdd, document.getElementById('inp-name'));
+    });
+
+    document.getElementById('btn-cancel-add').addEventListener('click', () => {
+      closeModal(modalAdd, document.getElementById('btn-open-add'));
+    });
+
+    document.getElementById('btn-save-channel').addEventListener('click', async () => {
+      const name = document.getElementById('inp-name').value.trim();
+      const url = document.getElementById('inp-url').value.trim();
+      const logo = document.getElementById('inp-logo').value.trim();
+
+      if (!url) { showToast('Cole o link do canal para salvar.'); document.getElementById('inp-url').focus(); return; }
+
+      if (url.toLowerCase().split('?')[0].endsWith('.m3u')) {
+        try {
+          const resp = await fetch(url);
+          const txt = await resp.text();
+          const list = parseM3UContent(txt);
+          if (list.length > 0) {
+            const startIdx = channels.length;
+            channels = channels.concat(list);
+            saveChannels();
+            renderChannels();
+            modalAdd.classList.add('hidden');
+            playChannelByIndex(startIdx);
+            return;
+          }
+        } catch (err) {
+          showToast('Nao consegui baixar o .m3u. Use o botao + M3U e cole o texto.');
+          return;
+        }
+      }
+
+      const newIdx = channels.length;
+      channels.push({
+        id: 'ch-' + Date.now(),
+        name: name || 'Canal ' + (newIdx + 1),
+        url,
+        logo
+      });
+
+      saveChannels();
+      renderChannels();
+      modalAdd.classList.add('hidden');
+      playChannelByIndex(newIdx);
+    });
+
+    // Eventos Modal Editar / Excluir
+    document.getElementById('btn-cancel-edit').addEventListener('click', () => {
+      const idx = editingIndex;
+      editingIndex = null;
+      modalEdit.classList.add('hidden');
+      if (isSidebarOpen()) focusCard(idx === null ? currentIndex : idx);
+      else anchor.focus({ preventScroll: true });
+    });
+
+    document.getElementById('btn-update-channel').addEventListener('click', () => {
+      if (editingIndex === null || !channels[editingIndex]) return;
+
+      const newName = document.getElementById('edit-name').value.trim();
+      const newUrl = document.getElementById('edit-url').value.trim();
+      const newLogo = document.getElementById('edit-logo').value.trim();
+
+      if (!newUrl) { showToast('O link do canal nao pode ficar vazio.'); document.getElementById('edit-url').focus(); return; }
+
+      channels[editingIndex].name = newName || `Canal ${editingIndex + 1}`;
+      channels[editingIndex].url = newUrl;
+      channels[editingIndex].logo = newLogo;
+
+      const editedIdx = editingIndex;
+      saveChannels();
+      modalEdit.classList.add('hidden');
+      editingIndex = null;
+      if (editedIdx === currentIndex) {
+        playChannelByIndex(currentIndex);
+        toggleSidebar(true);
+      } else {
+        renderChannels();
+      }
+      focusCard(editedIdx);
+    });
+
+    document.getElementById('btn-delete-channel').addEventListener('click', (e) => {
+      if (editingIndex === null) return;
+      if (!deleteArmed) {
+        deleteArmed = true;
+        e.currentTarget.textContent = 'Confirmar exclusao?';
+        showToast('Aperte Excluir de novo para confirmar.');
+        clearTimeout(deleteArmTimer);
+        deleteArmTimer = setTimeout(() => {
+          deleteArmed = false;
+          e.currentTarget.textContent = 'Excluir Canal';
+        }, 4000);
+        return;
+      }
+      deleteArmed = false;
+      e.currentTarget.textContent = 'Excluir Canal';
+      const deletedIdx = editingIndex;
+      channels.splice(deletedIdx, 1);
+
+      if (currentIndex >= channels.length) {
+        currentIndex = Math.max(0, channels.length - 1);
+      }
+
+      const wasCurrent = deletedIdx === currentIndex;
+      saveChannels();
+      modalEdit.classList.add('hidden');
+      editingIndex = null;
+      if (wasCurrent && channels.length > 0) {
+        playChannelByIndex(currentIndex);
+        toggleSidebar(true);
+      } else {
+        renderChannels();
+        if (!isSidebarOpen()) toggleSidebar(true);
+      }
+      focusCard(Math.min(deletedIdx, Math.max(0, channels.length - 1)));
+      showToast('Canal excluido.');
+    });
+
+    // Eventos Modal Importar M3U
+    document.getElementById('btn-open-m3u').addEventListener('click', () => {
+      document.getElementById('inp-m3u-url').value = '';
+      document.getElementById('inp-m3u-text').value = '';
+      openModal(modalM3u, document.getElementById('inp-m3u-url'));
+    });
+
+    document.getElementById('btn-cancel-m3u').addEventListener('click', () => {
+      closeModal(modalM3u, document.getElementById('btn-open-m3u'));
+    });
+
+    document.getElementById('btn-import-m3u').addEventListener('click', async () => {
+      const m3uUrl = document.getElementById('inp-m3u-url').value.trim();
+      let rawText = document.getElementById('inp-m3u-text').value.trim();
+
+      if (m3uUrl && !rawText) {
+        try {
+          const res = await fetch(m3uUrl);
+          rawText = await res.text();
+        } catch (e) {
+          showToast('Nao consegui baixar a lista. Cole o texto abaixo.'); document.getElementById('inp-m3u-text').focus();
+          return;
+        }
+      }
+
+      if (!rawText) { showToast('Cole o link ou o texto da lista M3U.'); document.getElementById('inp-m3u-url').focus(); return; }
+
+      const imported = parseM3UContent(rawText);
+      if (imported.length === 0) { showToast('Nenhum canal encontrado nessa lista.'); return; }
+
+      const startIdx = channels.length;
+      channels = channels.concat(imported);
+      saveChannels();
+      renderChannels();
+      modalM3u.classList.add('hidden');
+      playChannelByIndex(startIdx);
+    });
+
+    document.getElementById('btn-hide-menu').addEventListener('click', () => toggleSidebar(false));
+
+    // ===== Controle remoto: Voltar / Menu / Guia / Midia (chamados tambem pelo app nativo) =====
+    function handleBack() {
+      const modal = openModalEl();
+      if (modal) {
+        if (modal === modalEdit) document.getElementById('btn-cancel-edit').click();
+        else closeModal(modal);
+        return true;
+      }
+      if (digitBuffer) {
+        digitBuffer = '';
+        clearTimeout(digitTimer);
+        numpadOsd.classList.add('hidden');
+        return true;
+      }
+      if (isSidebarOpen()) {
+        return false; // ja esta na tela inicial (lista): Voltar sai do app
+      }
+      if (channels.length > 0) {
+        toggleSidebar(true); // assistindo -> Voltar abre a lista
+        return true;
+      }
+      return false;
+    }
+
+    function handleMenu() {
+      if (isAnyModalOpen()) return true;
+      if (isSidebarOpen()) {
+        const cards = Array.from(channelListEl.querySelectorAll('.channel-card'));
+        const idx = cards.indexOf(document.activeElement);
+        if (idx >= 0) { openEditModal(idx); return true; }
+        toggleSidebar(false);
+        return true;
+      }
+      toggleSidebar(true);
+      return true;
+    }
+
+    function togglePlayPause() {
+      if (!videoEl.classList.contains('hidden')) {
+        if (videoEl.paused) videoEl.play().catch(() => {});
+        else videoEl.pause();
+        if (channels[currentIndex]) {
+          showChannelOSD(channels[currentIndex], currentIndex + 1, videoEl.paused ? 'PAUSADO' : 'AO VIVO');
+        }
+      } else if (!iframeEl.classList.contains('hidden')) {
+        // Entrega o foco ao player web para dar play; Voltar (nativo) sempre resgata.
+        focusShield.classList.add('passthrough');
+        iframeEl.focus();
+        clearTimeout(shieldTimer);
+        shieldTimer = setTimeout(() => {
+          focusShield.classList.remove('passthrough');
+          anchor.focus({ preventScroll: true });
+        }, 10000);
+        showToast('Player liberado: OK da play. Voltar retorna.');
+      }
+    }
+
+    function handleMedia(action) {
+      if (isAnyModalOpen()) return true;
+      if (action === 'playpause') togglePlayPause();
+      else if (action === 'play') { if (!videoEl.classList.contains('hidden')) videoEl.play().catch(() => {}); else togglePlayPause(); }
+      else if (action === 'pause' || action === 'stop') { if (!videoEl.classList.contains('hidden')) videoEl.pause(); }
+      else if (action === 'next') nextChannel();
+      else if (action === 'prev') prevChannel();
+      return true;
+    }
+
+    window.__tvBack = handleBack;
+    window.__tvMenu = handleMenu;
+    window.__tvGuide = () => { if (!isAnyModalOpen()) toggleSidebar(true); return true; };
+    window.__tvMedia = handleMedia;
+
+    document.addEventListener('focusin', (e) => {
+      if (e.target && e.target.scrollIntoView && e.target !== anchor) {
+        e.target.scrollIntoView({ block: 'nearest' });
+      }
+    });
+
+    videoEl.addEventListener('error', () => {
+      if (!videoEl.classList.contains('hidden') && videoEl.src) {
+        showToast('Esse canal nao carregou. Tente outro na lista (OK).');
+      }
+    }, true);
+
+    // Escuta Global de Controle Remoto e Teclado
+    window.addEventListener('keydown', (e) => {
+      const active = document.activeElement;
+      const modal = openModalEl();
+      const isTyping = active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA');
+      const key = e.key;
+
+      // ----- Modal aberto: setas navegam entre campos/botoes, Voltar fecha -----
+      if (modal) {
+        if (key === 'Escape' || key === 'BrowserBack' || key === 'GoBack') {
+          e.preventDefault(); e.stopPropagation();
+          handleBack();
+          return;
+        }
+        if (key === 'Tab') {
+          e.preventDefault();
+          const items = visibleFocusables(modal);
+          const i = items.indexOf(active);
+          const next = items[(i + (e.shiftKey ? -1 : 1) + items.length) % items.length];
+          if (next) next.focus();
+          return;
+        }
+        if (key.startsWith('Arrow')) {
+          const dir = key.slice(5).toLowerCase();
+          if (isTyping && (dir === 'left' || dir === 'right') && active.tagName === 'INPUT') {
+            const atStart = active.selectionStart === 0 && active.selectionEnd === 0;
+            const atEnd = active.selectionStart === active.value.length;
+            if ((dir === 'left' && !atStart) || (dir === 'right' && !atEnd)) return; // move o cursor
+          }
+          e.preventDefault(); e.stopPropagation();
+          spatialMove(dir, modal);
+          return;
+        }
+        if ((key === 'Enter' || key === 'Select') && isTyping && active.tagName === 'INPUT') {
+          e.preventDefault();
+          spatialMove('down', modal); // OK no campo desce para o proximo
+          return;
+        }
+        return; // digitar, Enter em botao (clique nativo) etc.
+      }
+
+      // ----- Numeros: sintonizar pelo numero (assistindo ou na lista) -----
+      if (/^[0-9]$/.test(key)) {
+        e.preventDefault(); e.stopPropagation();
+        handleDigitPress(key);
+        return;
+      }
+
+      if (key === 'Escape' || key === 'BrowserBack' || key === 'GoBack' || key === 'Backspace') {
+        e.preventDefault(); e.stopPropagation();
+        handleBack();
+        return;
+      }
+
+      if (key === 'ContextMenu' || key === 'm' || key === 'M') {
+        e.preventDefault(); e.stopPropagation();
+        handleMenu();
+        return;
+      }
+
+      if (key === 'MediaPlayPause' || key === 'MediaPlay' || key === 'MediaPause' || key === 'MediaStop') {
+        e.preventDefault(); e.stopPropagation();
+        handleMedia(key === 'MediaPlay' ? 'play' : key === 'MediaPause' || key === 'MediaStop' ? 'pause' : 'playpause');
+        return;
+      }
+
+      const channelNext = key === 'ChannelUp' || key === 'MediaTrackNext' || key === 'PageUp' || key === '+' || key === '=';
+      const channelPrev = key === 'ChannelDown' || key === 'MediaTrackPrevious' || key === 'PageDown' || key === '-' || key === '_';
+      if (channelNext || channelPrev) {
+        e.preventDefault(); e.stopPropagation();
+        if (channelNext) nextChannel(); else prevChannel();
+        return;
+      }
+
+      // ----- Lista de canais aberta: setas navegam, OK assiste, segurar OK edita -----
+      if (isSidebarOpen()) {
+        if (key.startsWith('Arrow')) {
+          e.preventDefault(); e.stopPropagation();
+          const dir = key.slice(5).toLowerCase();
+          const cards = Array.from(channelListEl.querySelectorAll('.channel-card'));
+          const cardIdx = cards.indexOf(active);
+          const inHeader = active && active.classList.contains('btn-top');
+          if (dir === 'down' && inHeader) { focusCard(currentIndex); return; }
+          if (dir === 'up' && cardIdx === 0) { document.getElementById('btn-open-add').focus(); return; }
+          if (dir === 'right' && cardIdx >= 0) { openEditModal(cardIdx); return; }
+          if (dir === 'left' && cardIdx >= 0) return; // beco evitado: fica no canal
+          spatialMove(dir, sidebar);
+          return;
+        }
+        if (key === 'Tab') {
+          e.preventDefault();
+          spatialMove(e.shiftKey ? 'up' : 'down', sidebar);
+          return;
+        }
+        if ((key === 'Enter' || key === 'Select' || key === 'OK')) {
+          if (digitBuffer.length > 0) {
+            e.preventDefault(); e.stopPropagation();
+            commitNumericSelection();
+            return;
+          }
+          const cards = Array.from(channelListEl.querySelectorAll('.channel-card'));
+          const cardIdx = cards.indexOf(active);
+          if (cardIdx >= 0) {
+            e.preventDefault(); e.stopPropagation();
+            if (!e.repeat) {
+              okHoldFired = false;
+              clearTimeout(okHoldTimer);
+              okHoldTimer = setTimeout(() => {
+                okHoldFired = true;
+                openEditModal(cardIdx);
+              }, 650);
+            }
+          }
+          return; // botoes do topo: Enter clica nativamente
+        }
+        return;
+      }
+
+      // ----- Assistindo: ↑/↓ e ←/→ trocam de canal, OK abre a lista -----
+      if (key === 'ArrowUp' || key === 'ArrowRight') {
+        e.preventDefault(); e.stopPropagation();
+        nextChannel();
+        return;
+      }
+      if (key === 'ArrowDown' || key === 'ArrowLeft') {
+        e.preventDefault(); e.stopPropagation();
+        prevChannel();
+        return;
+      }
+      if (key === 'Enter' || key === 'Select' || key === 'OK') {
+        e.preventDefault(); e.stopPropagation();
+        if (digitBuffer.length > 0) { commitNumericSelection(); return; }
+        if (!e.repeat) {
+          okHoldFired = false;
+          clearTimeout(okHoldTimer);
+          okHoldTimer = setTimeout(() => {
+            okHoldFired = true;
+            togglePlayPause(); // segurar OK: play/pause (libera player web)
+          }, 650);
+        }
+        return;
+      }
+      if (key === ' ') {
+        e.preventDefault(); e.stopPropagation();
+        togglePlayPause();
+        return;
+      }
+      if (key === 'Tab') {
+        e.preventDefault();
+        toggleSidebar(true);
+        return;
+      }
+      if (key === 'f' || key === 'F') {
+        e.preventDefault(); e.stopPropagation();
+        if (!document.fullscreenElement) requestNativeFullscreen();
+        else if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+      }
+    }, true);
+
+    window.addEventListener('keyup', (e) => {
+      if (!(e.key === 'Enter' || e.key === 'Select' || e.key === 'OK')) return;
+      if (isAnyModalOpen()) return;
+      clearTimeout(okHoldTimer);
+      if (okHoldFired) { okHoldFired = false; e.preventDefault(); e.stopPropagation(); return; }
+      if (digitBuffer.length > 0) return;
+      if (isSidebarOpen()) {
+        const cards = Array.from(channelListEl.querySelectorAll('.channel-card'));
+        const cardIdx = cards.indexOf(document.activeElement);
+        if (cardIdx >= 0) {
+          e.preventDefault(); e.stopPropagation();
+          playChannelByIndex(cardIdx);
+        }
+      } else {
+        e.preventDefault(); e.stopPropagation();
+        toggleSidebar(true); // OK curto assistindo: abre a lista
+      }
+    }, true);
+
+    focusShield.addEventListener('click', () => {
+      keepFocusOnApp();
+      requestNativeFullscreen();
+    });
+
+    focusShield.addEventListener('dblclick', () => {
+      toggleSidebar(sidebar.classList.contains('collapsed'));
+    });
+
+    window.addEventListener('load', () => {
+      renderChannels();
+      if (channels.length > 0) {
+        playChannelByIndex(0);
+      } else {
+        toggleSidebar(true);
+      }
+      keepFocusOnApp();
+      // Lista oficial do servidor (bbnetto): busca ja, sem travar a abertura,
+      // e confere de novo a cada 30 min sem interromper o que esta tocando.
+      fetchRemoteChannels();
+      setInterval(fetchRemoteChannels, 30 * 60 * 1000);
+    });
+  </script>
+</body>
+</html>

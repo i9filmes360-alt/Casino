@@ -1,0 +1,38 @@
+[
+  {
+    "id": "ch-1",
+    "logo": "https://logocanais.pics/imagens/globo.png",
+    "name": "Globo SE",
+    "url": "https://rdcanais.cc/globose"
+  },
+  {
+    "id": "ch-2",
+    "logo": "https://logocanais.pics/imagens/record.png",
+    "name": "Record",
+    "url": "https://rdcanais.cc/record"
+  },
+  {
+    "id": "ch-3",
+    "logo": "https://logocanais.pics/imagens/band.png",
+    "name": "Band",
+    "url": "https://rdcanais.cc/band"
+  },
+  {
+    "id": "ch-4",
+    "logo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT0h6cJLfhBP79BKgydZv0TjNfiZok7AgRAY70_VK79WQ&s",
+    "name": "TV Brasil Angola",
+    "url": "https://video10.logicahost.com.br/tvbrasilangola/tvbrasilangola/chunklist_w146401506.m3u8"
+  },
+  {
+    "id": "ch-5",
+    "logo": "https://toquetec.com.br/wp-content/uploads/2026/06/Design-sem-nome-2026-06-08T174717.717-1024x683.jpg",
+    "name": "Tela Brasil",
+    "url": "https://stmv.webtvninjas.com.br/mailson6054/mailson6054/playlist.m3u8"
+  },
+  {
+    "id": "ch-6",
+    "logo": "https://logocanais.pics/imagens/sbt.png",
+    "name": "SBT",
+    "url": "https://rdcanais.cc/sbt"
+  }
+]
