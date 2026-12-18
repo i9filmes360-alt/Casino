@@ -37,21 +37,26 @@
   },
   {
     "id": "ch-doramas",
-    "logo": "",
+    "logo": "https://yt3.ggpht.com/jocSy_pg474X_tuQLSX3F86jdKPrbcXc9L3wQ-p6eiWiDrgMP-86cqtVpLFUO3qDhwJgFli_=s176-c-k-c0x00ffffff-no-rj-mo",
     "name": "Doramas",
-    "url": "https://www.youtube.com/results?search_query=doramas+dublados+em+portugues",
+    "url": "https://www.youtube.com/results?search_query=YOUKU+Portuguese+DUBLADO+EP",
     "tipo": "youtube-search",
-    "termo": "doramas dublados em portugues"
+    "termo": "YOUKU Portuguese DUBLADO EP",
+    "playlists": [
+      "PLJQu4a1LGQbg",
+      "PLIiTIj9yzFn8"
+    ],
+    "autor": "YOUKU Portuguese"
   },
   {
     "id": "ch-novelas-turcas",
-    "logo": "https://yt3.ggpht.com/JO4ChBRn_pF9qIGcS2qNLSu71HYLsJfO1QdsN2YNqukEYlhFKgyhOp-7GKwVaMk0mxhYhqRuIPs=s176-c-k-c0x00ffffff-no-rj-mo",
+    "logo": "https://yt3.ggpht.com/22Zoqf4OC9_UAxQr-ipaccpyGDLVmZ4EEwFqYiHcQeN1Xbh-qUQsVGvoIQfk1MDutX0O95Z9=s176-c-k-c0x00ffffff-no-rj-mo",
     "name": "Novelas Turcas",
-    "url": "https://www.youtube.com/results?search_query=Noverama+TV+capitulo+dublado",
+    "url": "https://www.youtube.com/results?search_query=Amor+de+Novo+episodio+dublagem+portugues",
     "tipo": "youtube-search",
-    "termo": "Noverama TV capitulo dublado",
-    "playlist": "PLy-dpRAjEvgtHoarDszWXsifzvmeji8EP",
-    "autor": "Noverama TV"
+    "termo": "Amor de Novo episodio dublagem portugues",
+    "playlist": "PL0KXPp58EtRFYxxab_2Z9kCXz9d2V0328",
+    "autor": "Amor de Novo"
   },
   {
     "id": "ch-cultura-fast",
