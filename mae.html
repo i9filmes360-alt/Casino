@@ -692,6 +692,20 @@
         autor: 'Amor de Novo'
       },
       {
+        id: 'ch-series-antigas',
+        name: 'Séries Antigas',
+        url: 'https://www.youtube.com/results?search_query=serie+antiga+dublada+episodio+completo',
+        logo: 'https://i.ytimg.com/vi/rvZhyJ79e1I/hqdefault.jpg',
+        tipo: 'youtube-search',
+        termo: 'série antiga dublada episódio completo',
+        playlists: ['PLFp56kvh5q_lxfAl4DqiS0ejrUu6CvtF9', 'PL0QHkJqpSYa8GQFQmiN2BoCFlGkaNOGMr', 'PLjWraLqVPr3vSqWemwE4LJHqui9dTYTX_'],
+        buscas: [
+          { termo: 'Jeannie é um Gênio episódio completo dublado', autor: 'Minha Série Antiga' },
+          { termo: 'MacGyver episódio', autor: 'Sol Costa' }
+        ],
+        autor: 'Seriados Antigos Raros'
+      },
+      {
         id: 'ch-cultura-fast',
         name: 'Cultura Fast',
         url: 'https://fpa-gateway.tvcultura.com.br:8181/memfs/606caef0-a290-413d-9f1f-8fcdb3a73831.m3u8',
@@ -899,6 +913,11 @@
           if (Array.isArray(ch.playlists)) {
             const pls = ch.playlists.filter((x) => typeof x === 'string' && x);
             if (pls.length) item.playlists = pls;
+          }
+          if (Array.isArray(ch.buscas)) {
+            const bs = ch.buscas.filter((b) => b && typeof b.termo === 'string' && b.termo)
+              .map((b) => ({ termo: b.termo, autor: typeof b.autor === 'string' ? b.autor : '' }));
+            if (bs.length) item.buscas = bs;
           }
           if (typeof ch.autor === 'string' && ch.autor) item.autor = ch.autor;
           out.push(item);
@@ -1469,6 +1488,7 @@
         delete channels[editingIndex].termo;
         delete channels[editingIndex].playlist;
         delete channels[editingIndex].playlists;
+        delete channels[editingIndex].buscas;
         delete channels[editingIndex].autor;
       }
 
@@ -2045,13 +2065,22 @@
           return tentar(extras, 0, fn);
         }));
       const buscar = () => comDescobertas((f) => doramaBuscarFonte(f, termo, autor));
-      if (!playlists.length) return buscar();
-      // Playlists oficiais primeiro (capitulos na ordem, series em sequencia);
-      // busca filtrada por autor e a reserva
+      const buscas = channel && Array.isArray(channel.buscas) ? channel.buscas : [];
+      if (!playlists.length && !buscas.length) return buscar();
+      // Playlists primeiro (capitulos na ordem, series em sequencia), depois
+      // buscas filtradas por autor (series sem playlist boa); a busca geral
+      // filtrada pelo autor do canal e a reserva. Sem repetir episodio.
       const umaPlaylist = (pid) => comDescobertas((f) => doramaBuscarPlaylistFonte(f, pid));
-      return Promise.all(playlists.map((pid) => umaPlaylist(pid).catch(() => [])))
+      const umaBusca = (b) => comDescobertas((f) => doramaBuscarFonte(f, b.termo, b.autor));
+      const tarefas = playlists.map((pid) => umaPlaylist(pid).catch(() => []))
+        .concat(buscas.map((b) => umaBusca(b).catch(() => [])));
+      return Promise.all(tarefas)
         .then((listas) => {
-          const videos = listas.reduce((acc, l) => acc.concat(l), []);
+          const vistos = {};
+          const videos = [];
+          listas.forEach((l) => l.forEach((v) => {
+            if (!vistos[v.id]) { vistos[v.id] = true; videos.push(v); }
+          }));
           if (!videos.length) throw new Error('playlists vazias');
           return videos;
         })
@@ -2074,11 +2103,15 @@
       doramaPanel.classList.remove('hidden');
       showChannelOSD(channel, currentIndex + 1, (channel.name || 'Doramas') + ' • sem anúncios');
       const ehNovelas = channel.id === 'ch-novelas-turcas' || /amor de novo/i.test(termo);
+      const ehSeries = channel.id === 'ch-series-antigas';
       document.getElementById('dorama-title').textContent =
-        ehNovelas ? '🌙 Novelas Turcas' : '💖 ' + (channel.name || 'Doramas');
+        ehNovelas ? '🌙 Novelas Turcas'
+        : ehSeries ? '📺 Séries Antigas'
+        : '💖 ' + (channel.name || 'Doramas');
       document.getElementById('dorama-sub').textContent =
         ehNovelas ? 'Amor de Novo • dublada • sem anúncios'
-                  : 'YOUKU • Onde a Máscara Termina + Insubstituível • dublados • sem anúncios';
+        : ehSeries ? 'As Panteras • Jeannie é um Gênio • A Feiticeira • Sabrina • MacGyver • dubladas • sem anúncios'
+        : 'YOUKU • Onde a Máscara Termina + Insubstituível • dublados • sem anúncios';
 
       if (doramaCache && doramaCache.termo === termo &&
           Date.now() - doramaCache.em < 30 * 60 * 1000) {
@@ -2090,7 +2123,7 @@
       doramaGrid.innerHTML = '';
       doramaBuscar(termo, channel).then((videos) => {
         if (!doramaState || doramaState.token !== token) return;
-        doramaState.videos = videos.slice(0, (channel.playlist || channel.playlists) ? 250 : 40);
+        doramaState.videos = videos.slice(0, (channel.playlist || channel.playlists || channel.buscas) ? 250 : 40);
         doramaCache = { termo, videos: doramaState.videos, em: Date.now() };
         renderDoramaGrid();
       }).catch(() => {

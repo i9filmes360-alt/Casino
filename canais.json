@@ -59,6 +59,30 @@
     "autor": "Amor de Novo"
   },
   {
+    "id": "ch-series-antigas",
+    "logo": "https://i.ytimg.com/vi/rvZhyJ79e1I/hqdefault.jpg",
+    "name": "Séries Antigas",
+    "url": "https://www.youtube.com/results?search_query=serie+antiga+dublada+episodio+completo",
+    "tipo": "youtube-search",
+    "termo": "série antiga dublada episódio completo",
+    "playlists": [
+      "PLFp56kvh5q_lxfAl4DqiS0ejrUu6CvtF9",
+      "PL0QHkJqpSYa8GQFQmiN2BoCFlGkaNOGMr",
+      "PLjWraLqVPr3vSqWemwE4LJHqui9dTYTX_"
+    ],
+    "buscas": [
+      {
+        "termo": "Jeannie é um Gênio episódio completo dublado",
+        "autor": "Minha Série Antiga"
+      },
+      {
+        "termo": "MacGyver episódio",
+        "autor": "Sol Costa"
+      }
+    ],
+    "autor": "Seriados Antigos Raros"
+  },
+  {
     "id": "ch-cultura-fast",
     "logo": "https://i.ibb.co/HDv0ZPZ1/quadrada-3-pequeno-1723832301.png",
     "name": "Cultura Fast",
