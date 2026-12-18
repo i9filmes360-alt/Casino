@@ -36,6 +36,14 @@
     "url": "https://d1jvs4svzaqp8n.cloudfront.net/indexMobile.m3u8"
   },
   {
+    "id": "ch-doramas",
+    "logo": "",
+    "name": "Doramas",
+    "url": "https://www.youtube.com/results?search_query=doramas+dublados+em+portugues",
+    "tipo": "youtube-search",
+    "termo": "doramas dublados em portugues"
+  },
+  {
     "id": "ch-cultura-fast",
     "logo": "https://i.ibb.co/HDv0ZPZ1/quadrada-3-pequeno-1723832301.png",
     "name": "Cultura Fast",

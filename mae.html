@@ -426,6 +426,51 @@
       background: var(--danger);
       color: #fff;
     }
+
+    /* Canal Doramas: grade de episodios (motor sem anuncios do i9 YouTube) */
+    #dorama-panel {
+      position: fixed;
+      inset: 0;
+      z-index: 35;
+      background: rgba(6, 8, 12, 0.97);
+      display: flex;
+      flex-direction: column;
+      padding: 28px 36px;
+    }
+    #dorama-panel.hidden { display: none !important; }
+    .dorama-header { display: flex; align-items: baseline; gap: 18px; margin-bottom: 6px; }
+    .dorama-title { font-size: 2.1rem; font-weight: 900; color: #ff7eb6; }
+    .dorama-sub { font-size: 1rem; color: var(--text-muted); font-weight: 600; }
+    #dorama-status { font-size: 1.05rem; color: var(--text-main); font-weight: 700; min-height: 1.5em; margin: 8px 0 14px; }
+    #dorama-grid {
+      flex: 1;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 18px;
+      padding: 6px 6px 24px;
+      align-content: start;
+    }
+    .dorama-card {
+      background: var(--card-bg);
+      border: 2px solid transparent;
+      border-radius: 14px;
+      padding: 0 0 12px;
+      color: var(--text-main);
+      text-align: left;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .dorama-card:focus { background: #2a1e33 !important; border-color: #ff7eb6 !important;
+      outline: 4px solid #ff7eb6 !important; outline-offset: 2px;
+      box-shadow: 0 0 0 6px rgba(255,126,182,.35) !important; transform: scale(1.02); }
+    .dorama-card img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; background: #000; }
+    .dorama-card .d-titulo {
+      font-size: 1.02rem; font-weight: 700; line-height: 1.35; padding: 10px 12px 0;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .dorama-card .d-meta { font-size: .85rem; color: var(--text-muted); padding: 5px 12px 0; font-weight: 600; }
+    .dorama-hint { margin-top: 10px; font-size: .9rem; color: var(--text-muted); text-align: center; }
   </style>
 </head>
 <body>
@@ -437,6 +482,7 @@
   <div id="player-container">
     <video id="video-player" autoplay playsinline class="hidden"></video>
     <iframe id="iframe-player" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="no-referrer" class="hidden"></iframe>
+    <audio id="audio-player" class="hidden"></audio>
   </div>
 
   <!-- Escudo Inteligente -->
@@ -476,6 +522,17 @@
       Segure o <strong>OK</strong> (ou seta <strong>→</strong>) num canal para Editar / Excluir
     </div>
   </aside>
+
+  <!-- Canal Doramas: episodios dublados, sem anuncios -->
+  <section id="dorama-panel" class="hidden" aria-label="Doramas">
+    <div class="dorama-header">
+      <div class="dorama-title">💖 Doramas</div>
+      <div class="dorama-sub">dublados em português • sem anúncios</div>
+    </div>
+    <div id="dorama-status">Procurando doramas…</div>
+    <div id="dorama-grid"></div>
+    <div class="dorama-hint"><strong>Setas</strong> escolhem • <strong>OK</strong> assiste • <strong>Voltar</strong> retorna aos canais</div>
+  </section>
 
   <!-- Modal Adicionar Canal -->
   <div id="modal-add" class="modal-overlay hidden">
@@ -595,6 +652,14 @@
         name: 'SBT',
         url: 'https://d1jvs4svzaqp8n.cloudfront.net/indexMobile.m3u8',
         logo: 'https://logocanais.pics/imagens/sbt.png'
+      },
+      {
+        id: 'ch-doramas',
+        name: 'Doramas',
+        url: 'https://www.youtube.com/results?search_query=doramas+dublados+em+portugues',
+        logo: '',
+        tipo: 'youtube-search',
+        termo: 'doramas dublados em portugues'
       },
       {
         id: 'ch-cultura-fast',
@@ -792,12 +857,15 @@
       const out = [];
       list.forEach((ch, i) => {
         if (ch && typeof ch.url === 'string' && ch.url.trim()) {
-          out.push({
+          const item = {
             id: String(ch.id || ('remoto-' + (i + 1))),
             name: String(ch.name || ('Canal ' + (i + 1))),
             url: ch.url.trim(),
             logo: typeof ch.logo === 'string' ? ch.logo : ''
-          });
+          };
+          if (typeof ch.tipo === 'string' && ch.tipo) item.tipo = ch.tipo;
+          if (typeof ch.termo === 'string' && ch.termo) item.termo = ch.termo;
+          out.push(item);
         }
       });
       return out.length ? out : null;
@@ -954,7 +1022,7 @@
     }
 
     function keepFocusOnApp() {
-      if (isAnyModalOpen() || isSidebarOpen()) return;
+      if (isAnyModalOpen() || isSidebarOpen() || isDoramaListaOpen()) return;
       if (focusShield.classList.contains('passthrough')) return;
       const active = document.activeElement;
       if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA')) return;
@@ -1020,6 +1088,14 @@
       currentIndex = index;
       const channel = channels[index];
       const channelNumber = index + 1;
+
+      if (isDoramaChannel(channel)) {
+        sidebar.classList.add('collapsed');
+        renderChannels();
+        openDorama(channel);
+        return;
+      }
+      closeDorama();
 
       sidebar.classList.add('collapsed');
       renderChannels();
@@ -1208,7 +1284,9 @@
 
       channels.forEach((ch, index) => {
         const chNumber = index + 1;
-        const info = detectStreamType(ch.url);
+        const info = isDoramaChannel(ch)
+          ? { type: 'doramas', label: 'Doramas dublados • sem anúncios' }
+          : detectStreamType(ch.url);
 
         const btnCard = document.createElement('button');
         btnCard.className = 'channel-card focusable' + (index === currentIndex ? ' active' : '');
@@ -1349,6 +1427,11 @@
       channels[editingIndex].name = newName || `Canal ${editingIndex + 1}`;
       channels[editingIndex].url = newUrl;
       channels[editingIndex].logo = newLogo;
+      if (channels[editingIndex].tipo === 'youtube-search' &&
+          !/youtube\.com\/results\?/.test(newUrl)) {
+        delete channels[editingIndex].tipo;
+        delete channels[editingIndex].termo;
+      }
 
       const editedIdx = editingIndex;
       saveChannels();
@@ -1442,6 +1525,7 @@
 
     // ===== Controle remoto: Voltar / Menu / Guia / Midia (chamados tambem pelo app nativo) =====
     function handleBack() {
+      if (doramaState) return doramaBack();
       const modal = openModalEl();
       if (modal) {
         if (modal === modalEdit) document.getElementById('btn-cancel-edit').click();
@@ -1465,6 +1549,11 @@
     }
 
     function handleMenu() {
+      if (doramaState) {
+        if (doramaState.mode === 'tocando') showDoramaLista(true);
+        else doramaBack();
+        return true;
+      }
       if (isAnyModalOpen()) return true;
       if (isSidebarOpen()) {
         const cards = Array.from(channelListEl.querySelectorAll('.channel-card'));
@@ -1478,6 +1567,7 @@
     }
 
     function togglePlayPause() {
+      if (doramaState && doramaState.mode === 'tocando') { doramaPlayPause(); return; }
       if (!videoEl.classList.contains('hidden')) {
         if (videoEl.paused) videoEl.play().catch(() => {});
         else videoEl.pause();
@@ -1498,6 +1588,14 @@
     }
 
     function handleMedia(action) {
+      if (doramaState) {
+        if (action === 'playpause') { if (doramaState.mode === 'tocando') doramaPlayPause(); }
+        else if (action === 'play') { if (doramaState.mode === 'tocando') doramaPlayPause(true); }
+        else if (action === 'pause' || action === 'stop') { if (doramaState.mode === 'tocando') doramaPlayPause(false); }
+        else if (action === 'next') doramaProximo(1);
+        else if (action === 'prev') doramaProximo(-1);
+        return true;
+      }
       if (isAnyModalOpen()) return true;
       if (action === 'playpause') togglePlayPause();
       else if (action === 'play') { if (!videoEl.classList.contains('hidden')) videoEl.play().catch(() => {}); else togglePlayPause(); }
@@ -1509,7 +1607,11 @@
 
     window.__tvBack = handleBack;
     window.__tvMenu = handleMenu;
-    window.__tvGuide = () => { if (!isAnyModalOpen()) toggleSidebar(true); return true; };
+    window.__tvGuide = () => {
+      if (doramaState) { if (doramaState.mode === 'tocando') showDoramaLista(true); return true; }
+      if (!isAnyModalOpen()) toggleSidebar(true);
+      return true;
+    };
     window.__tvMedia = handleMedia;
 
     document.addEventListener('focusin', (e) => {
@@ -1519,6 +1621,7 @@
     });
 
     videoEl.addEventListener('error', () => {
+      if (doramaState) return;
       if (!videoEl.classList.contains('hidden') && videoEl.src) {
         showToast('Esse canal nao carregou. Tente outro na lista (OK).');
       }
@@ -1563,6 +1666,63 @@
           return;
         }
         return; // digitar, Enter em botao (clique nativo) etc.
+      }
+
+      // ----- Canal Doramas: grade de episodios ou episodio tocando -----
+      if (doramaState && !/^[0-9]$/.test(key)) {
+        if (key === 'Escape' || key === 'BrowserBack' || key === 'GoBack' || key === 'Backspace') {
+          e.preventDefault(); e.stopPropagation(); handleBack(); return;
+        }
+        if (key === 'ContextMenu' || key === 'm' || key === 'M') {
+          e.preventDefault(); e.stopPropagation(); handleMenu(); return;
+        }
+        if (key === 'MediaPlayPause' || key === 'MediaPlay' || key === 'MediaPause' || key === 'MediaStop') {
+          e.preventDefault(); e.stopPropagation();
+          handleMedia(key === 'MediaPlay' ? 'play' : key === 'MediaPause' || key === 'MediaStop' ? 'pause' : 'playpause');
+          return;
+        }
+        if (key === 'ChannelUp' || key === 'MediaTrackNext' || key === 'PageUp') {
+          e.preventDefault(); e.stopPropagation(); doramaProximo(1); return;
+        }
+        if (key === 'ChannelDown' || key === 'MediaTrackPrevious' || key === 'PageDown') {
+          e.preventDefault(); e.stopPropagation(); doramaProximo(-1); return;
+        }
+        if (doramaState.mode === 'lista') {
+          if (key.startsWith('Arrow')) {
+            e.preventDefault(); e.stopPropagation();
+            spatialMove(key.slice(5).toLowerCase(), doramaPanel);
+            return;
+          }
+          if (key === 'Tab') {
+            e.preventDefault();
+            spatialMove(e.shiftKey ? 'up' : 'down', doramaPanel);
+            return;
+          }
+          if ((key === 'Enter' || key === 'Select' || key === 'OK') && !e.repeat) {
+            const cards = Array.from(doramaGrid.querySelectorAll('.dorama-card'));
+            const i = cards.indexOf(active);
+            if (i >= 0) { e.preventDefault(); e.stopPropagation(); doramaAssistir(i); }
+            return;
+          }
+          return;
+        }
+        // episodio tocando: setas andam no video / trocam de episodio
+        if (key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); doramaSeek(10); return; }
+        if (key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); doramaSeek(-10); return; }
+        if (key === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); doramaProximo(1); return; }
+        if (key === 'ArrowDown') { e.preventDefault(); e.stopPropagation(); doramaProximo(-1); return; }
+        if (key === ' ') { e.preventDefault(); e.stopPropagation(); doramaPlayPause(); return; }
+        if (key === 'Enter' || key === 'Select' || key === 'OK') {
+          e.preventDefault(); e.stopPropagation();
+          if (!e.repeat) {
+            okHoldFired = false;
+            clearTimeout(okHoldTimer);
+            okHoldTimer = setTimeout(() => { okHoldFired = true; doramaPlayPause(); }, 650);
+          }
+          return;
+        }
+        if (key === 'Tab') { e.preventDefault(); showDoramaLista(true); return; }
+        return;
       }
 
       // ----- Numeros: sintonizar pelo numero (assistindo ou na lista) -----
@@ -1689,6 +1849,13 @@
       clearTimeout(okHoldTimer);
       if (okHoldFired) { okHoldFired = false; e.preventDefault(); e.stopPropagation(); return; }
       if (digitBuffer.length > 0) return;
+      if (doramaState) {
+        if (doramaState.mode === 'tocando') {
+          e.preventDefault(); e.stopPropagation();
+          showDoramaLista(true); // OK curto: lista de episodios (pausa)
+        }
+        return;
+      }
       if (isSidebarOpen()) {
         const cards = Array.from(channelListEl.querySelectorAll('.channel-card'));
         const cardIdx = cards.indexOf(document.activeElement);
@@ -1709,6 +1876,466 @@
 
     focusShield.addEventListener('dblclick', () => {
       toggleSidebar(sidebar.classList.contains('collapsed'));
+    });
+
+
+    // ===== Canal Doramas: motor sem anuncios do i9 YouTube =====
+    // Busca a pesquisa nas fontes publicas (Invidious/Piped, com reserva
+    // entre instancias) e toca o fluxo direto no player proprio.
+    // NUNCA abre o player do YouTube: se um episodio nao tocar, pula
+    // para o proximo da lista.
+    const doramaPanel = document.getElementById('dorama-panel');
+    const doramaGrid = document.getElementById('dorama-grid');
+    const doramaStatus = document.getElementById('dorama-status');
+    const audioEl = document.getElementById('audio-player');
+    const DORAMA_FONTES = [
+      { tipo: 'invidious', base: 'https://yt.chocolatemoo53.com' },
+      { tipo: 'piped', base: 'https://api.piped.private.coffee' },
+      { tipo: 'piped', base: 'https://pipedapi.ducks.party' }
+    ];
+    let doramaState = null;   // {mode:'lista'|'tocando', videos:[], index, tentados:{}, token, termo, carregadoEm}
+    let doramaCache = null;   // {termo, videos, em}
+    let doramaSeparado = false;
+    let doramaTocandoOk = false;
+
+    function isDoramaChannel(ch) {
+      if (!ch) return false;
+      if (ch.tipo === 'youtube-search') return true;
+      return typeof ch.url === 'string' && /youtube\.com\/results\?/.test(ch.url) &&
+        /search_query=/.test(ch.url);
+    }
+    function doramaTermo(ch) {
+      if (ch.termo) return ch.termo;
+      try {
+        const q = new URL(ch.url).searchParams.get('search_query');
+        if (q) return q;
+      } catch (err) {}
+      return 'doramas dublados em portugues';
+    }
+    function isDoramaListaOpen() {
+      return !!(doramaState && doramaState.mode === 'lista');
+    }
+    function doramaFetchJson(url, ms) {
+      const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), ms || 9000) : null;
+      return fetch(url, ctrl ? { signal: ctrl.signal } : undefined)
+        .then((r) => {
+          if (timer) clearTimeout(timer);
+          if (!r.ok) throw new Error('http ' + r.status);
+          return r.json();
+        })
+        .catch((e) => { if (timer) clearTimeout(timer); throw e; });
+    }
+    function doramaIdValido(id) { return /^[A-Za-z0-9_-]{11}$/.test(id || ''); }
+    function doramaDuracao(seg) {
+      seg = Number(seg) || 0;
+      if (!seg) return '';
+      const h = Math.floor(seg / 3600), m = Math.floor((seg % 3600) / 60);
+      return h ? (h + 'h' + String(m).padStart(2, '0')) : (m + ' min');
+    }
+
+    function doramaBuscarFonte(fonte, termo) {
+      const url = fonte.tipo === 'invidious'
+        ? fonte.base + '/api/v1/search?q=' + encodeURIComponent(termo) + '&type=video&region=BR'
+        : fonte.base + '/search?q=' + encodeURIComponent(termo) + '&filter=videos';
+      return doramaFetchJson(url, 9000).then((dados) => {
+        let videos = [];
+        if (fonte.tipo === 'invidious') {
+          videos = (Array.isArray(dados) ? dados : [])
+            .filter((v) => v && v.type === 'video' && doramaIdValido(v.videoId))
+            .map((v) => ({ id: v.videoId, titulo: v.title || 'Dorama', canal: v.author || '', duracao: v.lengthSeconds || 0 }));
+        } else {
+          const itens = Array.isArray(dados) ? dados : (dados && dados.items) || [];
+          videos = itens.map((v) => {
+            const m = v && String(v.url || '').match(/[?&]v=([A-Za-z0-9_-]{11})/);
+            return (v && v.type === 'stream' && m)
+              ? { id: m[1], titulo: v.title || 'Dorama', canal: v.uploaderName || '', duracao: v.duration || 0 }
+              : null;
+          }).filter(Boolean);
+        }
+        if (!videos.length) throw new Error('vazio');
+        return videos;
+      });
+    }
+    function doramaFontesDescobertas() {
+      return doramaFetchJson('https://api.invidious.io/instances.json', 8000).then((lista) => {
+        if (!Array.isArray(lista)) return [];
+        return lista
+          .filter((par) => { const i = par && par[1]; return i && i.type === 'https' && i.api && i.cors && i.uri; })
+          .map((par) => ({ tipo: 'invidious', base: par[1].uri.replace(/\/$/, '') }))
+          .filter((f) => !DORAMA_FONTES.some((g) => g.base === f.base))
+          .slice(0, 3);
+      }).catch(() => []);
+    }
+    function doramaBuscar(termo) {
+      const tentar = (fontes, i) => {
+        if (i >= fontes.length) return Promise.reject(new Error('sem fontes'));
+        return doramaBuscarFonte(fontes[i], termo).catch(() => tentar(fontes, i + 1));
+      };
+      return tentar(DORAMA_FONTES, 0).catch(() =>
+        doramaFontesDescobertas().then((extras) => {
+          if (!extras.length) throw new Error('sem fontes');
+          return tentar(extras, 0);
+        }));
+    }
+
+    function openDorama(channel) {
+      const termo = doramaTermo(channel);
+      const token = (doramaState ? doramaState.token : 0) + 1;
+      doramaState = { mode: 'lista', videos: [], index: 0, tentados: {}, token, termo };
+      doramaTocandoOk = false;
+      doramaSeparado = false;
+      if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
+      iframeEl.classList.add('hidden');
+      iframeEl.src = 'about:blank';
+      videoEl.pause();
+      audioEl.pause();
+      focusShield.classList.remove('passthrough');
+      clearTimeout(shieldTimer);
+      doramaPanel.classList.remove('hidden');
+      showChannelOSD(channel, currentIndex + 1, 'Doramas dublados • sem anúncios');
+
+      if (doramaCache && doramaCache.termo === termo &&
+          Date.now() - doramaCache.em < 30 * 60 * 1000) {
+        doramaState.videos = doramaCache.videos;
+        renderDoramaGrid();
+        return;
+      }
+      doramaStatus.textContent = 'Procurando doramas dublados…';
+      doramaGrid.innerHTML = '';
+      doramaBuscar(termo).then((videos) => {
+        if (!doramaState || doramaState.token !== token) return;
+        doramaState.videos = videos.slice(0, 40);
+        doramaCache = { termo, videos: doramaState.videos, em: Date.now() };
+        renderDoramaGrid();
+      }).catch(() => {
+        if (!doramaState || doramaState.token !== token) return;
+        doramaStatus.textContent = 'Não consegui buscar os doramas agora. ' +
+          'As fontes gratuitas às vezes saem do ar — aperte Voltar e tente de novo daqui a pouco.';
+        doramaGrid.innerHTML = '';
+        anchor.focus({ preventScroll: true });
+      });
+    }
+
+    function renderDoramaGrid() {
+      if (!doramaState) return;
+      const videos = doramaState.videos;
+      doramaStatus.textContent = videos.length
+        ? videos.length + ' doramas dublados — escolha com as setas e aperte OK'
+        : 'Nenhum dorama encontrado agora. Aperte Voltar e tente de novo daqui a pouco.';
+      doramaGrid.innerHTML = '';
+      videos.forEach((v, i) => {
+        const card = document.createElement('button');
+        card.className = 'dorama-card focusable';
+        card.tabIndex = 0;
+        const img = document.createElement('img');
+        img.alt = '';
+        img.loading = 'lazy';
+        img.onerror = () => { img.onerror = null; img.src = 'https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg'; };
+        img.src = 'https://i.ytimg.com/vi/' + v.id + '/hq720.jpg';
+        const t = document.createElement('div');
+        t.className = 'd-titulo';
+        t.textContent = v.titulo;
+        const meta = document.createElement('div');
+        meta.className = 'd-meta';
+        meta.textContent = [v.canal, doramaDuracao(v.duracao)].filter(Boolean).join(' • ');
+        card.appendChild(img);
+        card.appendChild(t);
+        card.appendChild(meta);
+        card.addEventListener('click', () => doramaAssistir(i));
+        doramaGrid.appendChild(card);
+      });
+      const cards = doramaGrid.querySelectorAll('.dorama-card');
+      const alvo = cards[Math.min(doramaState.index || 0, Math.max(0, cards.length - 1))];
+      if (alvo) { alvo.focus(); alvo.scrollIntoView({ block: 'nearest' }); }
+      else anchor.focus({ preventScroll: true });
+    }
+
+    function showDoramaLista(pausar) {
+      if (!doramaState) return;
+      if (pausar) { videoEl.pause(); audioEl.pause(); }
+      doramaState.mode = 'lista';
+      doramaState.token++;
+      doramaPanel.classList.remove('hidden');
+      renderDoramaGrid();
+    }
+
+    function closeDorama() {
+      if (!doramaState) return;
+      doramaState.token++;
+      doramaState = null;
+      doramaTocandoOk = false;
+      doramaSeparado = false;
+      doramaPanel.classList.add('hidden');
+      try { audioEl.pause(); audioEl.removeAttribute('src'); audioEl.load(); } catch (err) {}
+    }
+
+    function doramaBack() {
+      if (!doramaState) return false;
+      if (doramaState.mode === 'tocando') {
+        showDoramaLista(true); // do episodio volta para a lista de doramas
+        return true;
+      }
+      closeDorama();           // da lista volta para os canais
+      toggleSidebar(true);
+      return true;
+    }
+
+    // ---- Fluxos diretos (mesma logica do i9 YouTube) ----
+    function doramaAltura(rotulo) {
+      const m = String(rotulo || '').match(/(\d{3,4})p/);
+      return m ? parseInt(m[1], 10) : 0;
+    }
+    function doramaReescrever(url, base) {
+      try {
+        const u = new URL(url);
+        if (/googlevideo\.com$/.test(u.hostname)) return base + '/videoplayback' + u.search;
+      } catch (err) {}
+      return url;
+    }
+    function doramaEscolherQualidade(qs) {
+      // maior ate 720p (dorama e longo; 720p e nitido e leve p/ a TV)
+      const ordenadas = qs.slice().sort((a, b) => b.altura - a.altura);
+      const boa = ordenadas.find((q) => q.altura > 0 && q.altura <= 720);
+      return (boa || ordenadas[ordenadas.length - 1] || {}).url || '';
+    }
+    function doramaPlanosInvidious(fonte, id) {
+      return doramaFetchJson(fonte.base + '/api/v1/videos/' + id, 9000).then((j) => {
+        if (!j || j.error) throw new Error('invidious sem video');
+        const planos = [];
+        if (j.hlsUrl) planos.push({ hls: j.hlsUrl });
+        const adapt = j.adaptiveFormats || [];
+        const montar = (reescrever) => {
+          const videos = adapt.filter((f) => f && f.url && f.qualityLabel &&
+            String(f.type || '').indexOf('video/') === 0 &&
+            String(f.type).indexOf('avc1') !== -1);
+          const qs = videos.map((f) => ({
+            altura: doramaAltura(f.qualityLabel),
+            url: reescrever ? doramaReescrever(f.url, fonte.base) : f.url
+          }));
+          const audios = adapt.filter((f) => f && f.url && String(f.type || '').indexOf('audio/') === 0)
+            .sort((a, b) => (String(a.type).indexOf('audio/mp4') === 0 ? 0 : 1) -
+                            (String(b.type).indexOf('audio/mp4') === 0 ? 0 : 1) ||
+                            (Number(b.bitrate) || 0) - (Number(a.bitrate) || 0));
+          const url = doramaEscolherQualidade(qs);
+          if (!url || !audios.length) return null;
+          return { video: url, audio: reescrever ? doramaReescrever(audios[0].url, fonte.base) : audios[0].url };
+        };
+        [true, false].forEach((r) => { const p = montar(r); if (p) planos.push(p); });
+        const combinado = (j.formatStreams || []).filter((f) => f && f.url)
+          .map((f) => ({ altura: doramaAltura(f.qualityLabel || f.quality), url: doramaReescrever(f.url, fonte.base) }));
+        const urlComb = doramaEscolherQualidade(combinado);
+        if (urlComb) planos.push({ video: urlComb, audio: '' });
+        if (!planos.length) throw new Error('invidious sem fluxos');
+        return planos;
+      });
+    }
+    function doramaPlanosPiped(fonte, id) {
+      return doramaFetchJson(fonte.base + '/streams/' + id, 9000).then((j) => {
+        if (!j || j.error) throw new Error('piped sem video');
+        const planos = [];
+        if (j.hls) planos.push({ hls: j.hls });
+        const fluxos = j.videoStreams || [];
+        const combinado = fluxos.filter((v) => v && v.url && !v.videoOnly &&
+            String(v.mimeType || '').indexOf('video/mp4') === 0)
+          .map((v) => ({ altura: doramaAltura(v.quality), url: v.url }));
+        const urlComb = doramaEscolherQualidade(combinado);
+        const separados = fluxos.filter((v) => v && v.url && v.videoOnly &&
+            String(v.mimeType || '').indexOf('video/mp4') === 0)
+          .map((v) => ({ altura: doramaAltura(v.quality), url: v.url }));
+        const urlSep = doramaEscolherQualidade(separados);
+        const audios = (j.audioStreams || []).filter((a) => a && a.url)
+          .sort((a, b) => (Number(b.bitrate) || 0) - (Number(a.bitrate) || 0));
+        if (urlSep && audios.length) planos.push({ video: urlSep, audio: audios[0].url });
+        if (urlComb) planos.push({ video: urlComb, audio: '' });
+        if (!planos.length) throw new Error('piped sem fluxos');
+        return planos;
+      });
+    }
+
+    function doramaTentarPlano(plano, token) {
+      return new Promise((resolve) => {
+        if (!doramaState || doramaState.token !== token) { resolve(false); return; }
+        doramaSeparado = !!plano.audio;
+        let pronto = false;
+        const relogio = setTimeout(() => terminar(false), 14000);
+        function limpar() {
+          clearTimeout(relogio);
+          videoEl.removeEventListener('canplay', aoTocar);
+          videoEl.removeEventListener('error', aoErrar, true);
+          audioEl.removeEventListener('error', aoErrar, true);
+        }
+        function terminar(ok) {
+          if (pronto) return;
+          pronto = true;
+          limpar();
+          resolve(ok && !!doramaState && doramaState.token === token);
+        }
+        function aoTocar() { terminar(true); }
+        function aoErrar() { terminar(false); }
+        videoEl.addEventListener('canplay', aoTocar);
+        videoEl.addEventListener('error', aoErrar, true);
+        if (doramaSeparado) audioEl.addEventListener('error', aoErrar, true);
+
+        if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
+        iframeEl.classList.add('hidden');
+        videoEl.classList.remove('hidden');
+        if (plano.hls) {
+          audioEl.removeAttribute('src');
+          if (typeof Hls !== 'undefined' && Hls.isSupported()) {
+            hlsInstance = new Hls({ enableWorker: true });
+            hlsInstance.on(Hls.Events.ERROR, (ev, data) => { if (data && data.fatal) terminar(false); });
+            hlsInstance.loadSource(plano.hls);
+            hlsInstance.attachMedia(videoEl);
+          } else if (videoEl.canPlayType('application/vnd.apple.mpegurl')) {
+            videoEl.src = plano.hls;
+            videoEl.load();
+          } else {
+            terminar(false);
+          }
+        } else {
+          videoEl.src = plano.video;
+          if (doramaSeparado) { audioEl.src = plano.audio; audioEl.load(); }
+          else audioEl.removeAttribute('src');
+          videoEl.load();
+        }
+      });
+    }
+
+    function doramaAssistir(i) {
+      if (!doramaState || !doramaState.videos[i]) return;
+      const video = doramaState.videos[i];
+      // Reabrir o mesmo episodio pausado continua de onde parou
+      if (doramaState.mode === 'lista' && doramaState.index === i &&
+          doramaTocandoOk && videoEl.src && !videoEl.ended) {
+        doramaState.mode = 'tocando';
+        doramaPanel.classList.add('hidden');
+        doramaPlayPause(true);
+        anchor.focus({ preventScroll: true });
+        return;
+      }
+      doramaState.index = i;
+      doramaState.mode = 'tocando';
+      const token = ++doramaState.token;
+      doramaTocandoOk = false;
+      doramaPanel.classList.add('hidden');
+      sidebar.classList.add('collapsed');
+      focusShield.classList.remove('passthrough');
+      showToast('Carregando dorama sem anúncios…');
+      anchor.focus({ preventScroll: true });
+
+      const tentativas = DORAMA_FONTES.map((fonte) => () =>
+        fonte.tipo === 'invidious' ? doramaPlanosInvidious(fonte, video.id)
+                                   : doramaPlanosPiped(fonte, video.id));
+      tentativas.push(() => doramaPlanosInvidious(DORAMA_FONTES[0], video.id));
+      tentativas.push(() => doramaFontesDescobertas().then((extras) => {
+        const tentarExtra = (k) => k >= extras.length
+          ? Promise.reject(new Error('sem extras'))
+          : doramaPlanosInvidious(extras[k], video.id).catch(() => tentarExtra(k + 1));
+        return tentarExtra(0);
+      }));
+
+      const tentarPlanos = (planos, k, proximaFonte) => {
+        if (!doramaState || doramaState.token !== token) return;
+        if (k >= planos.length) { proximaFonte(); return; }
+        doramaTentarPlano(planos[k], token).then((ok) => {
+          if (!doramaState || doramaState.token !== token) return;
+          if (!ok) { tentarPlanos(planos, k + 1, proximaFonte); return; }
+          doramaTocandoOk = true;
+          const ch = channels[currentIndex] || { name: 'Doramas', logo: '' };
+          showChannelOSD({ name: video.titulo, logo: ch.logo }, i + 1, 'Doramas • sem anúncios');
+          doramaPlayPause(true);
+        });
+      };
+      const proximaTentativa = (k) => {
+        if (!doramaState || doramaState.token !== token) return;
+        if (k >= tentativas.length) { doramaFalhou(); return; }
+        tentativas[k]().then((planos) => {
+          tentarPlanos(planos, 0, () => proximaTentativa(k + 1));
+        }).catch(() => proximaTentativa(k + 1));
+      };
+      proximaTentativa(0);
+    }
+
+    function doramaFalhou() {
+      if (!doramaState) return;
+      const atual = doramaState.videos[doramaState.index];
+      if (atual) doramaState.tentados[atual.id] = true;
+      doramaTocandoOk = false;
+      try { videoEl.pause(); audioEl.pause(); } catch (err) {}
+      const prox = doramaProximoIndice(1);
+      if (prox === -1) {
+        showToast('Esses doramas não tocaram sem anúncios agora. Tente de novo daqui a pouco.');
+        showDoramaLista(false);
+        return;
+      }
+      showToast('Esse dorama não tocou sem anúncios — pulando para o próximo…');
+      setTimeout(() => {
+        if (doramaState && doramaState.mode === 'tocando') doramaAssistir(prox);
+      }, 1200);
+    }
+    function doramaProximoIndice(dir) {
+      if (!doramaState) return -1;
+      const n = doramaState.videos.length;
+      for (let passo = 1; passo <= n; passo++) {
+        const i = ((doramaState.index + dir * passo) % n + n) % n;
+        if (!doramaState.tentados[doramaState.videos[i].id]) return i;
+      }
+      return -1;
+    }
+    function doramaProximo(dir) {
+      if (!doramaState || !doramaState.videos.length) return;
+      if (doramaState.mode === 'lista') {
+        const cards = Array.from(doramaGrid.querySelectorAll('.dorama-card'));
+        const atual = cards.indexOf(document.activeElement);
+        const alvo = cards[Math.max(0, Math.min(cards.length - 1, (atual < 0 ? 0 : atual) + dir))];
+        if (alvo) { alvo.focus(); alvo.scrollIntoView({ block: 'nearest' }); }
+        return;
+      }
+      const i = doramaProximoIndice(dir);
+      if (i >= 0) doramaAssistir(i);
+    }
+    function doramaPlayPause(forcar) {
+      if (!doramaState) return;
+      const tocar = typeof forcar === 'boolean' ? forcar : videoEl.paused;
+      if (tocar) {
+        videoEl.play().catch(() => {});
+        if (doramaSeparado) {
+          try { audioEl.currentTime = videoEl.currentTime; } catch (err) {}
+          audioEl.play().catch(() => {});
+        }
+      } else {
+        videoEl.pause();
+        audioEl.pause();
+        showToast('Pausado — OK continua, Voltar abre a lista.');
+      }
+    }
+    function doramaSeek(seg) {
+      if (!doramaState || doramaState.mode !== 'tocando') return;
+      try {
+        videoEl.currentTime = Math.max(0, (videoEl.currentTime || 0) + seg);
+        if (doramaSeparado) audioEl.currentTime = videoEl.currentTime;
+      } catch (err) {}
+    }
+    videoEl.addEventListener('ended', () => {
+      if (doramaState && doramaState.mode === 'tocando' && doramaTocandoOk) {
+        const i = doramaProximoIndice(1);
+        if (i >= 0) doramaAssistir(i);
+        else showDoramaLista(false);
+      }
+    });
+    videoEl.addEventListener('error', () => {
+      if (doramaState && doramaState.mode === 'tocando' && doramaTocandoOk) {
+        doramaTocandoOk = false;
+        doramaFalhou();
+      }
+    }, true);
+    videoEl.addEventListener('timeupdate', () => {
+      if (doramaState && doramaSeparado && !videoEl.paused &&
+          Math.abs((audioEl.currentTime || 0) - (videoEl.currentTime || 0)) > 0.4) {
+        try { audioEl.currentTime = videoEl.currentTime; } catch (err) {}
+        if (audioEl.paused) audioEl.play().catch(() => {});
+      }
     });
 
     window.addEventListener('load', () => {
