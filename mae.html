@@ -235,6 +235,11 @@
     <div class="bar">
       <button id="publicar-grande" class="grande">🚀 Publicar direto (sem subir no Git na mão)</button>
     </div>
+    <p id="aviso-arquivo-local" style="display:none;margin:0;background:#451a03;border:2px solid #f59e0b;
+    border-radius:12px;padding:10px 12px">📄 Você abriu o editor como <b>arquivo do PC</b>. Alguns navegadores
+    (principalmente o Brave, com os escudos levantados) bloqueiam a conversa com o GitHub desse jeito.
+    O caminho mais firme é usar o editor hospedado:
+    <b>i9filmes360-alt.github.io/Casino/editor.html</b> — lá a chave também fica só no seu navegador.</p>
     <p style="margin:0">Para isso funcionar, o editor precisa de uma <b>chave de acesso do GitHub</b>,
     colada <b>uma única vez</b> aqui embaixo. Ela fica guardada <b>só no navegador deste PC</b> —
     nunca vai dentro do canais.json e só é usada para falar com o GitHub.</p>
@@ -973,6 +978,55 @@ document.getElementById('baixar2').addEventListener('click', baixarJson);
 // PC (localStorage), nunca entra no canais.json e so e enviada para
 // api.github.com. Ela nunca e mostrada de volta inteira.
 var GITHUB_CHAVE = 'tvmae-editor-github-v1';
+function limparChave(valor){
+  // Chave colada pode vir com espaco ou quebra de linha no meio (copiar de
+  // outro lugar). Espaco dentro da chave faz o navegador recusar o pedido
+  // antes de sair do PC -- e isso parecia "falta de internet".
+  return String(valor || '').replace(/\s+/g, '');
+}
+function chavePareceValida(token){
+  return /^(github_pat_|ghp_|gho_|ghu_|ghs_|ghr_)[A-Za-z0-9_]+$/.test(token) ||
+         /^[0-9a-f]{40}$/i.test(token);
+}
+function cabecalhosGithub(token){
+  // So o necessario: cabecalho extra a mais e mais uma coisa para o
+  // navegador conferir antes de deixar o pedido sair.
+  return { 'Authorization': 'Bearer ' + limparChave(token) };
+}
+function fetchGithub(url, opcoes, etapa){
+  opcoes = opcoes || {};
+  var metodo = String(opcoes.method || 'GET').toUpperCase();
+  function umaVez(){
+    return fetch(url, opcoes).catch(function(e){
+      throw {rede: true, etapa: etapa || '', nome: e && e.name, detalhe: e && e.message};
+    });
+  }
+  if (metodo !== 'GET') return umaVez();
+  // Leitura pode tentar de novo uma vez: falha passageira nao vira erro.
+  return umaVez().catch(function(e){
+    return new Promise(function(resolve){ setTimeout(resolve, 900); }).then(umaVez);
+  });
+}
+function mensagemErroRede(e){
+  var onde = e && e.etapa === 'publicar' ? 'na hora de gravar no GitHub'
+           : e && e.etapa === 'arquivo' ? 'na hora de ler a lista que está no ar'
+           : 'na hora de falar com o GitHub';
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    return 'Parece que este PC está sem internet agora (' + onde + '). ' +
+           'Confira a conexão e aperte o botão verde de novo. ' +
+           'O filme continua preenchido aqui, nada se perdeu.';
+  }
+  var local = typeof location !== 'undefined' && location.protocol === 'file:';
+  return 'Não consegui publicar agora: o navegador não deixou o editor falar com o GitHub ' +
+         '(' + onde + '). Isso NÃO é falta de internet — você está online. ' +
+         'Pode ser o escudo do Brave, antivírus, ou o editor aberto como arquivo do PC. ' +
+         'Tente nesta ordem: 1) aperte o botão verde de novo; ' +
+         '2) se usa o Brave, baixe os escudos (ícone do leão na barra de endereço) para esta pagina; ' +
+         '3) use o editor hospedado em i9filmes360-alt.github.io/Casino/editor.html ' +
+         '(cole a chave lá uma única vez; ela fica só no seu navegador). ' +
+         'O filme continua preenchido aqui, nada se perdeu.' +
+         (local ? ' (Você está com o editor aberto como arquivo do PC, que é o jeito que mais dá esse bloqueio.)' : '');
+}
 function lerConfigGithub(){
   var cfg = {usuario:'i9filmes360-alt', repo:'Casino', pasta:'', token:''};
   try {
@@ -981,7 +1035,7 @@ function lerConfigGithub(){
       if (salvo.usuario) cfg.usuario = salvo.usuario;
       if (salvo.repo) cfg.repo = salvo.repo;
       if (typeof salvo.pasta === 'string') cfg.pasta = salvo.pasta;
-      if (salvo.token) cfg.token = salvo.token;
+      if (salvo.token) cfg.token = limparChave(salvo.token);
     }
   } catch (e) {}
   return cfg;
@@ -995,7 +1049,7 @@ function configDaTela(){
   cfg.usuario = document.getElementById('gh-usuario').value.trim() || cfg.usuario;
   cfg.repo = document.getElementById('gh-repo').value.trim() || cfg.repo;
   cfg.pasta = document.getElementById('gh-pasta').value.trim().replace(/^\/+|\/+$/g, '');
-  var digitada = document.getElementById('gh-chave').value.trim();
+  var digitada = limparChave(document.getElementById('gh-chave').value);
   if (digitada) cfg.token = digitada;
   return cfg;
 }
@@ -1013,6 +1067,10 @@ function atualizarStatusChave(){
   }
 }
 (function iniciarConfigGithub(){
+  if (location.protocol === 'file:') {
+    var avisoLocal = document.getElementById('aviso-arquivo-local');
+    if (avisoLocal) avisoLocal.style.display = '';
+  }
   var cfg = lerConfigGithub();
   document.getElementById('gh-usuario').value = cfg.usuario;
   document.getElementById('gh-repo').value = cfg.repo;
@@ -1027,6 +1085,12 @@ function atualizarStatusChave(){
     var cfg2 = configDaTela();
     if (!cfg2.token) {
       avisar('Cole a chave no campo primeiro, depois clique em guardar.', false);
+      document.getElementById('gh-chave').focus();
+      return;
+    }
+    if (!chavePareceValida(cfg2.token)) {
+      avisar('Isso que foi colado não parece uma chave do GitHub (ela começa com github_pat_ ou ghp_). ' +
+             'Confira se copiou a chave inteira, sem faltar pedaço, e cole de novo.', false);
       document.getElementById('gh-chave').focus();
       return;
     }
@@ -1086,7 +1150,7 @@ function dadosDoArquivoGithub(atual, cabecalhos){
     catch (e) { return Promise.reject(e); }
   }
   if (atual.download_url) {
-    return fetch(atual.download_url, {headers: cabecalhos}).then(function(r){
+    return fetchGithub(atual.download_url, {headers: cabecalhos}, 'arquivo').then(function(r){
       if (!r.ok) throw {status: r.status, etapa: 'arquivo'};
       return r.json();
     });
@@ -1147,11 +1211,7 @@ function publicarDireto(){
   var caminhoUrl = caminho.split('/').map(encodeURIComponent).join('/');
   var base = 'https://api.github.com/repos/' + encodeURIComponent(cfg.usuario) +
              '/' + encodeURIComponent(cfg.repo);
-  var cabecalhos = {
-    'Accept': 'application/vnd.github+json',
-    'Authorization': 'Bearer ' + cfg.token,
-    'X-GitHub-Api-Version': '2022-11-28'
-  };
+  var cabecalhos = cabecalhosGithub(cfg.token);
   var botoes = ['publicar','publicar-grande','publicar2','simples-publicar'].map(function(id){
     return document.getElementById(id);
   }).filter(Boolean);
@@ -1165,10 +1225,10 @@ function publicarDireto(){
     botoes.forEach(function(b, i){ b.disabled = desabilitados[i]; b.textContent = textos[i]; });
     if (typeof atualizarBotaoSimples === 'function') atualizarBotaoSimples();
   }
-  fetch(base, {headers: cabecalhos})
+  fetchGithub(base, {headers: cabecalhos}, 'repo')
     .then(function(r){
       if (!r.ok) throw {status: r.status, etapa: 'repo'};
-      return fetch(base + '/contents/' + caminhoUrl, {headers: cabecalhos});
+      return fetchGithub(base + '/contents/' + caminhoUrl, {headers: cabecalhos}, 'arquivo');
     })
     .then(function(r){
       if (r.status === 404) return null; // arquivo ainda nao existe: cria
@@ -1208,11 +1268,11 @@ function publicarDireto(){
         content: textoParaBase64(pronto.texto)
       };
       if (atual && atual.sha) corpo.sha = atual.sha;
-      return fetch(base + '/contents/' + caminhoUrl, {
+      return fetchGithub(base + '/contents/' + caminhoUrl, {
         method: 'PUT',
         headers: Object.assign({'Content-Type': 'application/json'}, cabecalhos),
         body: JSON.stringify(corpo)
-      });
+      }, 'publicar');
     })
     .then(function(r){
       if (!r.ok) throw {status: r.status, etapa: 'publicar'};
@@ -1236,9 +1296,7 @@ function publicarDireto(){
       if (e && e.cancelado) avisar('Publicação cancelada para não apagar nada que está no ar. ' +
                                    'Continue o rascunho salvo ou busque a lista do GitHub e confira.', false);
       else if (e && e.status) avisar(erroGithub(e.status, e.etapa), false);
-      else avisar('Não consegui falar com o GitHub — parece falta de internet neste PC. ' +
-                  'Confira a conexão e clique em 🚀 Publicar direto de novo. ' +
-                  'Seu trabalho continua guardado no rascunho, nada se perdeu.', false);
+      else avisar(mensagemErroRede(e), false);
     });
 }
 ['publicar','publicar-grande','publicar2'].forEach(function(id){
@@ -1663,6 +1721,20 @@ function candidatoComGuardados(remoto){
   if (adicoesLocais) mesclarFonteNoCandidato(candidato, adicoesLocais, true);
   return candidato;
 }
+// A decisão "já está na prateleira" só pode vir da lista viva buscada do
+// GitHub no momento de publicar -- nunca do rascunho nem da tela local,
+// onde o filme pode ter sido adicionado numa tentativa que não publicou.
+function filmeJaNaListaViva(remoto, operacao){
+  if (!remoto || !Array.isArray(remoto.perfis)) return false;
+  var perfil = remoto.perfis.filter(function(pf){
+    return pf && ((operacao.perfilId && pf.id === operacao.perfilId) ||
+      chaveTextoSimples(pf.nome) === chaveTextoSimples(operacao.perfilNome));
+  })[0];
+  if (!perfil || !Array.isArray(perfil.itens)) return false;
+  return perfil.itens.some(function(item){
+    return item && chaveTextoSimples(item.url) === chaveTextoSimples(operacao.item.url);
+  });
+}
 function aplicarPedidoSimples(candidato, operacao){
   var perfil = candidato.perfis.filter(function(pf){
     return (operacao.perfilId && pf.id === operacao.perfilId) ||
@@ -1771,11 +1843,7 @@ function publicarSimples(){
   var caminhoUrl = caminho.split('/').map(encodeURIComponent).join('/');
   var base = 'https://api.github.com/repos/' + encodeURIComponent(cfg.usuario) +
              '/' + encodeURIComponent(cfg.repo);
-  var cabecalhos = {
-    'Accept': 'application/vnd.github+json',
-    'Authorization': 'Bearer ' + cfg.token,
-    'X-GitHub-Api-Version': '2022-11-28'
-  };
+  var cabecalhos = cabecalhosGithub(cfg.token);
   publicando = true;
   elSimples('simples-publicar').disabled = true;
   elSimples('simples-publicar').textContent = '🚀 Publicando… espera um pouquinho';
@@ -1783,7 +1851,7 @@ function publicarSimples(){
   avisarSimples('Publicando para todo mundo…', 'info');
 
   function tentar(tentativa){
-    return fetch(base + '/contents/' + caminhoUrl, {headers: cabecalhos})
+    return fetchGithub(base + '/contents/' + caminhoUrl, {headers: cabecalhos}, 'arquivo')
       .then(function(r){
         if (r.status === 404) return null;
         if (!r.ok) throw {status: r.status, etapa: 'arquivo'};
@@ -1804,26 +1872,36 @@ function publicarSimples(){
         }
         var remoto = info.remoto || {canais: canais, perfis: perfis};
         registrarListaRemotaSimples(remoto);
+        // Dedupe honesto: só a lista viva (info.remoto, vinda da API agora)
+        // decide se o filme já está nas TVs. O candidato abaixo mescla
+        // rascunho e tela local, então ele NÃO serve para essa decisão --
+        // filme só no rascunho ainda precisa ser publicado de verdade.
+        var jaNaViva = filmeJaNaListaViva(info.remoto, operacao);
         var candidato = candidatoComGuardados(remoto);
         if (!candidato.canais.length) {
           throw {mensagemSimples: 'A lista que está no ar veio sem canais, então não publiquei nada ' +
                                   'para não quebrar o app. Abra as Opções avançadas e confira a lista.'};
         }
-        var resultado = aplicarPedidoSimples(candidato, operacao);
-        if (resultado.jaExistia) {
+        aplicarPedidoSimples(candidato, operacao);
+        if (jaNaViva && JSON.stringify(candidato) === JSON.stringify(remoto)) {
+          // Já estava na lista viva e nada mais pendente: não duplica.
           concluirPublicacaoSimples(candidato, operacao, true);
           return null;
         }
+        // Se não estava na viva (mesmo que estivesse no rascunho), publica
+        // de verdade; o sucesso só é dito depois da confirmação da API.
+        // Se já estava na viva mas há outras pendências do rascunho no
+        // candidato, publica essas pendências e aí sim diz que já estava.
         var corpo = {
           message: 'Posta filme para ' + operacao.perfilNome + ' pelo editor TV Mae',
           content: textoParaBase64(JSON.stringify(candidato, null, 2) + '\n')
         };
         if (info.atual && info.atual.sha) corpo.sha = info.atual.sha;
-        return fetch(base + '/contents/' + caminhoUrl, {
+        return fetchGithub(base + '/contents/' + caminhoUrl, {
           method: 'PUT',
           headers: Object.assign({'Content-Type': 'application/json'}, cabecalhos),
           body: JSON.stringify(corpo)
-        }).then(function(r){
+        }, 'publicar').then(function(r){
           if ((r.status === 409 || r.status === 422) && tentativa < 2) {
             // Alguem publicou no meio do caminho: busca a lista nova,
             // reaplica so este filme e tenta outra vez.
@@ -1831,13 +1909,13 @@ function publicarSimples(){
           }
           if (!r.ok) throw {status: r.status, etapa: 'publicar'};
           return r.json().catch(function(){ return {}; }).then(function(){
-            concluirPublicacaoSimples(candidato, operacao, false);
+            concluirPublicacaoSimples(candidato, operacao, jaNaViva);
           });
         });
       });
   }
 
-  fetch(base, {headers: cabecalhos})
+  fetchGithub(base, {headers: cabecalhos}, 'repo')
     .then(function(r){
       if (!r.ok) throw {status: r.status, etapa: 'repo'};
       return tentar(0);
@@ -1854,8 +1932,7 @@ function publicarSimples(){
           document.getElementById('opcoes-avancadas').open = true;
         }
       } else {
-        avisarSimples('Não consegui publicar agora — parece falta de internet neste PC. ' +
-                      'O filme continua preenchido aqui; confira a conexão e aperte o botão verde de novo.', 'erro');
+        avisarSimples(mensagemErroRede(e), 'erro');
       }
     });
 }
