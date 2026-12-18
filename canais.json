@@ -44,6 +44,16 @@
     "termo": "doramas dublados em portugues"
   },
   {
+    "id": "ch-novelas-turcas",
+    "logo": "https://yt3.ggpht.com/JO4ChBRn_pF9qIGcS2qNLSu71HYLsJfO1QdsN2YNqukEYlhFKgyhOp-7GKwVaMk0mxhYhqRuIPs=s176-c-k-c0x00ffffff-no-rj-mo",
+    "name": "Novelas Turcas",
+    "url": "https://www.youtube.com/results?search_query=Noverama+TV+capitulo+dublado",
+    "tipo": "youtube-search",
+    "termo": "Noverama TV capitulo dublado",
+    "playlist": "PLy-dpRAjEvgtHoarDszWXsifzvmeji8EP",
+    "autor": "Noverama TV"
+  },
+  {
     "id": "ch-cultura-fast",
     "logo": "https://i.ibb.co/HDv0ZPZ1/quadrada-3-pequeno-1723832301.png",
     "name": "Cultura Fast",

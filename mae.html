@@ -544,8 +544,8 @@
   <!-- Canal Doramas: episodios dublados, sem anuncios -->
   <section id="dorama-panel" class="hidden" aria-label="Doramas">
     <div class="dorama-header">
-      <div class="dorama-title">💖 Doramas</div>
-      <div class="dorama-sub">dublados em português • sem anúncios</div>
+      <div class="dorama-title" id="dorama-title">💖 Doramas</div>
+      <div class="dorama-sub" id="dorama-sub">dublados em português • sem anúncios</div>
     </div>
     <div id="dorama-status">Procurando doramas…</div>
     <div id="dorama-grid"></div>
@@ -678,6 +678,16 @@
         logo: '',
         tipo: 'youtube-search',
         termo: 'doramas dublados em portugues'
+      },
+      {
+        id: 'ch-novelas-turcas',
+        name: 'Novelas Turcas',
+        url: 'https://www.youtube.com/results?search_query=Noverama+TV+capitulo+dublado',
+        logo: 'https://yt3.ggpht.com/JO4ChBRn_pF9qIGcS2qNLSu71HYLsJfO1QdsN2YNqukEYlhFKgyhOp-7GKwVaMk0mxhYhqRuIPs=s176-c-k-c0x00ffffff-no-rj-mo',
+        tipo: 'youtube-search',
+        termo: 'Noverama TV capitulo dublado',
+        playlist: 'PLy-dpRAjEvgtHoarDszWXsifzvmeji8EP',
+        autor: 'Noverama TV'
       },
       {
         id: 'ch-cultura-fast',
@@ -883,6 +893,8 @@
           };
           if (typeof ch.tipo === 'string' && ch.tipo) item.tipo = ch.tipo;
           if (typeof ch.termo === 'string' && ch.termo) item.termo = ch.termo;
+          if (typeof ch.playlist === 'string' && ch.playlist) item.playlist = ch.playlist;
+          if (typeof ch.autor === 'string' && ch.autor) item.autor = ch.autor;
           out.push(item);
         }
       });
@@ -1303,7 +1315,7 @@
       channels.forEach((ch, index) => {
         const chNumber = index + 1;
         const info = isDoramaChannel(ch)
-          ? { type: 'doramas', label: 'Doramas dublados • sem anúncios' }
+          ? { type: 'doramas', label: (ch.name || 'Vídeos') + ' • sem anúncios' }
           : detectStreamType(ch.url);
 
         const btnCard = document.createElement('button');
@@ -1449,6 +1461,8 @@
           !/youtube\.com\/results\?/.test(newUrl)) {
         delete channels[editingIndex].tipo;
         delete channels[editingIndex].termo;
+        delete channels[editingIndex].playlist;
+        delete channels[editingIndex].autor;
       }
 
       const editedIdx = editingIndex;
@@ -1952,7 +1966,7 @@
       return h ? (h + 'h' + String(m).padStart(2, '0')) : (m + ' min');
     }
 
-    function doramaBuscarFonte(fonte, termo) {
+    function doramaBuscarFonte(fonte, termo, autor) {
       const url = fonte.tipo === 'invidious'
         ? fonte.base + '/api/v1/search?q=' + encodeURIComponent(termo) + '&type=video&region=BR'
         : fonte.base + '/search?q=' + encodeURIComponent(termo) + '&filter=videos';
@@ -1971,6 +1985,9 @@
               : null;
           }).filter(Boolean);
         }
+        if (autor) {
+          videos = videos.filter((v) => (v.canal || '').indexOf(autor) !== -1 && v.duracao >= 900);
+        }
         if (!videos.length) throw new Error('vazio');
         return videos;
       });
@@ -1985,22 +2002,49 @@
           .slice(0, 3);
       }).catch(() => []);
     }
-    function doramaBuscar(termo) {
-      const tentar = (fontes, i) => {
+    function doramaBuscarPlaylistFonte(fonte, playlist) {
+      const url = fonte.tipo === 'invidious'
+        ? fonte.base + '/api/v1/playlists/' + encodeURIComponent(playlist)
+        : fonte.base + '/playlists/' + encodeURIComponent(playlist);
+      return doramaFetchJson(url, 12000).then((dados) => {
+        let videos = [];
+        if (fonte.tipo === 'invidious') {
+          videos = ((dados && dados.videos) || [])
+            .filter((v) => v && doramaIdValido(v.videoId))
+            .map((v) => ({ id: v.videoId, titulo: v.title || 'Capítulo', canal: v.author || '', duracao: v.lengthSeconds || 0 }));
+        } else {
+          videos = ((dados && dados.relatedStreams) || []).map((v) => {
+            const m = v && String(v.url || '').match(/[?&]v=([A-Za-z0-9_-]{11})/);
+            return m ? { id: m[1], titulo: v.title || 'Capítulo', canal: v.uploaderName || '', duracao: v.duration || 0 } : null;
+          }).filter(Boolean);
+        }
+        videos = videos.filter((v) => v.duracao >= 900);
+        if (!videos.length) throw new Error('playlist vazia');
+        return videos;
+      });
+    }
+    function doramaBuscar(termo, channel) {
+      const playlist = channel && channel.playlist;
+      const autor = channel && channel.autor;
+      const tentar = (fontes, i, fn) => {
         if (i >= fontes.length) return Promise.reject(new Error('sem fontes'));
-        return doramaBuscarFonte(fontes[i], termo).catch(() => tentar(fontes, i + 1));
+        return fn(fontes[i]).catch(() => tentar(fontes, i + 1, fn));
       };
-      return tentar(DORAMA_FONTES, 0).catch(() =>
+      const comDescobertas = (fn) => tentar(DORAMA_FONTES, 0, fn).catch(() =>
         doramaFontesDescobertas().then((extras) => {
           if (!extras.length) throw new Error('sem fontes');
-          return tentar(extras, 0);
+          return tentar(extras, 0, fn);
         }));
+      const buscar = () => comDescobertas((f) => doramaBuscarFonte(f, termo, autor));
+      if (!playlist) return buscar();
+      // Playlist oficial primeiro (capítulos na ordem); busca filtrada é a reserva
+      return comDescobertas((f) => doramaBuscarPlaylistFonte(f, playlist)).catch(buscar);
     }
 
     function openDorama(channel) {
       const termo = doramaTermo(channel);
       const token = (doramaState ? doramaState.token : 0) + 1;
-      doramaState = { mode: 'lista', videos: [], index: 0, tentados: {}, token, termo };
+      doramaState = { mode: 'lista', videos: [], index: 0, tentados: {}, token, termo, nome: channel.name || 'Doramas' };
       doramaTocandoOk = false;
       doramaSeparado = false;
       if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
@@ -2011,7 +2055,13 @@
       focusShield.classList.remove('passthrough');
       clearTimeout(shieldTimer);
       doramaPanel.classList.remove('hidden');
-      showChannelOSD(channel, currentIndex + 1, 'Doramas dublados • sem anúncios');
+      showChannelOSD(channel, currentIndex + 1, (channel.name || 'Doramas') + ' • sem anúncios');
+      const ehNovelas = channel.id === 'ch-novelas-turcas' || /noverama/i.test(termo);
+      document.getElementById('dorama-title').textContent =
+        ehNovelas ? '🌙 Novelas Turcas' : '💖 ' + (channel.name || 'Doramas');
+      document.getElementById('dorama-sub').textContent =
+        ehNovelas ? 'Noverama TV • Amor de Aluguel • dublada • sem anúncios'
+                  : 'dublados em português • sem anúncios';
 
       if (doramaCache && doramaCache.termo === termo &&
           Date.now() - doramaCache.em < 30 * 60 * 1000) {
@@ -2019,16 +2069,16 @@
         renderDoramaGrid();
         return;
       }
-      doramaStatus.textContent = 'Procurando doramas dublados…';
+      doramaStatus.textContent = 'Procurando ' + doramaState.nome.toLowerCase() + '…';
       doramaGrid.innerHTML = '';
-      doramaBuscar(termo).then((videos) => {
+      doramaBuscar(termo, channel).then((videos) => {
         if (!doramaState || doramaState.token !== token) return;
-        doramaState.videos = videos.slice(0, 40);
+        doramaState.videos = videos.slice(0, channel.playlist ? 250 : 40);
         doramaCache = { termo, videos: doramaState.videos, em: Date.now() };
         renderDoramaGrid();
       }).catch(() => {
         if (!doramaState || doramaState.token !== token) return;
-        doramaStatus.textContent = 'Não consegui buscar os doramas agora. ' +
+        doramaStatus.textContent = 'Não consegui buscar agora. ' +
           'As fontes gratuitas às vezes saem do ar — aperte Voltar e tente de novo daqui a pouco.';
         doramaGrid.innerHTML = '';
         anchor.focus({ preventScroll: true });
@@ -2039,8 +2089,10 @@
       if (!doramaState) return;
       const videos = doramaState.videos;
       doramaStatus.textContent = videos.length
-        ? videos.length + ' doramas dublados — escolha com as setas e aperte OK'
-        : 'Nenhum dorama encontrado agora. Aperte Voltar e tente de novo daqui a pouco.';
+        ? videos.length + (doramaState.nome === 'Novelas Turcas'
+            ? ' capítulos dublados — escolha com as setas e aperte OK'
+            : ' doramas dublados — escolha com as setas e aperte OK')
+        : 'Nada encontrado agora. Aperte Voltar e tente de novo daqui a pouco.';
       doramaGrid.innerHTML = '';
       videos.forEach((v, i) => {
         const card = document.createElement('button');
@@ -2239,7 +2291,7 @@
       doramaPanel.classList.add('hidden');
       sidebar.classList.add('collapsed');
       focusShield.classList.remove('passthrough');
-      showToast('Carregando dorama sem anúncios…');
+      showToast('Carregando sem anúncios…');
       anchor.focus({ preventScroll: true });
 
       const tentativas = DORAMA_FONTES.map((fonte) => () =>
@@ -2261,7 +2313,7 @@
           if (!ok) { tentarPlanos(planos, k + 1, proximaFonte); return; }
           doramaTocandoOk = true;
           const ch = channels[currentIndex] || { name: 'Doramas', logo: '' };
-          showChannelOSD({ name: video.titulo, logo: ch.logo }, i + 1, 'Doramas • sem anúncios');
+          showChannelOSD({ name: video.titulo, logo: ch.logo }, i + 1, (doramaState.nome || 'Doramas') + ' • sem anúncios');
           doramaPlayPause(true);
         });
       };
@@ -2283,11 +2335,11 @@
       try { videoEl.pause(); audioEl.pause(); } catch (err) {}
       const prox = doramaProximoIndice(1);
       if (prox === -1) {
-        showToast('Esses doramas não tocaram sem anúncios agora. Tente de novo daqui a pouco.');
+        showToast('Não tocou sem anúncios agora. Tente de novo daqui a pouco.');
         showDoramaLista(false);
         return;
       }
-      showToast('Esse dorama não tocou sem anúncios — pulando para o próximo…');
+      showToast('Esse não tocou sem anúncios — pulando para o próximo…');
       setTimeout(() => {
         if (doramaState && doramaState.mode === 'tocando') doramaAssistir(prox);
       }, 1200);
