@@ -537,6 +537,11 @@ function desenhar() {
         tipoDiv.textContent = detectarTipo(v);
       }));
       campos.appendChild(tipoDiv);
+      campos.appendChild(campo('Endereços reservas (opcional — um por linha; se o principal não tocar, o app tenta estes na ordem)',
+        (c.alternativas || []).join(' ; '), function(v){
+          c.alternativas = v.split(/[\n,;]+/).map(function(x){ return x.trim(); })
+            .filter(function(x){ return /^https?:\/\//i.test(x); });
+        }));
     }
     campos.appendChild(campo('Logo (opcional)', c.logo, function(v){ c.logo = v; }));
     var acts = document.createElement('div'); acts.className = 'acts';
@@ -895,6 +900,12 @@ function normalizarCanal(c){
   ['tipo','termo','playlist','playlists','buscas','autor','filtro','subtitulo','icone'].forEach(function(chave){
     if (c[chave]) item[chave] = c[chave];
   });
+  if (Array.isArray(c.alternativas)) {
+    var alts = c.alternativas.filter(function(x){
+      return typeof x === 'string' && /^https?:\/\//i.test(x.trim());
+    }).map(function(x){ return x.trim(); });
+    if (alts.length) item.alternativas = alts;
+  }
   return item;
 }
 
@@ -1038,6 +1049,12 @@ function montarJson(){
     if (c.filtro) item.filtro = c.filtro;
     if (c.subtitulo) item.subtitulo = c.subtitulo;
     if (c.icone) item.icone = c.icone;
+    if (Array.isArray(c.alternativas)) {
+      var altsSaida = c.alternativas.filter(function(x){
+        return typeof x === 'string' && /^https?:\/\//i.test(x.trim());
+      }).map(function(x){ return x.trim(); });
+      if (altsSaida.length) item.alternativas = altsSaida;
+    }
     return item;
   });
   var saidaPerfis = perfis.map(function(pf){

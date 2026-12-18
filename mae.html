@@ -752,6 +752,11 @@
       {
         id: 'ch-3',
         name: 'Band',
+        // Sem stream direto verificavel (candidatos testados por
+        // bbnetto no Brasil tambem nao tocaram). Fica a pagina do
+        // rdcanais, e o app aperta o play sozinho (clique automatico
+        // nativo, popup de anuncio bloqueado) para funcionar so com
+        // o controle remoto.
         url: 'https://rdcanais.cc/band',
         logo: 'https://logocanais.pics/imagens/band.png'
       },
@@ -1149,8 +1154,10 @@
     // troca listas salvas antigas pelos streams HLS diretos, que tocam sem
     // clique. Globo: nao achamos stream direto do sinal SE verificavel;
     // entra o sinal de Sao Paulo (programacao nacional igual, sem os
-    // jornais locais de Sergipe). Band segue na pagina: nenhum stream
-    // direto dela respondeu nos testes.
+    // jornais locais de Sergipe). Band: nenhum stream direto dela
+    // tocou (nem daqui, nem testado por bbnetto no Brasil), entao ela
+    // segue na pagina do rdcanais, mas o app aperta o play sozinho
+    // (clique automatico nativo) para funcionar so com o controle.
     function migrateRdcanais(list) {
       if (!Array.isArray(list)) return list;
       list.forEach((ch) => {
@@ -1164,6 +1171,13 @@
         }
         if (ch.id === 'ch-6' && /rdcanais\.(cc|pro)\/sbt/.test(ch.url)) {
           ch.url = 'https://d1jvs4svzaqp8n.cloudfront.net/indexMobile.m3u8';
+        }
+        // Band: listas que tenham os candidatos diretos que nao
+        // tocaram voltam para a pagina do rdcanais (play automatico).
+        if (ch.id === 'ch-3' &&
+            (ch.url === 'https://streaming.sattvgo.com.br/BAND_HD/playlist.m3u8' || ch.url === 'https://cdn-5.nxplay.com.br/BAND_HD_PFZ_NX/index.m3u8')) {
+          ch.url = 'https://rdcanais.cc/band';
+          delete ch.alternativas;
         }
       });
       return list;
@@ -1237,6 +1251,12 @@
           if (typeof ch.filtro === 'string' && ch.filtro) item.filtro = ch.filtro;
           if (typeof ch.subtitulo === 'string' && ch.subtitulo) item.subtitulo = ch.subtitulo;
           if (typeof ch.icone === 'string' && ch.icone) item.icone = ch.icone;
+          if (Array.isArray(ch.alternativas)) {
+            const alts = ch.alternativas
+              .filter((x) => typeof x === 'string' && /^https?:\/\//i.test(x.trim()))
+              .map((x) => x.trim());
+            if (alts.length) item.alternativas = alts;
+          }
           out.push(item);
         }
       });
@@ -1562,7 +1582,7 @@
 
     // Pagina web dentro do app, sem prender o controle: interacao direta
     // nos primeiros 8s; depois o foco volta para o app (Voltar sempre resgata).
-    function mostrarPaginaWeb(channel, channelNumber, url, rotulo) {
+    function mostrarPaginaWeb(channel, channelNumber, url, rotulo, token) {
       videoEl.pause();
       videoEl.classList.add('hidden');
       videoEl.removeAttribute('src');
@@ -1576,14 +1596,54 @@
       }, 8000);
       anchor.focus({ preventScroll: true });
       showChannelOSD(channel, channelNumber, rotulo);
+      // Pagina do rdcanais fica parada esperando um clique que o
+      // controle remoto nao da (1o clique atravessa a camada de
+      // anuncio, 2o aperta o play). No app da TV, a camada Android
+      // dispara dois toques sinteticos no centro da tela; popup de
+      // anuncio e bloqueado nativamente e nao aparece. No navegador
+      // comum (sem a ponte), fica o aviso para clicar/segurar OK.
+      if (/rdcanais\.(cc|pro)\//.test(url)) {
+        const meuToken = (typeof token === 'number') ? token : playToken;
+        const ponte = window.TVMaeNative;
+        if (ponte && typeof ponte.toqueAutomatico === 'function') {
+          showToast('Tentando apertar o play sozinho…');
+          [2500, 5000].forEach((espera) => {
+            setTimeout(() => {
+              if (meuToken !== playToken) return; // ja trocou de canal
+              if (iframeEl.classList.contains('hidden')) return;
+              try { ponte.toqueAutomatico(); } catch (err) {}
+            }, espera);
+          });
+        } else {
+          showToast('Essa página pede um clique para tocar. Na TV, use o app TV_MAE; aqui, clique no vídeo.');
+        }
+      }
     }
 
-    function tocarCanal(channel, channelNumber, urlBruta, profundidade) {
+    function tocarCanal(channel, channelNumber, urlBruta, profundidade, alternativas) {
       const token = ++playToken;
       const url = String(urlBruta || '').trim();
       const detected = detectStreamType(url);
       pararPlayers();
       clearTimeout(shieldTimer);
+      // Enderecos reservas do canal (ex.: Band): se este endereco nao
+      // tocar, tenta o proximo da lista, na ordem. Pagina web e o
+      // ultimo recurso e nao tem como "falhar" detectavel.
+      const reservas = Array.isArray(alternativas)
+        ? alternativas.filter((x) => typeof x === 'string' && x.trim() && x.trim() !== url)
+        : [];
+      let avancou = false;
+      function avancarReserva(mensagemFinal) {
+        if (avancou || token !== playToken) return;
+        avancou = true;
+        if (reservas.length) {
+          showToast('Esse endereço não tocou — tentando o próximo…');
+          tocarCanal(channel, channelNumber, reservas[0],
+                     (profundidade || 0) + 1, reservas.slice(1));
+        } else if (mensagemFinal) {
+          showToast(mensagemFinal);
+        }
+      }
 
       if (detected.type === 'youtube') {
         sidebar.classList.add('collapsed');
@@ -1602,16 +1662,14 @@
           if (token !== playToken) return;
           const lista = parseM3UContent(txt);
           if (!lista.length || (profundidade || 0) >= 2) {
-            showToast('Essa lista não tinha canal para tocar. Confira o link.');
+            avancarReserva('Essa lista não tinha canal para tocar. Confira o link.');
             return;
           }
           showToast('Tocando o primeiro canal da lista: ' + lista[0].name +
             '. Para importar todos, use o botão + M3U.');
-          tocarCanal(channel, channelNumber, lista[0].url, (profundidade || 0) + 1);
+          tocarCanal(channel, channelNumber, lista[0].url, (profundidade || 0) + 1, reservas);
         }).catch(() => {
-          if (token === playToken) {
-            showToast('Não consegui baixar essa lista. Confira o link ou use o botão + M3U.');
-          }
+          avancarReserva('Não consegui baixar essa lista. Confira o link ou use o botão + M3U.');
         });
         keepFocusOnApp();
         showChannelOSD(channel, channelNumber, detected.label);
@@ -1620,6 +1678,17 @@
 
       if (detected.type === 'hls') {
         mostrarVideo();
+        // Com enderecos reservas, silencio tambem conta como falha:
+        // se em 10s o video nao comecar, tenta o proximo endereco.
+        let relogioReserva = null;
+        const aoComecar = () => { if (relogioReserva) clearTimeout(relogioReserva); };
+        if (reservas.length) {
+          videoEl.addEventListener('playing', aoComecar, { once: true });
+          relogioReserva = setTimeout(() => {
+            videoEl.removeEventListener('playing', aoComecar);
+            avancarReserva('Essa transmissão não carregou agora. Tente outro canal na lista (OK).');
+          }, 10000);
+        }
         if (typeof Hls !== 'undefined' && Hls.isSupported()) {
           hlsInstance = new Hls({ enableWorker: true, lowLatencyMode: true });
           hlsInstance.loadSource(url);
@@ -1629,14 +1698,23 @@
           });
           hlsInstance.on(Hls.Events.ERROR, (ev, data) => {
             if (data && data.fatal && token === playToken) {
-              showToast('Essa transmissão não carregou agora. Tente outro canal na lista (OK).');
+              if (relogioReserva) clearTimeout(relogioReserva);
+              avancarReserva('Essa transmissão não carregou agora. Tente outro canal na lista (OK).');
             }
           });
         } else if (videoEl.canPlayType('application/vnd.apple.mpegurl')) {
+          const aoErrarNativo = () => {
+            videoEl.removeEventListener('error', aoErrarNativo, true);
+            if (relogioReserva) clearTimeout(relogioReserva);
+            avancarReserva('Essa transmissão não carregou agora. Tente outro canal na lista (OK).');
+          };
+          videoEl.addEventListener('error', aoErrarNativo, true);
+          setTimeout(() => videoEl.removeEventListener('error', aoErrarNativo, true), 15000);
           videoEl.src = url;
           videoEl.play().catch(() => {});
         } else {
-          showToast('Não foi possível carregar o player da transmissão. Verifique a internet.');
+          if (relogioReserva) clearTimeout(relogioReserva);
+          avancarReserva('Não foi possível carregar o player da transmissão. Verifique a internet.');
         }
         keepFocusOnApp();
         showChannelOSD(channel, channelNumber, 'AO VIVO');
@@ -1650,15 +1728,11 @@
           if (token !== playToken) return;
           dashInstance = dashjs.MediaPlayer().create();
           dashInstance.on(dashjs.MediaPlayer.events.ERROR, () => {
-            if (token === playToken) {
-              showToast('Essa transmissão (DASH) não carregou agora. Tente outro canal na lista (OK).');
-            }
+            avancarReserva('Essa transmissão (DASH) não carregou agora. Tente outro canal na lista (OK).');
           });
           dashInstance.initialize(videoEl, url, true);
         }).catch(() => {
-          if (token === playToken) {
-            showToast('Não consegui carregar o player DASH. Verifique a internet e tente de novo.');
-          }
+          avancarReserva('Não consegui carregar o player DASH. Verifique a internet e tente de novo.');
         });
         keepFocusOnApp();
         showChannelOSD(channel, channelNumber, 'AO VIVO (DASH)');
@@ -1670,6 +1744,14 @@
         videoEl.src = url;
         videoEl.load();
         videoEl.play().catch(() => {});
+        if (reservas.length) {
+          const aoErrarReserva = () => {
+            videoEl.removeEventListener('error', aoErrarReserva, true);
+            avancarReserva('Esse vídeo não tocou agora. Tente outro canal na lista (OK).');
+          };
+          videoEl.addEventListener('error', aoErrarReserva, true);
+          setTimeout(() => videoEl.removeEventListener('error', aoErrarReserva, true), 15000);
+        }
         if (['MKV', 'AVI', 'WMV', 'FLV', 'TS', 'MTS'].includes(detected.ext)) {
           // Container nao e garantia: quem manda e o codec dentro dele
           // e o que a TV sabe decodificar. Tenta tocar e avisa com clareza.
@@ -1709,10 +1791,12 @@
           if (ok) {
             videoEl.play().catch(() => {});
             showChannelOSD(channel, channelNumber, 'Vídeo direto');
+          } else if (reservas.length) {
+            avancarReserva('Não tocou como vídeo direto.');
           } else {
             showToast('Não tocou como vídeo direto — abrindo como página web.');
             mostrarPaginaWeb(channel, channelNumber, buildAutoplayWebUrl(url),
-              'Página web (segure OK ou ▶/⏸ se pausado)');
+              'Página web (segure OK ou ▶/⏸ se pausado)', token);
           }
         }
         function aoTocar() { terminar(true); }
@@ -1729,12 +1813,14 @@
       if (detected.type === 'gdrive') {
         const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
         const embedUrl = match ? `https://drive.google.com/file/d/${match[1]}/preview` : url;
-        mostrarPaginaWeb(channel, channelNumber, embedUrl, 'Google Drive');
+        mostrarPaginaWeb(channel, channelNumber, embedUrl, 'Google Drive', token);
         return;
       }
 
       mostrarPaginaWeb(channel, channelNumber, buildAutoplayWebUrl(url),
-        'Página web (segure OK ou ▶/⏸ se pausado)');
+        /rdcanais\.(cc|pro)\//.test(url)
+          ? 'Página reserva (play automático; segure OK se pausar)'
+          : 'Página web (segure OK ou ▶/⏸ se pausado)', token);
     }
 
     function playChannelByIndex(index) {
@@ -1757,7 +1843,7 @@
 
       sidebar.classList.add('collapsed');
       renderChannels();
-      tocarCanal(channel, channelNumber, channel.url, 0);
+      tocarCanal(channel, channelNumber, channel.url, 0, channel.alternativas);
     }
 
     function nextChannel() {
