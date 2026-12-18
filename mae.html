@@ -442,6 +442,14 @@
     .dorama-title { font-size: 2.1rem; font-weight: 900; color: #ff7eb6; }
     .dorama-sub { font-size: 1rem; color: var(--text-muted); font-weight: 600; }
     #dorama-status { font-size: 1.05rem; color: var(--text-main); font-weight: 700; min-height: 1.5em; margin: 8px 0 14px; }
+    #dorama-loading { position: fixed; left: 50%; top: 50%; transform: translate(-50%,-50%);
+      z-index: 60; max-width: 82vw; background: rgba(10,12,20,.94); color: #fff;
+      border: 3px solid #ff7eb6; border-radius: 18px; padding: 26px 34px;
+      font-size: 1.45rem; font-weight: 800; line-height: 1.45; text-align: center;
+      box-shadow: 0 12px 44px rgba(0,0,0,.65); }
+    #dorama-loading.hidden { display: none !important; }
+    #dorama-loading .diag { display: block; margin-top: 10px; font-size: 1rem;
+      font-weight: 600; color: #ffd3e6; }
     #dorama-grid {
       flex: 1;
       min-height: 0;
@@ -576,6 +584,7 @@
 
   <button id="tv-focus-anchor" tabindex="-1" aria-hidden="true" style="position:fixed;opacity:0;width:1px;height:1px;pointer-events:none;"></button>
   <div id="toast" class="hidden"></div>
+  <div id="dorama-loading" class="hidden" role="status"></div>
 
   <!-- Player Tela Cheia -->
   <div id="player-container">
@@ -1781,6 +1790,8 @@
         function limpar() {
           clearTimeout(relogio);
           videoEl.removeEventListener('canplay', aoTocar);
+          videoEl.removeEventListener('loadeddata', aoTocar);
+          videoEl.removeEventListener('playing', aoTocar);
           videoEl.removeEventListener('error', aoErrar, true);
         }
         function terminar(ok) {
@@ -1802,6 +1813,8 @@
         function aoTocar() { terminar(true); }
         function aoErrar() { terminar(false); }
         videoEl.addEventListener('canplay', aoTocar);
+        videoEl.addEventListener('loadeddata', aoTocar);
+        videoEl.addEventListener('playing', aoTocar);
         videoEl.addEventListener('error', aoErrar, true);
         videoEl.src = url;
         videoEl.load();
@@ -3100,6 +3113,40 @@
     let doramaCache = null;   // {termo, videos, em}
     let doramaSeparado = false;
     let doramaTocandoOk = false;
+    const APP_VERSAO = '3.1';
+    let doramaEtapa = '';
+    function doramaAviso(msg, etapa) {
+      if (etapa) doramaEtapa = etapa;
+      const box = document.getElementById('dorama-loading');
+      box.innerHTML = '';
+      box.appendChild(document.createTextNode(msg));
+      const d = document.createElement('span');
+      d.className = 'diag';
+      d.textContent = 'Etapa: ' + (doramaEtapa || 'carregando') + ' • TV_MAE ' + APP_VERSAO +
+        ' • Se travar aqui, fotografe esta tela e mande para a Eva.';
+      box.appendChild(d);
+      box.classList.remove('hidden');
+    }
+    function doramaAvisoFim() {
+      document.getElementById('dorama-loading').classList.add('hidden');
+    }
+    // Primeira fonte que responder vence (sem Promise.any, p/ WebView antigo):
+    // na TV, esperar fonte morta em fila era o que fazia "nao entrar".
+    function doramaPrimeiroSucesso(fabricas) {
+      return new Promise((resolve, reject) => {
+        if (!fabricas.length) { reject(new Error('sem fontes')); return; }
+        let restantes = fabricas.length, acabou = false;
+        fabricas.forEach((f) => {
+          let pr;
+          try { pr = f(); } catch (err) { pr = Promise.reject(err); }
+          Promise.resolve(pr).then((v) => {
+            if (!acabou) { acabou = true; resolve(v); }
+          }).catch(() => {
+            if (--restantes === 0 && !acabou) reject(new Error('todas as fontes falharam'));
+          });
+        });
+      });
+    }
 
     function isDoramaChannel(ch) {
       if (!ch) return false;
@@ -3144,7 +3191,7 @@
       const url = fonte.tipo === 'invidious'
         ? fonte.base + '/api/v1/search?q=' + encodeURIComponent(termo) + '&type=video&region=BR'
         : fonte.base + '/search?q=' + encodeURIComponent(termo) + '&filter=videos';
-      return doramaFetchJson(url, 9000).then((dados) => {
+      return doramaFetchJson(url, 8000).then((dados) => {
         let videos = [];
         if (fonte.tipo === 'invidious') {
           videos = (Array.isArray(dados) ? dados : [])
@@ -3180,7 +3227,7 @@
       const url = fonte.tipo === 'invidious'
         ? fonte.base + '/api/v1/playlists/' + encodeURIComponent(playlist)
         : fonte.base + '/playlists/' + encodeURIComponent(playlist);
-      return doramaFetchJson(url, 12000).then((dados) => {
+      return doramaFetchJson(url, 10000).then((dados) => {
         let videos = [];
         if (fonte.tipo === 'invidious') {
           videos = ((dados && dados.videos) || [])
@@ -3212,15 +3259,14 @@
         ? channel.playlists
         : (channel && channel.playlist ? [channel.playlist] : []);
       const autor = channel && channel.autor;
-      const tentar = (fontes, i, fn) => {
-        if (i >= fontes.length) return Promise.reject(new Error('sem fontes'));
-        return fn(fontes[i]).catch(() => tentar(fontes, i + 1, fn));
-      };
-      const comDescobertas = (fn) => tentar(DORAMA_FONTES, 0, fn).catch(() =>
-        doramaFontesDescobertas().then((extras) => {
-          if (!extras.length) throw new Error('sem fontes');
-          return tentar(extras, 0, fn);
-        }));
+      const comDescobertas = (fn) =>
+        doramaPrimeiroSucesso(DORAMA_FONTES.map((f) => () => fn(f))).catch(() => {
+          doramaAviso('A primeira fonte não respondeu — tentando outra fonte…', 'buscar episódios (fonte reserva)');
+          return doramaFontesDescobertas().then((extras) => {
+            if (!extras.length) throw new Error('sem fontes');
+            return doramaPrimeiroSucesso(extras.map((f) => () => fn(f)));
+          });
+        });
       const buscar = () => comDescobertas((f) => doramaBuscarFonte(f, termo, autor))
         .then((videos) => {
           const filtrados = doramaFiltrar(videos, channel);
@@ -3291,23 +3337,49 @@
         : channel;
 
       const cacheChave = (channel.id || '') + '|' + termo + '|' + (channel.url || '');
-      if (doramaCache && doramaCache.termo === cacheChave &&
-          Date.now() - doramaCache.em < 30 * 60 * 1000) {
+      // Grade guardada na TV: abre na hora mesmo se a fonte estiver lenta,
+      // e a lista nova entra por tras quando chegar.
+      let guardado = null;
+      try {
+        const bruto = localStorage.getItem('dorama-grade-' + cacheChave);
+        if (bruto) guardado = JSON.parse(bruto);
+      } catch (err) {}
+      const fresco = doramaCache && doramaCache.termo === cacheChave &&
+        Date.now() - doramaCache.em < 30 * 60 * 1000;
+      if (fresco) {
         doramaState.videos = doramaCache.videos;
         renderDoramaGrid();
         return;
       }
-      doramaStatus.textContent = 'Procurando ' + doramaState.nome.toLowerCase() + '…';
-      doramaGrid.innerHTML = '';
+      if (guardado && Array.isArray(guardado.videos) && guardado.videos.length) {
+        doramaState.videos = guardado.videos;
+        renderDoramaGrid();
+        doramaStatus.textContent += ' (lista guardada — conferindo novidades…)';
+      } else {
+        doramaStatus.textContent = 'Procurando ' + doramaState.nome.toLowerCase() + '…';
+        doramaGrid.innerHTML = '';
+        doramaAviso('Procurando episódios… pode levar alguns segundos.', 'buscar episódios');
+      }
       doramaBuscar(termo, canalBusca).then((videos) => {
         if (!doramaState || doramaState.token !== token) return;
+        doramaAvisoFim();
         doramaState.videos = videos.slice(0, (canalBusca.playlist || canalBusca.playlists || canalBusca.buscas) ? 250 : 40);
         doramaCache = { termo: cacheChave, videos: doramaState.videos, em: Date.now() };
-        renderDoramaGrid();
+        try {
+          localStorage.setItem('dorama-grade-' + cacheChave,
+            JSON.stringify({ videos: doramaState.videos, em: Date.now() }));
+        } catch (err) {}
+        if (doramaState.mode === 'lista') renderDoramaGrid();
       }).catch(() => {
         if (!doramaState || doramaState.token !== token) return;
-        doramaStatus.textContent = 'Não consegui buscar agora. ' +
-          'As fontes gratuitas às vezes saem do ar — aperte Voltar e tente de novo daqui a pouco.';
+        doramaAvisoFim();
+        if (doramaState.videos.length) {
+          doramaStatus.textContent += ' (sem novidades agora — a lista guardada continua valendo)';
+          return;
+        }
+        doramaStatus.textContent = 'Não consegui buscar os episódios agora (etapa: buscar episódios, TV_MAE ' +
+          APP_VERSAO + '). As fontes gratuitas às vezes saem do ar — aperte Voltar e tente de novo ' +
+          'daqui a pouco. Se repetir, fotografe esta tela e mande para a Eva.';
         doramaGrid.innerHTML = '';
         anchor.focus({ preventScroll: true });
       });
@@ -3352,6 +3424,7 @@
     }
 
     function showDoramaLista(pausar) {
+      doramaAvisoFim();
       if (!doramaState) return;
       if (pausar) { videoEl.pause(); audioEl.pause(); }
       doramaState.mode = 'lista';
@@ -3361,6 +3434,7 @@
     }
 
     function closeDorama() {
+      doramaAvisoFim();
       if (!doramaState) return;
       doramaState.token++;
       doramaState = null;
@@ -3402,7 +3476,7 @@
       return (boa || ordenadas[ordenadas.length - 1] || {}).url || '';
     }
     function doramaPlanosInvidious(fonte, id) {
-      return doramaFetchJson(fonte.base + '/api/v1/videos/' + id, 9000).then((j) => {
+      return doramaFetchJson(fonte.base + '/api/v1/videos/' + id, 8000).then((j) => {
         if (!j || j.error) throw new Error('invidious sem video');
         const planos = [];
         const adapt = j.adaptiveFormats || [];
@@ -3414,39 +3488,55 @@
             altura: doramaAltura(f.qualityLabel),
             url: reescrever ? doramaReescrever(f.url, fonte.base) : f.url
           }));
+          const notaAudio = (f) => {
+            const t = String(f.type || '');
+            if (t.indexOf('mp4a.40.2') !== -1) return 0;  // AAC comum: toda TV toca
+            if (t.indexOf('audio/mp4') === 0) return 1;
+            return 2;                                       // opus/webm por ultimo
+          };
           const audios = adapt.filter((f) => f && f.url && String(f.type || '').indexOf('audio/') === 0)
-            .sort((a, b) => (String(a.type).indexOf('audio/mp4') === 0 ? 0 : 1) -
-                            (String(b.type).indexOf('audio/mp4') === 0 ? 0 : 1) ||
+            .sort((a, b) => notaAudio(a) - notaAudio(b) ||
                             (Number(b.bitrate) || 0) - (Number(a.bitrate) || 0));
           const url = doramaEscolherQualidade(qs);
           if (!url || !audios.length) return null;
           return { video: url, audio: reescrever ? doramaReescrever(audios[0].url, fonte.base) : audios[0].url };
         };
-        [true, false].forEach((r) => { const p = montar(r); if (p) planos.push(p); });
+        // Ordem p/ TV: H.264 ate 720p + AAC pela fonte, depois HLS (um
+        // fluxo so), depois direto, depois combinado.
+        const pFonte = montar(true);
+        if (pFonte) planos.push(pFonte);
+        if (j.hlsUrl) planos.push({ hls: j.hlsUrl });
+        const pDireto = montar(false);
+        if (pDireto) planos.push(pDireto);
         const combinado = (j.formatStreams || []).filter((f) => f && f.url)
           .map((f) => ({ altura: doramaAltura(f.qualityLabel || f.quality), url: doramaReescrever(f.url, fonte.base) }));
         const urlComb = doramaEscolherQualidade(combinado);
         if (urlComb) planos.push({ video: urlComb, audio: '' });
-        if (j.hlsUrl) planos.push({ hls: j.hlsUrl });
         if (!planos.length) throw new Error('invidious sem fluxos');
         return planos;
       });
     }
     function doramaPlanosPiped(fonte, id) {
-      return doramaFetchJson(fonte.base + '/streams/' + id, 9000).then((j) => {
+      return doramaFetchJson(fonte.base + '/streams/' + id, 8000).then((j) => {
         if (!j || j.error) throw new Error('piped sem video');
         const planos = [];
         const fluxos = j.videoStreams || [];
-        const combinado = fluxos.filter((v) => v && v.url && !v.videoOnly &&
-            String(v.mimeType || '').indexOf('video/mp4') === 0)
+        const ehH264 = (v) => {
+          const m = String(v.mimeType || '');
+          return m.indexOf('video/mp4') === 0 &&
+            m.indexOf('av01') === -1 && m.indexOf('vp9') === -1 && m.indexOf('vp09') === -1;
+        };
+        const combinado = fluxos.filter((v) => v && v.url && !v.videoOnly && ehH264(v))
           .map((v) => ({ altura: doramaAltura(v.quality), url: v.url }));
         const urlComb = doramaEscolherQualidade(combinado);
-        const separados = fluxos.filter((v) => v && v.url && v.videoOnly &&
-            String(v.mimeType || '').indexOf('video/mp4') === 0)
+        const separados = fluxos.filter((v) => v && v.url && v.videoOnly && ehH264(v))
           .map((v) => ({ altura: doramaAltura(v.quality), url: v.url }));
         const urlSep = doramaEscolherQualidade(separados);
         const audios = (j.audioStreams || []).filter((a) => a && a.url)
-          .sort((a, b) => (Number(b.bitrate) || 0) - (Number(a.bitrate) || 0));
+          .sort((a, b) => {
+            const nota = (x) => String(x.mimeType || '').indexOf('audio/mp4') === 0 ? 0 : 1;
+            return nota(a) - nota(b) || (Number(b.bitrate) || 0) - (Number(a.bitrate) || 0);
+          });
         if (urlSep && audios.length) planos.push({ video: urlSep, audio: audios[0].url });
         if (urlComb) planos.push({ video: urlComb, audio: '' });
         if (j.hls) planos.push({ hls: j.hls });
@@ -3460,7 +3550,7 @@
         if (!doramaState || doramaState.token !== token) { resolve(false); return; }
         doramaSeparado = !!plano.audio;
         let pronto = false;
-        const relogio = setTimeout(() => terminar(false), 14000);
+        const relogio = setTimeout(() => terminar(false), 9000);
         function limpar() {
           clearTimeout(relogio);
           videoEl.removeEventListener('canplay', aoTocar);
@@ -3485,7 +3575,7 @@
         if (plano.hls) {
           audioEl.removeAttribute('src');
           if (typeof Hls !== 'undefined' && Hls.isSupported()) {
-            hlsInstance = new Hls({ enableWorker: true });
+            hlsInstance = new Hls({ enableWorker: false, capLevelToPlayerSize: true, maxBufferLength: 30 });
             hlsInstance.on(Hls.Events.ERROR, (ev, data) => { if (data && data.fatal) terminar(false); });
             hlsInstance.loadSource(plano.hls);
             hlsInstance.attachMedia(videoEl);
@@ -3524,11 +3614,12 @@
       doramaPanel.classList.add('hidden');
       sidebar.classList.add('collapsed');
       focusShield.classList.remove('passthrough');
-      showToast('Carregando sem anúncios…');
+      doramaAviso('Carregando o episódio sem anúncios…', 'abrir vídeo (fonte 1)');
       anchor.focus({ preventScroll: true });
+      const prazoFinal = Date.now() + 45000;
 
       const fontePrincipal = () => doramaPlanosInvidious(DORAMA_FONTES[0], video.id);
-      const tentativas = [fontePrincipal, fontePrincipal, fontePrincipal,
+      const tentativas = [fontePrincipal,
         () => doramaPlanosPiped(DORAMA_FONTES[1], video.id),
         () => doramaPlanosPiped(DORAMA_FONTES[2], video.id),
         fontePrincipal];
@@ -3541,10 +3632,12 @@
 
       const tentarPlanos = (planos, k, proximaFonte) => {
         if (!doramaState || doramaState.token !== token) return;
-        if (k >= planos.length) { proximaFonte(); return; }
+        if (k >= planos.length || Date.now() > prazoFinal) { proximaFonte(); return; }
+        if (k > 0) doramaAviso('Esse jeito não tocou — tentando outro…', 'abrir vídeo (jeito ' + (k + 1) + ')');
         doramaTentarPlano(planos[k], token).then((ok) => {
           if (!doramaState || doramaState.token !== token) return;
           if (!ok) { tentarPlanos(planos, k + 1, proximaFonte); return; }
+          doramaAvisoFim();
           doramaTocandoOk = true;
           doramaState.falhas = 0;
           const ch = channels[currentIndex] || { name: 'Doramas', logo: '' };
@@ -3554,12 +3647,14 @@
       };
       const proximaTentativa = (k) => {
         if (!doramaState || doramaState.token !== token) return;
-        if (k >= tentativas.length) { doramaFalhou(); return; }
+        if (k >= tentativas.length || Date.now() > prazoFinal) { doramaFalhou(); return; }
+        if (k > 0) doramaAviso('Não consegui nessa fonte — tentando outra fonte…',
+          'abrir vídeo (fonte ' + (k + 1) + ')');
         tentativas[k]().then((planos) => {
           tentarPlanos(planos, 0, () => proximaTentativa(k + 1));
-        }).catch(() => setTimeout(() => {
+        }).catch(() => {
           if (doramaState && doramaState.token === token) proximaTentativa(k + 1);
-        }, 900));
+        });
       };
       proximaTentativa(0);
     }
@@ -3574,7 +3669,8 @@
         // Varios seguidos sem tocar: para na grade em vez de trocar sem fim
         doramaState.falhas = 0;
         try { videoEl.pause(); audioEl.pause(); } catch (err) {}
-        showToast('As fontes não entregaram esses episódios agora. Escolha outro ou tente daqui a pouco.');
+        showToast('As fontes não entregaram esses episódios agora (etapa: ' + doramaEtapa +
+          ', TV_MAE ' + APP_VERSAO + '). Escolha outro ou tente daqui a pouco.');
         showDoramaLista(false);
         return;
       }
