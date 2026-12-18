@@ -739,14 +739,14 @@
     const defaultChannels = [
       {
         id: 'ch-1',
-        name: 'Globo SE',
-        url: 'https://rdcanais.cc/globose',
+        name: 'Globo (SP)',
+        url: 'https://cdn-6.nxplay.com.br/GLOBO_SP_TK/index.m3u8',
         logo: 'https://logocanais.pics/imagens/globo.png'
       },
       {
         id: 'ch-2',
         name: 'Record',
-        url: 'https://rdcanais.cc/record',
+        url: 'https://cdn-6.nxplay.com.br/RECORD_SP/index.m3u8',
         logo: 'https://logocanais.pics/imagens/record.png'
       },
       {
@@ -1145,19 +1145,30 @@
     } catch (err) {
       channels = defaultChannels;
     }
-    // Corrige listas antigas salvas onde "Record" apontava para o mesmo link da Globo
-    channels.forEach((ch) => {
-      if (ch.id === 'ch-2' && /rdcanais\.cc\/globose/.test(ch.url)) {
-        ch.url = 'https://rdcanais.cc/record';
-      }
-    });
-    // SBT: pagina do rdcanais tem camada de anuncio (1o clique abre cassino);
-    // troca listas salvas antigas pelo stream HLS direto, que toca sem clique
-    channels.forEach((ch) => {
-      if (ch.id === 'ch-6' && /rdcanais\.(cc|pro)\/sbt/.test(ch.url)) {
-        ch.url = 'https://d1jvs4svzaqp8n.cloudfront.net/indexMobile.m3u8';
-      }
-    });
+    // Paginas do rdcanais tem camada de anuncio (1o clique abre cassino);
+    // troca listas salvas antigas pelos streams HLS diretos, que tocam sem
+    // clique. Globo: nao achamos stream direto do sinal SE verificavel;
+    // entra o sinal de Sao Paulo (programacao nacional igual, sem os
+    // jornais locais de Sergipe). Band segue na pagina: nenhum stream
+    // direto dela respondeu nos testes.
+    function migrateRdcanais(list) {
+      if (!Array.isArray(list)) return list;
+      list.forEach((ch) => {
+        if (!ch || typeof ch.url !== 'string') return;
+        if (ch.id === 'ch-1' && /rdcanais\.(cc|pro)\/globose/.test(ch.url)) {
+          ch.url = 'https://cdn-6.nxplay.com.br/GLOBO_SP_TK/index.m3u8';
+          if (ch.name === 'Globo SE') ch.name = 'Globo (SP)';
+        }
+        if (ch.id === 'ch-2' && /rdcanais\.(cc|pro)\/(record|globose)/.test(ch.url)) {
+          ch.url = 'https://cdn-6.nxplay.com.br/RECORD_SP/index.m3u8';
+        }
+        if (ch.id === 'ch-6' && /rdcanais\.(cc|pro)\/sbt/.test(ch.url)) {
+          ch.url = 'https://d1jvs4svzaqp8n.cloudfront.net/indexMobile.m3u8';
+        }
+      });
+      return list;
+    }
+    migrateRdcanais(channels);
     let currentIndex = 0;
     let editingIndex = null;
     let hlsInstance = null;
@@ -1248,9 +1259,9 @@
       defaultChannels.forEach((c) => knownIds.add(c.id));
       prevRemote.forEach((c) => knownIds.add(c.id));
       remote.forEach((c) => knownIds.add(c.id));
-      const locals = channels.filter((ch) => ch && !knownIds.has(ch.id));
+      const locals = migrateRdcanais(channels.filter((ch) => ch && !knownIds.has(ch.id)));
       const playing = channels[currentIndex] || null;
-      channels = remote.concat(locals);
+      channels = migrateRdcanais(remote).concat(locals);
       if (playing) {
         let idx = channels.findIndex((c) => c.id === playing.id);
         if (idx < 0) idx = channels.findIndex((c) => c.url === playing.url);
