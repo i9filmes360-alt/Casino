@@ -59,28 +59,306 @@
     "autor": "Amor de Novo"
   },
   {
-    "id": "ch-series-antigas",
-    "logo": "https://i.ytimg.com/vi/rvZhyJ79e1I/hqdefault.jpg",
-    "name": "Séries Antigas",
-    "url": "https://www.youtube.com/results?search_query=serie+antiga+dublada+episodio+completo",
+    "id": "ch-jeannie",
+    "logo": "https://i.ytimg.com/vi/BoYfvL03Tg0/hqdefault.jpg",
+    "name": "Jeannie é um Gênio",
+    "url": "https://www.youtube.com/results?search_query=Jeannie+%C3%A9+um+G%C3%AAnio+epis%C3%B3dio+completo+dublado",
     "tipo": "youtube-search",
-    "termo": "série antiga dublada episódio completo",
-    "playlists": [
-      "PLFp56kvh5q_lxfAl4DqiS0ejrUu6CvtF9",
-      "PL0QHkJqpSYa8GQFQmiN2BoCFlGkaNOGMr",
-      "PLjWraLqVPr3vSqWemwE4LJHqui9dTYTX_"
-    ],
+    "termo": "Jeannie é um Gênio episódio completo dublado",
+    "icone": "📺",
     "buscas": [
       {
         "termo": "Jeannie é um Gênio episódio completo dublado",
         "autor": "Minha Série Antiga"
       },
       {
-        "termo": "MacGyver episódio",
-        "autor": "Sol Costa"
+        "termo": "Jeannie é um Gênio 1965 dublado",
+        "autor": "Minha Série Antiga"
+      },
+      {
+        "termo": "Minha Série Antiga Jeannie",
+        "autor": "Minha Série Antiga"
+      },
+      {
+        "termo": "Jeannie é um Gênio Parte dublado",
+        "autor": "Minha Série Antiga"
+      },
+      {
+        "termo": "Jeannie é um Gênio 01x08",
+        "autor": "PedroLuisAngeloBini"
+      },
+      {
+        "termo": "Jeannie Segunda 03x02",
+        "autor": "PedroLuisAngeloBini"
+      },
+      {
+        "termo": "Jeannie é um Gênio episódio",
+        "autor": "Séries Antigas"
+      },
+      {
+        "termo": "Jeannie é um Gênio Pura Magia",
+        "autor": "Séries Antigas"
+      },
+      {
+        "termo": "Jeannie ainda é um gênio filme",
+        "autor": "ESKDA"
       }
     ],
-    "autor": "Seriados Antigos Raros"
+    "autor": "Minha Série Antiga",
+    "filtro": "^(?!.*[Ll]egendado).*(Jeannie|Jennie|Jeanie)",
+    "subtitulo": "Jeannie é um Gênio • 57 vídeos dublados (episódios + filme) • sem anúncios"
+  },
+  {
+    "id": "ch-macgyver",
+    "logo": "https://i.ytimg.com/vi/rTMLyxLddlg/hqdefault.jpg",
+    "name": "MacGyver",
+    "url": "https://www.youtube.com/results?search_query=MacGyver+epis%C3%B3dio+dublado",
+    "tipo": "youtube-search",
+    "termo": "MacGyver episódio dublado",
+    "icone": "📺",
+    "buscas": [
+      {
+        "termo": "MacGyver episódio",
+        "autor": "Sol Costa"
+      },
+      {
+        "termo": "MACGYVER PROFISSÃO PERIGO O julgamento final",
+        "autor": "POPULAR séries antigas"
+      },
+      {
+        "termo": "Profissão perigo Macgyver ele pôs sua vida em risco",
+        "autor": "POPULAR séries antigas"
+      },
+      {
+        "termo": "MacGyver O Julgamento Final dublada",
+        "autor": "Minha Série Antiga"
+      }
+    ],
+    "autor": "Sol Costa",
+    "filtro": "MacGyver",
+    "subtitulo": "MacGyver (Profissão Perigo) • 2 episódios + 2 filmes dublados • sem anúncios"
+  },
+  {
+    "id": "ch-sabrina",
+    "logo": "https://i.ytimg.com/vi/Ym3NnK1w5Y8/hqdefault.jpg",
+    "name": "Sabrina",
+    "url": "https://www.youtube.com/results?search_query=Sabrina+WildBrain+portugu%C3%AAs",
+    "tipo": "youtube-search",
+    "termo": "Sabrina WildBrain português",
+    "icone": "📺",
+    "playlists": [
+      "PLjWraLqVPr3vSqWemwE4LJHqui9dTYTX_"
+    ],
+    "autor": "WildBrain Crianças",
+    "filtro": "Sabrina",
+    "subtitulo": "A Bruxinha Sabrina + filmes • 59 vídeos dublados • sem anúncios",
+    "buscas": [
+      {
+        "termo": "Sabrina Aprendiz de Feiticeira 1996 Dublado",
+        "autor": "Pedrinho MC"
+      },
+      {
+        "termo": "Sabrina Vai A Roma Filme Dublado",
+        "autor": "Startcine"
+      },
+      {
+        "termo": "Sabrina WildBrain episódios completos",
+        "autor": "WildBrain Crianças"
+      }
+    ]
+  },
+  {
+    "id": "ch-feiticeira",
+    "logo": "https://i.ytimg.com/vi/efPmzvujG8s/hqdefault.jpg",
+    "name": "A Feiticeira",
+    "url": "https://www.youtube.com/results?search_query=A+Feiticeira+epis%C3%B3dio+dublado",
+    "tipo": "youtube-search",
+    "termo": "A Feiticeira episódio dublado",
+    "icone": "📺",
+    "playlists": [
+      "PL0QHkJqpSYa8GQFQmiN2BoCFlGkaNOGMr"
+    ],
+    "autor": "ErgiaLoveRecicling",
+    "filtro": "feiticeira",
+    "subtitulo": "A Feiticeira • 1ª e 2ª temporadas, 43 episódios dublados • sem anúncios",
+    "buscas": [
+      {
+        "termo": "A FEITICEIRA 2ª TEMPORADA DUBLADO COMPLETO",
+        "autor": "ErgiaLoveRecicling"
+      },
+      {
+        "termo": "A FEITICEIRA 1ª TEMPORADA DUBLADO COMPLETO",
+        "autor": "ErgiaLoveRecicling"
+      }
+    ]
+  },
+  {
+    "id": "ch-casal20",
+    "logo": "https://i.ytimg.com/vi/WchnGIWw_5I/hqdefault.jpg",
+    "name": "Casal 20",
+    "url": "https://www.youtube.com/results?search_query=Casal+20+epis%C3%B3dio+dublado",
+    "tipo": "youtube-search",
+    "termo": "Casal 20 episódio dublado",
+    "icone": "📺",
+    "playlists": [
+      "PLFp56kvh5q_lxfAl4DqiS0ejrUu6CvtF9"
+    ],
+    "autor": "Seriados Antigos Raros",
+    "filtro": "^(?!.*[Ll]egendado).*(CASAL 20|COUPLE 20)",
+    "subtitulo": "Casal 20 • 42 vídeos dublados (alguns com 2 episódios) • sem anúncios",
+    "buscas": [
+      {
+        "termo": "CASAL 20 DUBLADO",
+        "autor": "Seriados Antigos Raros"
+      },
+      {
+        "termo": "Casal 20 episódio dublado",
+        "autor": "Minha Série Antiga"
+      },
+      {
+        "termo": "Casal 20 winlioz",
+        "autor": "winlioz"
+      },
+      {
+        "termo": "Casal 20 Lesley Dotson",
+        "autor": "Lesley Dotson"
+      }
+    ]
+  },
+  {
+    "id": "ch-panteras",
+    "logo": "https://i.ytimg.com/vi/rvZhyJ79e1I/hqdefault.jpg",
+    "name": "As Panteras",
+    "url": "https://www.youtube.com/results?search_query=As+Panteras+epis%C3%B3dio+dublado",
+    "tipo": "youtube-search",
+    "termo": "As Panteras episódio dublado",
+    "icone": "📺",
+    "playlists": [
+      "PLFp56kvh5q_lxfAl4DqiS0ejrUu6CvtF9"
+    ],
+    "autor": "Seriados Antigos Raros",
+    "filtro": "PANTERA",
+    "subtitulo": "As Panteras • 2 episódios dublados • sem anúncios"
+  },
+  {
+    "id": "ch-kojak",
+    "logo": "https://i.ytimg.com/vi/AZE4d2uyS7I/hqdefault.jpg",
+    "name": "Kojak",
+    "url": "https://www.youtube.com/results?search_query=Kojak+epis%C3%B3dio+dublado",
+    "tipo": "youtube-search",
+    "termo": "Kojak episódio dublado",
+    "icone": "📺",
+    "playlists": [
+      "PLFp56kvh5q_lxfAl4DqiS0ejrUu6CvtF9"
+    ],
+    "autor": "Seriados Antigos Raros",
+    "filtro": "KOJAK",
+    "subtitulo": "Kojak • 4 vídeos dublados (alguns com 2 episódios) • sem anúncios"
+  },
+  {
+    "id": "ch-trovao-azul",
+    "logo": "https://i.ytimg.com/vi/MbJE5VWqKRk/hqdefault.jpg",
+    "name": "Trovão Azul",
+    "url": "https://www.youtube.com/results?search_query=Trov%C3%A3o+Azul+epis%C3%B3dio+dublado",
+    "tipo": "youtube-search",
+    "termo": "Trovão Azul episódio dublado",
+    "icone": "📺",
+    "playlists": [
+      "PLFp56kvh5q_lxfAl4DqiS0ejrUu6CvtF9"
+    ],
+    "autor": "Seriados Antigos Raros",
+    "filtro": "TROVÃO AZUL",
+    "subtitulo": "Trovão Azul • 3 vídeos dublados (um com vários episódios) • sem anúncios"
+  },
+  {
+    "id": "ch-carro-comando",
+    "logo": "https://i.ytimg.com/vi/OuT00hhT6Ag/hqdefault.jpg",
+    "name": "Carro Comando",
+    "url": "https://www.youtube.com/results?search_query=Carro+Comando+epis%C3%B3dio+dublado",
+    "tipo": "youtube-search",
+    "termo": "Carro Comando episódio dublado",
+    "icone": "📺",
+    "playlists": [
+      "PLFp56kvh5q_lxfAl4DqiS0ejrUu6CvtF9"
+    ],
+    "autor": "Seriados Antigos Raros",
+    "filtro": "CARRO COMANDO|HOOKER",
+    "subtitulo": "Carro Comando (T.J. Hooker) • 4 episódios, 3 dublados e 1 legendado • sem anúncios"
+  },
+  {
+    "id": "ch-vegas",
+    "logo": "https://i.ytimg.com/vi/a81yrrwSatI/hqdefault.jpg",
+    "name": "Vegas",
+    "url": "https://www.youtube.com/results?search_query=Vegas+epis%C3%B3dio+dublado",
+    "tipo": "youtube-search",
+    "termo": "Vegas episódio dublado",
+    "icone": "📺",
+    "playlists": [
+      "PLFp56kvh5q_lxfAl4DqiS0ejrUu6CvtF9"
+    ],
+    "autor": "Seriados Antigos Raros",
+    "filtro": "VEGA",
+    "subtitulo": "Vegas • 5 vídeos dublados (alguns com 2 episódios) • sem anúncios"
+  },
+  {
+    "id": "ch-barnaby-jones",
+    "logo": "https://i.ytimg.com/vi/XX_dSqARkcY/hqdefault.jpg",
+    "name": "Barnaby Jones",
+    "url": "https://www.youtube.com/results?search_query=Barnaby+Jones+epis%C3%B3dio+dublado",
+    "tipo": "youtube-search",
+    "termo": "Barnaby Jones episódio dublado",
+    "icone": "📺",
+    "playlists": [
+      "PLFp56kvh5q_lxfAl4DqiS0ejrUu6CvtF9"
+    ],
+    "autor": "Seriados Antigos Raros",
+    "filtro": "BARNABY JONES",
+    "subtitulo": "Barnaby Jones • 5 vídeos dublados (alguns com 2 episódios) • sem anúncios"
+  },
+  {
+    "id": "ch-rei-dos-ladroes",
+    "logo": "https://i.ytimg.com/vi/jrpf61D42B8/hqdefault.jpg",
+    "name": "Rei dos Ladrões",
+    "url": "https://www.youtube.com/results?search_query=Rei+dos+Ladr%C3%B5es+epis%C3%B3dio+dublado",
+    "tipo": "youtube-search",
+    "termo": "Rei dos Ladrões episódio dublado",
+    "icone": "📺",
+    "playlists": [
+      "PLFp56kvh5q_lxfAl4DqiS0ejrUu6CvtF9"
+    ],
+    "autor": "Seriados Antigos Raros",
+    "filtro": "REI DOS LADRÕES|IT TAKES A THIEF",
+    "subtitulo": "Rei dos Ladrões • 4 vídeos dublados (alguns com 2 episódios) • sem anúncios"
+  },
+  {
+    "id": "ch-swat",
+    "logo": "https://i.ytimg.com/vi/Xey0AeWXrfw/hqdefault.jpg",
+    "name": "S.W.A.T.",
+    "url": "https://www.youtube.com/results?search_query=SWAT+epis%C3%B3dio+dublado",
+    "tipo": "youtube-search",
+    "termo": "SWAT episódio dublado",
+    "icone": "📺",
+    "playlists": [
+      "PLFp56kvh5q_lxfAl4DqiS0ejrUu6CvtF9"
+    ],
+    "autor": "Seriados Antigos Raros",
+    "filtro": "S\\.?W\\.?A\\.?T",
+    "subtitulo": "S.W.A.T. • 3 vídeos dublados (alguns com 2 episódios) • sem anúncios"
+  },
+  {
+    "id": "ch-outros-classicos",
+    "logo": "https://i.ytimg.com/vi/3Qj6pTB0nEQ/hqdefault.jpg",
+    "name": "Outros Clássicos",
+    "url": "https://www.youtube.com/results?search_query=seriados+antigos+dublados",
+    "tipo": "youtube-search",
+    "termo": "seriados antigos dublados",
+    "icone": "📺",
+    "playlists": [
+      "PLFp56kvh5q_lxfAl4DqiS0ejrUu6CvtF9"
+    ],
+    "autor": "Seriados Antigos Raros",
+    "filtro": "MESTRE|DAMA DE OURO|BARETTA|XERIFE LOBO|MCCLOUD|AUTOMAN",
+    "subtitulo": "O Mestre • A Dama de Ouro • Baretta • Xerife Lobo • McCloud • Automan • 9 vídeos dublados • sem anúncios"
   },
   {
     "id": "ch-cultura-fast",
