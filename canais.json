@@ -492,6 +492,12 @@
       "logo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTrczO0h6krtZul9Ds8KeMcFjsWS-trTcUGGIvO2ojsgQ&s=10",
       "name": "Sertão TV",
       "url": "https://stmv8.samcast.com.br/tvsertaonet/tvsertaonet/playlist.m3u8"
+    },
+    {
+      "id": "ch-macgyver-pluto",
+      "logo": "https://images.pluto.tv/channels/63eb9dc84e83e70008abea92/logo.png?fit=fill&fm=png&h=80&w=280",
+      "name": "MacGyver (Pluto TV)",
+      "url": "https://stitcher-ipv4.pluto.tv/v1/stitch/embed/hls/channel/63eb9dc84e83e70008abea92/master.m3u8?advertisingId=&appName=web&appVersion=unknown&deviceDNT=0&deviceId=00000000-0000-4000-8000-000000000001&deviceMake=Chrome&deviceModel=web&deviceType=web&deviceVersion=unknown&includeExtendedEvents=true&serverSideAds=true&sid=00000000-0000-4000-8000-000000000002&userId="
     }
   ],
   "perfis": [
