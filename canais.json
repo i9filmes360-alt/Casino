@@ -92,17 +92,19 @@
       "id": "ch-cazetv",
       "logo": "https://upload.wikimedia.org/wikipedia/pt/2/22/Logotipo_da_Caz%C3%A9TV.png",
       "name": "CazéTV",
-      "url": "https://www.youtube.com/@CazeTV/streams",
-      "tipo": "youtube-search",
-      "termo": "CazeTV ao vivo",
-      "icone": "⚽",
-      "subtitulo": "Transmissões e vídeos • sem anúncios"
+      "url": "https://amg01391-amg01391c10-tcl-br-9630.playouts.now.amagi.tv/1080p-cc/index.m3u8"
     },
     {
       "id": "ch-xsports",
       "logo": "",
       "name": "Xsports",
       "url": "https://cdn-6.nxplay.com.br/XSPORTS/index.m3u8"
+    },
+    {
+      "id": "ch-sft-combat",
+      "logo": "",
+      "name": "SFT Combat",
+      "url": "https://hrm-sftc.otteravision.com/hrm/sftc/sftc_720p_high.m3u8"
     },
     {
       "id": "ch-terra-viva",
@@ -169,6 +171,12 @@
       "logo": "",
       "name": "Tooncast",
       "url": "https://cdn-6.nxplay.com.br/TOONCAST/index.m3u8"
+    },
+    {
+      "id": "ch-mr-bean",
+      "logo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQOTk_Y6Jd9U0Kf06Fdij_MbshwB4bDgAdz9jegJqKCNUvhf6oJnkw6HSM&s=10",
+      "name": "Mr Bean Ao Vivo",
+      "url": "https://amg00627-banijay-amg00627c35-plex-us-4257.playouts.now.amagi.tv/1080p-cc-pt/index.m3u8"
     },
     {
       "id": "ch-discovery-channel",
@@ -303,10 +311,31 @@
       "url": "https://cdn-6.nxplay.com.br/TNT_NOVELAS/index.m3u8"
     },
     {
+      "id": "ch-manchete",
+      "logo": "",
+      "name": "Manchete",
+      "url": "https://stmv1.srvif.com/tvserie/tvserie/playlist.m3u8"
+    },
+    {
+      "id": "ch-caravana-play",
+      "logo": "https://www.caravanaplay.com.br/admin/assets/img/logo.png",
+      "name": "Caravana Play",
+      "url": "https://stmv2.voxtvhd.com.br/keynni6990/keynni6990/playlist.m3u8"
+    },
+    {
+      "id": "ch-cbtv",
+      "logo": "https://pbr-str.srvsite.com/arquivos/9215/cabecalho-9215-20221226221427.png",
+      "name": "CBTV",
+      "url": "https://stmv2.samcast.com.br/carla7379/carla7379/playlist.m3u8"
+    },
+    {
       "id": "ch-3",
       "logo": "https://logocanais.pics/imagens/band.png",
       "name": "Band",
-      "url": "https://rdcanais.cc/band"
+      "url": "https://vipwaytvcdn.multtv.tv.br:5444/TVThathi_Band/index.m3u8",
+      "alternativas": [
+        "https://rdcanais.cc/band"
+      ]
     },
     {
       "id": "ch-4",
