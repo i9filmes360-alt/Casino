@@ -498,6 +498,28 @@
     .dorama-card .d-meta { font-size: .88rem; color: var(--text-muted); padding: 5px 12px 0; font-weight: 600; }
     .dorama-hint { margin-top: 10px; font-size: .9rem; color: var(--text-muted); text-align: center; }
 
+
+    /* Canal YouTube: busca com teclado virtual do controle */
+    #yt-busca { margin: 2px 0 12px; }
+    #yt-busca.hidden { display: none !important; }
+    .yt-campo { background: #fff; color: #111; border-radius: 999px;
+      font-size: 1.55rem; font-weight: 800; padding: 14px 26px; min-height: 1.4em;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .yt-campo .yt-cursor { color: #ff0033; }
+    .yt-teclado { display: grid; grid-template-columns: repeat(10, 1fr); gap: 8px; margin-top: 12px; }
+    .yt-tecla { font-family: inherit; font-size: 1.35rem; font-weight: 900;
+      padding: 13px 0; border-radius: 12px; border: 2px solid rgba(255,255,255,.22);
+      background: #1c2433; color: var(--text-main); cursor: pointer; }
+    .yt-tecla.yt-acao { font-size: 1.05rem; background: #2a2438; }
+    .yt-tecla.yt-buscar { background: #ff0033; color: #fff; border-color: #ff0033; }
+    .yt-tecla:focus, .yt-recente:focus { outline: 4px solid #fff !important; outline-offset: 2px;
+      border-color: #fff !important; transform: scale(1.06); }
+    .yt-recentes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; align-items: center; }
+    .yt-recentes .yt-rotulo { font-weight: 800; color: var(--text-muted); }
+    .yt-recente { font-family: inherit; font-size: 1.05rem; font-weight: 800;
+      padding: 9px 18px; border-radius: 999px; border: 2px solid rgba(255,255,255,.3);
+      background: #1c2433; color: var(--text-main); cursor: pointer; }
+
     /* Locadora da Familia: prateleira de cada membro */
     .btn-locadora {
       width: 100%; margin-bottom: 12px; padding: 13px 12px; border-radius: 12px;
@@ -640,8 +662,9 @@
       <div class="dorama-sub" id="dorama-sub">dublados em português • sem anúncios</div>
     </div>
     <div id="dorama-status">Procurando doramas…</div>
+    <div id="yt-busca" class="hidden"></div>
     <div id="dorama-grid"></div>
-    <div class="dorama-hint"><strong>Setas</strong> escolhem • <strong>OK</strong> assiste • <strong>Voltar</strong> retorna aos canais</div>
+    <div class="dorama-hint"><strong>Setas</strong> escolhem • <strong>OK</strong> assiste/busca • <strong>Voltar</strong> retorna um passo</div>
   </section>
 
   <!-- Locadora da Familia: perfis e prateleiras de pedidos -->
@@ -808,216 +831,20 @@
         autor: 'Amor de Novo'
       },
       {
-        id: "ch-jeannie",
-        name: "Jeannie é um Gênio",
-        url: "https://www.youtube.com/results?search_query=Jeannie+%C3%A9+um+G%C3%AAnio+epis%C3%B3dio+completo+dublado",
-        logo: "https://i.ytimg.com/vi/BoYfvL03Tg0/hqdefault.jpg",
-        tipo: "youtube-search",
-        termo: "Jeannie é um Gênio episódio completo dublado",
-        icone: "📺",
-        buscas: [
-          { termo: "Jeannie é um Gênio episódio completo dublado", autor: "Minha Série Antiga" },
-          { termo: "Jeannie é um Gênio 1965 dublado", autor: "Minha Série Antiga" },
-          { termo: "Minha Série Antiga Jeannie", autor: "Minha Série Antiga" },
-          { termo: "Jeannie é um Gênio Parte dublado", autor: "Minha Série Antiga" },
-          { termo: "Jeannie é um Gênio 01x08", autor: "PedroLuisAngeloBini" },
-          { termo: "Jeannie Segunda 03x02", autor: "PedroLuisAngeloBini" },
-          { termo: "Jeannie é um Gênio episódio", autor: "Séries Antigas" },
-          { termo: "Jeannie é um Gênio Pura Magia", autor: "Séries Antigas" },
-          { termo: "Jeannie ainda é um gênio filme", autor: "ESKDA" }
-        ],
-        autor: "Minha Série Antiga",
-        filtro: "^(?!.*[Ll]egendado).*(Jeannie|Jennie|Jeanie)",
-        subtitulo: "Jeannie é um Gênio • 57 vídeos dublados (episódios + filme) • sem anúncios"
+        id: 'ch-youtube',
+        name: 'YouTube',
+        url: 'https://www.youtube.com/results?search_query=doramas+dublados+em+portugues',
+        logo: '',
+        tipo: 'youtube-busca',
+        termo: 'doramas dublados em portugues',
+        icone: '▶️',
+        subtitulo: 'Buscar no YouTube • sem anúncios'
       },
       {
-        id: "ch-macgyver",
-        name: "MacGyver",
-        url: "https://www.youtube.com/results?search_query=MacGyver+epis%C3%B3dio+dublado",
-        logo: "https://i.ytimg.com/vi/rTMLyxLddlg/hqdefault.jpg",
-        tipo: "youtube-search",
-        termo: "MacGyver episódio dublado",
-        icone: "📺",
-        buscas: [
-          { termo: "MacGyver episódio", autor: "Sol Costa" },
-          { termo: "MACGYVER PROFISSÃO PERIGO O julgamento final", autor: "POPULAR séries antigas" },
-          { termo: "Profissão perigo Macgyver ele pôs sua vida em risco", autor: "POPULAR séries antigas" },
-          { termo: "MacGyver O Julgamento Final dublada", autor: "Minha Série Antiga" }
-        ],
-        autor: "Sol Costa",
-        filtro: "MacGyver",
-        subtitulo: "MacGyver (Profissão Perigo) • 2 episódios + 2 filmes dublados • sem anúncios"
-      },
-      {
-        id: "ch-sabrina",
-        name: "Sabrina",
-        url: "https://www.youtube.com/results?search_query=Sabrina+WildBrain+portugu%C3%AAs",
-        logo: "https://i.ytimg.com/vi/Ym3NnK1w5Y8/hqdefault.jpg",
-        tipo: "youtube-search",
-        termo: "Sabrina WildBrain português",
-        icone: "📺",
-        playlists: ["PLjWraLqVPr3vSqWemwE4LJHqui9dTYTX_"],
-        buscas: [
-          { termo: "Sabrina Aprendiz de Feiticeira 1996 Dublado", autor: "Pedrinho MC" },
-          { termo: "Sabrina Vai A Roma Filme Dublado", autor: "Startcine" },
-          { termo: "Sabrina WildBrain episódios completos", autor: "WildBrain Crianças" }
-        ],
-        autor: "WildBrain Crianças",
-        filtro: "Sabrina",
-        subtitulo: "A Bruxinha Sabrina + filmes • 59 vídeos dublados • sem anúncios"
-      },
-      {
-        id: "ch-feiticeira",
-        name: "A Feiticeira",
-        url: "https://www.youtube.com/results?search_query=A+Feiticeira+epis%C3%B3dio+dublado",
-        logo: "https://i.ytimg.com/vi/efPmzvujG8s/hqdefault.jpg",
-        tipo: "youtube-search",
-        termo: "A Feiticeira episódio dublado",
-        icone: "📺",
-        playlists: ["PL0QHkJqpSYa8GQFQmiN2BoCFlGkaNOGMr"],
-        buscas: [
-          { termo: "A FEITICEIRA 2ª TEMPORADA DUBLADO COMPLETO", autor: "ErgiaLoveRecicling" },
-          { termo: "A FEITICEIRA 1ª TEMPORADA DUBLADO COMPLETO", autor: "ErgiaLoveRecicling" }
-        ],
-        autor: "ErgiaLoveRecicling",
-        filtro: "feiticeira",
-        subtitulo: "A Feiticeira • 1ª e 2ª temporadas, 43 episódios dublados • sem anúncios"
-      },
-      {
-        id: "ch-casal20",
-        name: "Casal 20",
-        url: "https://www.youtube.com/results?search_query=Casal+20+epis%C3%B3dio+dublado",
-        logo: "https://i.ytimg.com/vi/WchnGIWw_5I/hqdefault.jpg",
-        tipo: "youtube-search",
-        termo: "Casal 20 episódio dublado",
-        icone: "📺",
-        playlists: ["PLFp56kvh5q_lxfAl4DqiS0ejrUu6CvtF9"],
-        buscas: [
-          { termo: "CASAL 20 DUBLADO", autor: "Seriados Antigos Raros" },
-          { termo: "Casal 20 episódio dublado", autor: "Minha Série Antiga" },
-          { termo: "Casal 20 winlioz", autor: "winlioz" },
-          { termo: "Casal 20 Lesley Dotson", autor: "Lesley Dotson" }
-        ],
-        autor: "Seriados Antigos Raros",
-        filtro: "^(?!.*[Ll]egendado).*(CASAL 20|COUPLE 20)",
-        subtitulo: "Casal 20 • 42 vídeos dublados (alguns com 2 episódios) • sem anúncios"
-      },
-      {
-        id: "ch-panteras",
-        name: "As Panteras",
-        url: "https://www.youtube.com/results?search_query=As+Panteras+epis%C3%B3dio+dublado",
-        logo: "https://i.ytimg.com/vi/rvZhyJ79e1I/hqdefault.jpg",
-        tipo: "youtube-search",
-        termo: "As Panteras episódio dublado",
-        icone: "📺",
-        playlists: ["PLFp56kvh5q_lxfAl4DqiS0ejrUu6CvtF9"],
-        autor: "Seriados Antigos Raros",
-        filtro: "PANTERA",
-        subtitulo: "As Panteras • 2 episódios dublados • sem anúncios"
-      },
-      {
-        id: "ch-kojak",
-        name: "Kojak",
-        url: "https://www.youtube.com/results?search_query=Kojak+epis%C3%B3dio+dublado",
-        logo: "https://i.ytimg.com/vi/AZE4d2uyS7I/hqdefault.jpg",
-        tipo: "youtube-search",
-        termo: "Kojak episódio dublado",
-        icone: "📺",
-        playlists: ["PLFp56kvh5q_lxfAl4DqiS0ejrUu6CvtF9"],
-        autor: "Seriados Antigos Raros",
-        filtro: "KOJAK",
-        subtitulo: "Kojak • 4 vídeos dublados (alguns com 2 episódios) • sem anúncios"
-      },
-      {
-        id: "ch-trovao-azul",
-        name: "Trovão Azul",
-        url: "https://www.youtube.com/results?search_query=Trov%C3%A3o+Azul+epis%C3%B3dio+dublado",
-        logo: "https://i.ytimg.com/vi/MbJE5VWqKRk/hqdefault.jpg",
-        tipo: "youtube-search",
-        termo: "Trovão Azul episódio dublado",
-        icone: "📺",
-        playlists: ["PLFp56kvh5q_lxfAl4DqiS0ejrUu6CvtF9"],
-        autor: "Seriados Antigos Raros",
-        filtro: "TROVÃO AZUL",
-        subtitulo: "Trovão Azul • 3 vídeos dublados (um com vários episódios) • sem anúncios"
-      },
-      {
-        id: "ch-carro-comando",
-        name: "Carro Comando",
-        url: "https://www.youtube.com/results?search_query=Carro+Comando+epis%C3%B3dio+dublado",
-        logo: "https://i.ytimg.com/vi/OuT00hhT6Ag/hqdefault.jpg",
-        tipo: "youtube-search",
-        termo: "Carro Comando episódio dublado",
-        icone: "📺",
-        playlists: ["PLFp56kvh5q_lxfAl4DqiS0ejrUu6CvtF9"],
-        autor: "Seriados Antigos Raros",
-        filtro: "CARRO COMANDO|HOOKER",
-        subtitulo: "Carro Comando (T.J. Hooker) • 4 episódios, 3 dublados e 1 legendado • sem anúncios"
-      },
-      {
-        id: "ch-vegas",
-        name: "Vegas",
-        url: "https://www.youtube.com/results?search_query=Vegas+epis%C3%B3dio+dublado",
-        logo: "https://i.ytimg.com/vi/a81yrrwSatI/hqdefault.jpg",
-        tipo: "youtube-search",
-        termo: "Vegas episódio dublado",
-        icone: "📺",
-        playlists: ["PLFp56kvh5q_lxfAl4DqiS0ejrUu6CvtF9"],
-        autor: "Seriados Antigos Raros",
-        filtro: "VEGA",
-        subtitulo: "Vegas • 5 vídeos dublados (alguns com 2 episódios) • sem anúncios"
-      },
-      {
-        id: "ch-barnaby-jones",
-        name: "Barnaby Jones",
-        url: "https://www.youtube.com/results?search_query=Barnaby+Jones+epis%C3%B3dio+dublado",
-        logo: "https://i.ytimg.com/vi/XX_dSqARkcY/hqdefault.jpg",
-        tipo: "youtube-search",
-        termo: "Barnaby Jones episódio dublado",
-        icone: "📺",
-        playlists: ["PLFp56kvh5q_lxfAl4DqiS0ejrUu6CvtF9"],
-        autor: "Seriados Antigos Raros",
-        filtro: "BARNABY JONES",
-        subtitulo: "Barnaby Jones • 5 vídeos dublados (alguns com 2 episódios) • sem anúncios"
-      },
-      {
-        id: "ch-rei-dos-ladroes",
-        name: "Rei dos Ladrões",
-        url: "https://www.youtube.com/results?search_query=Rei+dos+Ladr%C3%B5es+epis%C3%B3dio+dublado",
-        logo: "https://i.ytimg.com/vi/jrpf61D42B8/hqdefault.jpg",
-        tipo: "youtube-search",
-        termo: "Rei dos Ladrões episódio dublado",
-        icone: "📺",
-        playlists: ["PLFp56kvh5q_lxfAl4DqiS0ejrUu6CvtF9"],
-        autor: "Seriados Antigos Raros",
-        filtro: "REI DOS LADRÕES|IT TAKES A THIEF",
-        subtitulo: "Rei dos Ladrões • 4 vídeos dublados (alguns com 2 episódios) • sem anúncios"
-      },
-      {
-        id: "ch-swat",
-        name: "S.W.A.T.",
-        url: "https://www.youtube.com/results?search_query=SWAT+epis%C3%B3dio+dublado",
-        logo: "https://i.ytimg.com/vi/Xey0AeWXrfw/hqdefault.jpg",
-        tipo: "youtube-search",
-        termo: "SWAT episódio dublado",
-        icone: "📺",
-        playlists: ["PLFp56kvh5q_lxfAl4DqiS0ejrUu6CvtF9"],
-        autor: "Seriados Antigos Raros",
-        filtro: "S\\.?W\\.?A\\.?T",
-        subtitulo: "S.W.A.T. • 3 vídeos dublados (alguns com 2 episódios) • sem anúncios"
-      },
-      {
-        id: "ch-outros-classicos",
-        name: "Outros Clássicos",
-        url: "https://www.youtube.com/results?search_query=seriados+antigos+dublados",
-        logo: "https://i.ytimg.com/vi/3Qj6pTB0nEQ/hqdefault.jpg",
-        tipo: "youtube-search",
-        termo: "seriados antigos dublados",
-        icone: "📺",
-        playlists: ["PLFp56kvh5q_lxfAl4DqiS0ejrUu6CvtF9"],
-        autor: "Seriados Antigos Raros",
-        filtro: "MESTRE|DAMA DE OURO|BARETTA|XERIFE LOBO|MCCLOUD|AUTOMAN",
-        subtitulo: "O Mestre • A Dama de Ouro • Baretta • Xerife Lobo • McCloud • Automan • 9 vídeos dublados • sem anúncios"
+        id: 'ch-macgyver-pluto',
+        name: 'MacGyver (Pluto TV)',
+        url: 'https://jmp2.uk/plu-63eb9dc84e83e70008abea92.m3u8',
+        logo: 'https://images.pluto.tv/channels/63eb9dc84e83e70008abea92/colorLogoPNG.png'
       },
       {
         id: 'ch-cultura-fast',
@@ -1167,8 +994,22 @@
     // tocou (nem daqui, nem testado por bbnetto no Brasil), entao ela
     // segue na pagina do rdcanais, mas o app aperta o play sozinho
     // (clique automatico nativo) para funcionar so com o controle.
-    function migrateRdcanais(list) {
+    const CANAIS_REMOVIDOS = ['ch-jeannie','ch-sabrina','ch-feiticeira','ch-casal20','ch-panteras','ch-kojak','ch-trovao-azul','ch-carro-comando','ch-vegas','ch-barnaby-jones','ch-rei-dos-ladroes','ch-swat','ch-outros-classicos'];
+    function migrateRdcanais(list, inserirNovos) {
       if (!Array.isArray(list)) return list;
+      // Grades de series antigas (9 e 11-22) nao tocavam na TV: saem
+      // tambem das listas guardadas. O MacGyver ao vivo da Pluto fica.
+      list = list.filter((ch) => ch && CANAIS_REMOVIDOS.indexOf(ch.id) === -1);
+      if (inserirNovos && list.length > 20 && !list.some((ch) => ch.id === 'ch-youtube')) {
+        const yt = defaultChannels.find((ch) => ch.id === 'ch-youtube');
+        const mac = defaultChannels.find((ch) => ch.id === 'ch-macgyver-pluto');
+        let pos = list.findIndex((ch) => ch.id === 'ch-macgyver-pluto');
+        if (pos < 0) pos = Math.min(8, list.length);
+        if (yt) list.splice(pos, 0, Object.assign({}, yt));
+        if (mac && !list.some((ch) => ch.id === 'ch-macgyver-pluto')) {
+          list.splice(pos + (yt ? 1 : 0), 0, Object.assign({}, mac));
+        }
+      }
       list.forEach((ch) => {
         if (!ch || typeof ch.url !== 'string') return;
         if (ch.id === 'ch-1' && /rdcanais\.(cc|pro)\/globose/.test(ch.url)) {
@@ -1191,7 +1032,7 @@
       });
       return list;
     }
-    migrateRdcanais(channels);
+    channels = migrateRdcanais(channels, true);
     let currentIndex = 0;
     let editingIndex = null;
     let hlsInstance = null;
@@ -1961,7 +1802,9 @@
 
       channels.forEach((ch, index) => {
         const chNumber = index + 1;
-        const info = ch.tipo === 'youtube-search'
+        const info = ch.tipo === 'youtube-busca'
+          ? { type: 'doramas', label: 'Buscar vídeos • sem anúncios' }
+          : ch.tipo === 'youtube-search'
           ? { type: 'doramas', label: (ch.name || 'Vídeos') + ' • sem anúncios' }
           : detectStreamType(ch.url);
 
@@ -2469,7 +2312,16 @@
       }
 
       // ----- Canal Doramas: grade de episodios ou episodio tocando -----
-      if (doramaState && !/^[0-9]$/.test(key)) {
+      if (doramaState && (!/^[0-9]$/.test(key) || doramaState.busca)) {
+        if (doramaState.busca && doramaState.mode === 'lista' && key === 'Backspace') {
+          e.preventDefault(); e.stopPropagation(); ytTecla('apagar'); return;
+        }
+        if (doramaState.busca && doramaState.mode === 'lista' && key.length === 1 &&
+            !e.ctrlKey && !e.metaKey && !e.altKey) {
+          e.preventDefault(); e.stopPropagation();
+          if (key === ' ') ytTecla('espaco'); else ytTecla('letra', key.toLowerCase());
+          return;
+        }
         if (key === 'Escape' || key === 'BrowserBack' || key === 'GoBack' || key === 'Backspace') {
           e.preventDefault(); e.stopPropagation(); handleBack(); return;
         }
@@ -2499,6 +2351,10 @@
             return;
           }
           if ((key === 'Enter' || key === 'Select' || key === 'OK') && !e.repeat) {
+            if (active && active.classList &&
+                (active.classList.contains('yt-tecla') || active.classList.contains('yt-recente'))) {
+              e.preventDefault(); e.stopPropagation(); active.click(); return;
+            }
             const cards = Array.from(doramaGrid.querySelectorAll('.dorama-card'));
             const i = cards.indexOf(active);
             if (i >= 0) { e.preventDefault(); e.stopPropagation(); doramaAssistir(i); }
@@ -3113,7 +2969,7 @@
     let doramaCache = null;   // {termo, videos, em}
     let doramaSeparado = false;
     let doramaTocandoOk = false;
-    const APP_VERSAO = '3.1';
+    const APP_VERSAO = '3.4';
     let doramaEtapa = '';
     function doramaAviso(msg, etapa) {
       if (etapa) doramaEtapa = etapa;
@@ -3150,7 +3006,7 @@
 
     function isDoramaChannel(ch) {
       if (!ch) return false;
-      if (ch.tipo === 'youtube-search') return true;
+      if (ch.tipo === 'youtube-search' || ch.tipo === 'youtube-busca') return true;
       // Qualquer link do YouTube adicionado como canal (video, lista,
       // pesquisa, live, shorts, pagina de canal) usa o motor sem anuncios.
       return typeof ch.url === 'string' && !!parseYouTubeUrl(ch.url);
@@ -3297,7 +3153,155 @@
         .catch(buscar);
     }
 
+
+    // ---- Canal YouTube: busca de verdade com teclado do controle ----
+    function ytRecentes() {
+      try {
+        const r = JSON.parse(localStorage.getItem('i9tv_yt_recentes') || '[]');
+        return Array.isArray(r) ? r.filter((x) => typeof x === 'string' && x).slice(0, 8) : [];
+      } catch (err) { return []; }
+    }
+    function ytSalvarRecente(termo) {
+      const t = String(termo || '').trim();
+      if (!t) return;
+      const lista = [t].concat(ytRecentes().filter((x) => x.toLowerCase() !== t.toLowerCase())).slice(0, 8);
+      try { localStorage.setItem('i9tv_yt_recentes', JSON.stringify(lista)); } catch (err) {}
+    }
+    function openYouTubeBusca(channel) {
+      const token = (doramaState ? doramaState.token : 0) + 1;
+      const inicial = channel.termo || 'doramas dublados em portugues';
+      doramaState = { mode: 'lista', videos: [], index: 0, tentados: {}, falhas: 0,
+        token, termo: inicial, nome: 'YouTube', generico: true, busca: true,
+        termoDigitado: inicial, termoAtual: '' };
+      doramaTocandoOk = false;
+      doramaSeparado = false;
+      pararPlayers();
+      iframeEl.classList.add('hidden');
+      iframeEl.src = 'about:blank';
+      videoEl.pause();
+      audioEl.pause();
+      focusShield.classList.remove('passthrough');
+      clearTimeout(shieldTimer);
+      doramaPanel.classList.remove('hidden');
+      showChannelOSD(channel, currentIndex + 1, 'YouTube • buscar sem anúncios');
+      document.getElementById('dorama-title').textContent = '▶️ YouTube';
+      document.getElementById('dorama-sub').textContent = 'busque com as setas e o OK • sem anúncios';
+      renderYtBusca(true);
+      ytBuscar(inicial, true);
+    }
+    function renderYtBusca(focarBuscar) {
+      const box = document.getElementById('yt-busca');
+      if (!doramaState || !doramaState.busca) { box.classList.add('hidden'); return; }
+      box.classList.remove('hidden');
+      box.innerHTML = '';
+      const campo = document.createElement('div');
+      campo.className = 'yt-campo';
+      campo.textContent = doramaState.termoDigitado || '';
+      const cursor = document.createElement('span');
+      cursor.className = 'yt-cursor';
+      cursor.textContent = '▏';
+      campo.appendChild(cursor);
+      box.appendChild(campo);
+      const teclado = document.createElement('div');
+      teclado.className = 'yt-teclado';
+      const linhas = ['1234567890', 'abcdefghij', 'klmnopqrst', 'uvwxyzçáéí', 'óúâêôãõàè'];
+      linhas.forEach((linha) => {
+        linha.split('').forEach((letra) => {
+          const b = document.createElement('button');
+          b.className = 'yt-tecla focusable';
+          b.tabIndex = 0;
+          b.textContent = letra;
+          b.addEventListener('click', () => ytTecla('letra', letra));
+          teclado.appendChild(b);
+        });
+      });
+      [['Espaço', 'espaco', 3], ['⌫ Apagar', 'apagar', 2], ['Limpar', 'limpar', 2], ['🔎 Buscar', 'buscar', 3]]
+        .forEach(([rotulo, acao, cols]) => {
+          const b = document.createElement('button');
+          b.className = 'yt-tecla yt-acao focusable' + (acao === 'buscar' ? ' yt-buscar' : '');
+          b.tabIndex = 0;
+          b.style.gridColumn = 'span ' + cols;
+          b.textContent = rotulo;
+          b.addEventListener('click', () => ytTecla(acao));
+          teclado.appendChild(b);
+        });
+      box.appendChild(teclado);
+      const recentes = ytRecentes();
+      if (recentes.length) {
+        const wrap = document.createElement('div');
+        wrap.className = 'yt-recentes';
+        const rot = document.createElement('span');
+        rot.className = 'yt-rotulo';
+        rot.textContent = 'Recentes:';
+        wrap.appendChild(rot);
+        recentes.forEach((t) => {
+          const b = document.createElement('button');
+          b.className = 'yt-recente focusable';
+          b.tabIndex = 0;
+          b.textContent = t;
+          b.addEventListener('click', () => {
+            doramaState.termoDigitado = t;
+            renderYtBusca(false);
+            ytBuscar(t);
+          });
+          wrap.appendChild(b);
+        });
+        box.appendChild(wrap);
+      }
+      if (focarBuscar) {
+        const b = box.querySelector('.yt-buscar');
+        if (b) b.focus();
+      }
+    }
+    function ytTecla(acao, letra) {
+      if (!doramaState || !doramaState.busca) return;
+      if (acao === 'letra') doramaState.termoDigitado += letra;
+      else if (acao === 'espaco') doramaState.termoDigitado += ' ';
+      else if (acao === 'apagar') doramaState.termoDigitado = doramaState.termoDigitado.slice(0, -1);
+      else if (acao === 'limpar') doramaState.termoDigitado = '';
+      else if (acao === 'buscar') { ytBuscar(doramaState.termoDigitado); return; }
+      const ativo = document.activeElement;
+      const rotulo = ativo ? ativo.textContent : '';
+      renderYtBusca(false);
+      // Mantem o foco na mesma tecla depois de redesenhar.
+      const teclas = Array.from(document.querySelectorAll('#yt-busca .yt-tecla'));
+      const mesma = teclas.find((b) => b.textContent === rotulo);
+      if (mesma) mesma.focus();
+    }
+    function ytBuscar(termoBruto, inicial) {
+      const termo = String(termoBruto || '').trim();
+      if (!termo || !doramaState || !doramaState.busca) {
+        doramaStatus.textContent = 'Escreva o que quer assistir e aperte 🔎 Buscar.';
+        return;
+      }
+      doramaState.termoAtual = termo;
+      doramaState.termoDigitado = termo;
+      doramaState.index = 0;
+      doramaState.tentados = {};
+      doramaState.falhas = 0;
+      ytSalvarRecente(termo);
+      renderYtBusca(true);
+      const token = ++doramaState.token;
+      doramaStatus.textContent = 'Procurando “' + termo + '”…';
+      doramaAviso('Procurando no YouTube… pode levar alguns segundos.', 'buscar no YouTube');
+      doramaBuscar(termo, { tipo: 'youtube-busca' }).then((videos) => {
+        if (!doramaState || doramaState.token !== token) return;
+        doramaAvisoFim();
+        doramaState.videos = videos.slice(0, 40);
+        renderDoramaGrid();
+      }).catch(() => {
+        if (!doramaState || doramaState.token !== token) return;
+        doramaAvisoFim();
+        doramaState.videos = [];
+        doramaGrid.innerHTML = '';
+        doramaStatus.textContent = 'Não consegui buscar agora. Confira a internet e aperte 🔎 Buscar de novo.';
+        const b = document.querySelector('#yt-busca .yt-buscar');
+        if (b) b.focus();
+      });
+    }
+
     function openDorama(channel) {
+      if (channel.tipo === 'youtube-busca') { openYouTubeBusca(channel); return; }
       const termo = doramaTermo(channel);
       const yt = parseYouTubeUrl(channel.url || '');
       const generico = channel.tipo !== 'youtube-search'; // link colado por bbnetto
@@ -3389,11 +3393,13 @@
       if (!doramaState) return;
       const videos = doramaState.videos;
       doramaStatus.textContent = videos.length
-        ? videos.length + (doramaState.generico
+        ? (doramaState.busca
+            ? videos.length + ' resultados para “' + doramaState.termoAtual + '” — OK assiste sem anúncios'
+            : videos.length + (doramaState.generico
             ? ' vídeos — escolha com as setas e aperte OK'
             : doramaState.nome === 'Novelas Turcas'
             ? ' capítulos dublados — escolha com as setas e aperte OK'
-            : ' episódios dublados — escolha com as setas e aperte OK')
+            : ' episódios dublados — escolha com as setas e aperte OK'))
         : 'Nada encontrado agora. Aperte Voltar e tente de novo daqui a pouco.';
       doramaGrid.innerHTML = '';
       videos.forEach((v, i) => {
@@ -3441,6 +3447,7 @@
       doramaTocandoOk = false;
       doramaSeparado = false;
       doramaPanel.classList.add('hidden');
+      document.getElementById('yt-busca').classList.add('hidden');
       try { audioEl.pause(); audioEl.removeAttribute('src'); audioEl.load(); } catch (err) {}
     }
 
@@ -3450,6 +3457,13 @@
       if (doramaState.mode === 'tocando' && !(daLocadora && doramaState.videos.length <= 1)) {
         showDoramaLista(true); // do episodio volta para a lista de doramas
         return true;
+      }
+      if (doramaState.busca && doramaState.mode === 'lista') {
+        const ativo = document.activeElement;
+        if (ativo && ativo.classList && ativo.classList.contains('dorama-card')) {
+          const b = document.querySelector('#yt-busca .yt-buscar');
+          if (b) { b.focus(); b.scrollIntoView({ block: 'nearest' }); return true; }
+        }
       }
       closeDorama();           // da lista volta para os canais (ou prateleira)
       if (daLocadora) { showLocadoraGrade(); return true; }
