@@ -29,6 +29,18 @@
       "subtitulo": "Buscar no YouTube • sem anúncios"
     },
     {
+      "id": "ch-history",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/History_%282021%29.svg/500px-History_%282021%29.svg.png",
+      "name": "History",
+      "url": "https://cdn-6.nxplay.com.br/HISTORY/index.m3u8"
+    },
+    {
+      "id": "ch-history-2",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c9/History2_logo_%282022%29.svg/500px-History2_logo_%282022%29.svg.png",
+      "name": "History 2",
+      "url": "https://cdn-6.nxplay.com.br/HISTORY_2/index.m3u8"
+    },
+    {
       "id": "ch-3",
       "logo": "https://logocanais.pics/imagens/band.png",
       "name": "Band",
