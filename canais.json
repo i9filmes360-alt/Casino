@@ -468,6 +468,12 @@
       "logo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTrczO0h6krtZul9Ds8KeMcFjsWS-trTcUGGIvO2ojsgQ&s=10",
       "name": "Sertão TV",
       "url": "https://stmv8.samcast.com.br/tvsertaonet/tvsertaonet/playlist.m3u8"
+    },
+    {
+      "id": "ch-smurfs-pluto",
+      "name": "Os Smurfs (Pluto TV)",
+      "url": "https://jmp2.uk/plu-68b88ae1943f6fb1fb2ad749.m3u8",
+      "logo": "https://images.pluto.tv/channels/68b88ae1943f6fb1fb2ad749/colorLogoPNG_1762273919644.png"
     }
   ],
   "perfis": [
