@@ -833,12 +833,15 @@
       {
         id: 'ch-youtube',
         name: 'YouTube',
-        url: 'https://www.youtube.com/results?search_query=doramas+dublados+em+portugues',
+        // YouTube REAL (pedido de bbnetto em 2026-12-19: a mae ja sabe
+        // mexer nele; anuncios aceitos neste canal). No APK abre numa
+        // WebView nativa em tela cheia (youtube.com/tv, feito para
+        // controle); Voltar fecha e volta para a lista do app.
+        url: 'https://www.youtube.com/tv',
         logo: '',
-        tipo: 'youtube-busca',
-        termo: 'doramas dublados em portugues',
+        tipo: 'youtube-real',
         icone: '▶️',
-        subtitulo: 'Buscar no YouTube • sem anúncios'
+        subtitulo: 'YouTube de verdade • Voltar volta para a lista'
       },
       {
         id: 'ch-macgyver-pluto',
@@ -1012,6 +1015,14 @@
       }
       list.forEach((ch) => {
         if (!ch || typeof ch.url !== 'string') return;
+        // Canal 7 virou YouTube real: listas guardadas/remotas antigas
+        // (busca sem anuncios) sao convertidas na abertura.
+        if (ch.id === 'ch-youtube' && ch.tipo !== 'youtube-real') {
+          ch.tipo = 'youtube-real';
+          ch.url = 'https://www.youtube.com/tv';
+          delete ch.termo;
+          ch.subtitulo = 'YouTube de verdade • Voltar volta para a lista';
+        }
         if (ch.id === 'ch-1' && /rdcanais\.(cc|pro)\/globose/.test(ch.url)) {
           ch.url = 'https://cdn-6.nxplay.com.br/GLOBO_SP_TK/index.m3u8';
           if (ch.name === 'Globo SE') ch.name = 'Globo (SP)';
@@ -1677,6 +1688,39 @@
           : 'Página web (segure OK ou ▶/⏸ se pausado)', token);
     }
 
+    // ===== Canal YouTube real (canal 7) =====
+    // youtube.com/tv e a interface do YouTube feita para TV/controle,
+    // mas ele proibe abrir dentro de iframe (X-Frame-Options), entao:
+    // - no APK: a camada Android abre uma 2a WebView em tela cheia por
+    //   cima do app; setas/OK vao para ela e Voltar fecha, voltando
+    //   para a lista (window.__tvYouTubeFechou);
+    // - no navegador comum: navega para o YouTube na mesma aba e o
+    //   Voltar do navegador retorna para ca.
+    let youtubeRealAberto = false;
+    function abrirYouTubeReal(channel) {
+      pararPlayers();
+      clearTimeout(shieldTimer);
+      videoEl.pause();
+      videoEl.classList.add('hidden');
+      iframeEl.classList.add('hidden');
+      iframeEl.src = 'about:blank';
+      focusShield.classList.remove('passthrough');
+      sidebar.classList.add('collapsed');
+      showChannelOSD(channel, currentIndex + 1, 'YouTube de verdade • Voltar volta para a lista');
+      const ponte = window.TVMaeNative;
+      if (ponte && typeof ponte.abrirYouTubeReal === 'function') {
+        youtubeRealAberto = true;
+        try { ponte.abrirYouTubeReal(channel.url || 'https://www.youtube.com/tv'); return; }
+        catch (err) { youtubeRealAberto = false; }
+      }
+      showToast('Abrindo o YouTube de verdade… Voltar do navegador retorna para a lista.');
+      setTimeout(() => { window.location.href = channel.url || 'https://www.youtube.com/tv'; }, 600);
+    }
+    window.__tvYouTubeFechou = function () {
+      youtubeRealAberto = false;
+      toggleSidebar(true); // volta para a lista, foco no canal 7
+    };
+
     function playChannelByIndex(index) {
       if (channels.length === 0) return;
       if (index < 0) index = channels.length - 1;
@@ -1687,6 +1731,12 @@
       const channel = channels[index];
       const channelNumber = index + 1;
 
+      if (channel.tipo === 'youtube-real') {
+        closeDorama();
+        renderChannels();
+        abrirYouTubeReal(channel);
+        return;
+      }
       if (isDoramaChannel(channel)) {
         sidebar.classList.add('collapsed');
         renderChannels();
@@ -1802,7 +1852,9 @@
 
       channels.forEach((ch, index) => {
         const chNumber = index + 1;
-        const info = ch.tipo === 'youtube-busca'
+        const info = ch.tipo === 'youtube-real'
+          ? { type: 'web', label: 'YouTube de verdade • com anúncios' }
+          : ch.tipo === 'youtube-busca'
           ? { type: 'doramas', label: 'Buscar vídeos • sem anúncios' }
           : ch.tipo === 'youtube-search'
           ? { type: 'doramas', label: (ch.name || 'Vídeos') + ' • sem anúncios' }
@@ -2077,6 +2129,17 @@
 
     // ===== Controle remoto: Voltar / Menu / Guia / Midia (chamados tambem pelo app nativo) =====
     function handleBack() {
+      if (youtubeRealAberto) {
+        // No APK o Voltar nativo fecha a tela do YouTube antes de
+        // chegar aqui; isto e a reserva (ex.: tecla Escape no PC).
+        const ponte = window.TVMaeNative;
+        if (ponte && typeof ponte.fecharYouTubeReal === 'function') {
+          try { ponte.fecharYouTubeReal(); } catch (err) {}
+        }
+        youtubeRealAberto = false;
+        toggleSidebar(true);
+        return true;
+      }
       if (doramaState) return doramaBack();
       if (locadoraState) return locadoraBack();
       const modal = openModalEl();
@@ -2969,7 +3032,7 @@
     let doramaCache = null;   // {termo, videos, em}
     let doramaSeparado = false;
     let doramaTocandoOk = false;
-    const APP_VERSAO = '3.4';
+    const APP_VERSAO = '3.5';
     let doramaEtapa = '';
     function doramaAviso(msg, etapa) {
       if (etapa) doramaEtapa = etapa;
@@ -3006,6 +3069,7 @@
 
     function isDoramaChannel(ch) {
       if (!ch) return false;
+      if (ch.tipo === 'youtube-real') return false; // YouTube de verdade, nao o motor sem anuncios
       if (ch.tipo === 'youtube-search' || ch.tipo === 'youtube-busca') return true;
       // Qualquer link do YouTube adicionado como canal (video, lista,
       // pesquisa, live, shorts, pagina de canal) usa o motor sem anuncios.

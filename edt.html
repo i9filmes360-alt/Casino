@@ -362,7 +362,7 @@ var PADRAO = [
   {"id":"ch-6","logo":"https://logocanais.pics/imagens/sbt.png","name":"SBT","url":"https://d1jvs4svzaqp8n.cloudfront.net/indexMobile.m3u8"},
   {"id":"ch-doramas","logo":"https://yt3.ggpht.com/jocSy_pg474X_tuQLSX3F86jdKPrbcXc9L3wQ-p6eiWiDrgMP-86cqtVpLFUO3qDhwJgFli_=s176-c-k-c0x00ffffff-no-rj-mo","name":"Doramas","url":"https://www.youtube.com/results?search_query=YOUKU+Portuguese+DUBLADO+EP","tipo":"youtube-search","termo":"YOUKU Portuguese DUBLADO EP","playlists":["PLJQu4a1LGQbg","PLIiTIj9yzFn8"],"autor":"YOUKU Portuguese"},
   {"id":"ch-novelas-turcas","logo":"https://yt3.ggpht.com/22Zoqf4OC9_UAxQr-ipaccpyGDLVmZ4EEwFqYiHcQeN1Xbh-qUQsVGvoIQfk1MDutX0O95Z9=s176-c-k-c0x00ffffff-no-rj-mo","name":"Novelas Turcas","url":"https://www.youtube.com/results?search_query=Amor+de+Novo+episodio+dublagem+portugues","tipo":"youtube-search","termo":"Amor de Novo episodio dublagem portugues","playlist":"PL0KXPp58EtRFYxxab_2Z9kCXz9d2V0328","autor":"Amor de Novo"},
-  {"id": "ch-youtube", "logo": "", "name": "YouTube", "url": "https://www.youtube.com/results?search_query=doramas+dublados+em+portugues", "tipo": "youtube-busca", "termo": "doramas dublados em portugues", "icone": "▶️", "subtitulo": "Buscar no YouTube • sem anúncios"},
+  {"id": "ch-youtube", "logo": "", "name": "YouTube", "url": "https://www.youtube.com/tv", "tipo": "youtube-real", "icone": "▶️", "subtitulo": "YouTube de verdade • Voltar volta para a lista"},
   {"id": "ch-macgyver-pluto", "logo": "https://images.pluto.tv/channels/63eb9dc84e83e70008abea92/colorLogoPNG.png", "name": "MacGyver (Pluto TV)", "url": "https://jmp2.uk/plu-63eb9dc84e83e70008abea92.m3u8"},
   {"id":"ch-cultura-fast","logo":"https://i.ibb.co/HDv0ZPZ1/quadrada-3-pequeno-1723832301.png","name":"Cultura Fast","url":"https://fpa-gateway.tvcultura.com.br:8181/memfs/606caef0-a290-413d-9f1f-8fcdb3a73831.m3u8"},
   {"id":"ch-tv-camara","logo":"https://i.imgur.com/Sdou1Ab.png","name":"TV Câmara","url":"https://stream3.camara.gov.br/tv1/manifest.m3u8"},
@@ -511,7 +511,9 @@ function desenhar() {
     var num = document.createElement('div'); num.className = 'num'; num.textContent = i + 1;
     var campos = document.createElement('div');
     campos.appendChild(campo('Nome do canal', c.name, function(v){ c.name = v; }));
-    if (c.tipo === 'youtube-busca') {
+    if (c.tipo === 'youtube-real') {
+      campos.appendChild(campo('▶️ YouTube de verdade (abre o youtube.com/tv no app; Voltar volta para a lista)', c.url, function(v){ c.url = v; }));
+    } else if (c.tipo === 'youtube-busca') {
       campos.appendChild(campo('▶️ YouTube — busca inicial (a mãe pode trocar na TV, sem anúncios)', c.termo || '', function(v){
         c.termo = v;
         c.url = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(v.trim()).replace(/%20/g, '+');
