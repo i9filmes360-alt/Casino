@@ -19,6 +19,12 @@
       "url": "https://cdn-6.nxplay.com.br/RECORD_SP/index.m3u8"
     },
     {
+      "id": "ch-3",
+      "logo": "https://logocanais.pics/imagens/band.png",
+      "name": "Band",
+      "url": "https://vipwaytvcdn.multtv.tv.br:5444/TVThathi_Band/index.m3u8"
+    },
+    {
       "id": "ch-youtube",
       "logo": "",
       "name": "YouTube",
@@ -327,15 +333,6 @@
       "logo": "https://pbr-str.srvsite.com/arquivos/9215/cabecalho-9215-20221226221427.png",
       "name": "CBTV",
       "url": "https://stmv2.samcast.com.br/carla7379/carla7379/playlist.m3u8"
-    },
-    {
-      "id": "ch-3",
-      "logo": "https://logocanais.pics/imagens/band.png",
-      "name": "Band",
-      "url": "https://vipwaytvcdn.multtv.tv.br:5444/TVThathi_Band/index.m3u8",
-      "alternativas": [
-        "https://rdcanais.cc/band"
-      ]
     },
     {
       "id": "ch-4",
