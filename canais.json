@@ -25,6 +25,12 @@
       "url": "https://vipwaytvcdn.multtv.tv.br:5444/TVThathi_Band/index.m3u8"
     },
     {
+      "id": "ch-manchete",
+      "logo": "",
+      "name": "Manchete",
+      "url": "https://stmv1.srvif.com/tvserie/tvserie/playlist.m3u8"
+    },
+    {
       "id": "ch-youtube",
       "logo": "",
       "name": "YouTube",
@@ -315,12 +321,6 @@
       "logo": "https://logocanais.pics/imagens/tntnovelas.png",
       "name": "TNT Novelas",
       "url": "https://cdn-6.nxplay.com.br/TNT_NOVELAS/index.m3u8"
-    },
-    {
-      "id": "ch-manchete",
-      "logo": "",
-      "name": "Manchete",
-      "url": "https://stmv1.srvif.com/tvserie/tvserie/playlist.m3u8"
     },
     {
       "id": "ch-caravana-play",
