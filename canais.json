@@ -110,34 +110,10 @@
       "icone": "📺"
     },
     {
-      "id": "ch-macgyver",
-      "logo": "https://i.ytimg.com/vi/rTMLyxLddlg/hqdefault.jpg",
-      "name": "MacGyver",
-      "url": "https://www.youtube.com/results?search_query=MacGyver+epis%C3%B3dio+dublado",
-      "tipo": "youtube-search",
-      "termo": "MacGyver episódio dublado",
-      "buscas": [
-        {
-          "termo": "MacGyver episódio",
-          "autor": "Sol Costa"
-        },
-        {
-          "termo": "MACGYVER PROFISSÃO PERIGO O julgamento final",
-          "autor": "POPULAR séries antigas"
-        },
-        {
-          "termo": "Profissão perigo Macgyver ele pôs sua vida em risco",
-          "autor": "POPULAR séries antigas"
-        },
-        {
-          "termo": "MacGyver O Julgamento Final dublada",
-          "autor": "Minha Série Antiga"
-        }
-      ],
-      "autor": "Sol Costa",
-      "filtro": "MacGyver",
-      "subtitulo": "MacGyver (Profissão Perigo) • 2 episódios + 2 filmes dublados • sem anúncios",
-      "icone": "📺"
+      "id": "ch-macgyver-pluto",
+      "logo": "https://images.pluto.tv/channels/63eb9dc84e83e70008abea92/colorLogoPNG.png",
+      "name": "MacGyver (Pluto TV)",
+      "url": "https://jmp2.uk/plu-63eb9dc84e83e70008abea92.m3u8"
     },
     {
       "id": "ch-sabrina",
@@ -492,12 +468,6 @@
       "logo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTrczO0h6krtZul9Ds8KeMcFjsWS-trTcUGGIvO2ojsgQ&s=10",
       "name": "Sertão TV",
       "url": "https://stmv8.samcast.com.br/tvsertaonet/tvsertaonet/playlist.m3u8"
-    },
-    {
-      "id": "ch-macgyver-pluto",
-      "logo": "https://images.pluto.tv/channels/63eb9dc84e83e70008abea92/logo.png?fit=fill&fm=png&h=80&w=280",
-      "name": "MacGyver (Pluto TV)",
-      "url": "https://stitcher-ipv4.pluto.tv/v1/stitch/embed/hls/channel/63eb9dc84e83e70008abea92/master.m3u8?advertisingId=&appName=web&appVersion=unknown&deviceDNT=0&deviceId=00000000-0000-4000-8000-000000000001&deviceMake=Chrome&deviceModel=web&deviceType=web&deviceVersion=unknown&includeExtendedEvents=true&serverSideAds=true&sid=00000000-0000-4000-8000-000000000002&userId="
     }
   ],
   "perfis": [
