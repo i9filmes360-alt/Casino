@@ -249,6 +249,60 @@
       "url": "https://cdn-6.nxplay.com.br/PLAY_TV/index.m3u8"
     },
     {
+      "id": "ch-agro-mais",
+      "logo": "https://logocanais.pics/imagens/agromais.png",
+      "name": "Agro+",
+      "url": "https://cdn-6.nxplay.com.br/AGRO_MAIS/index.m3u8"
+    },
+    {
+      "id": "ch-arte1",
+      "logo": "https://logocanais.pics/imagens/arte1.png",
+      "name": "Arte1",
+      "url": "https://cdn-6.nxplay.com.br/ARTE1/index.m3u8"
+    },
+    {
+      "id": "ch-discovery-home-health",
+      "logo": "https://logocanais.pics/imagens/discoveryheh.webp",
+      "name": "Discovery Home & Health",
+      "url": "https://cdn-6.nxplay.com.br/DISCOVERY_HH/index.m3u8"
+    },
+    {
+      "id": "ch-discovery-id",
+      "logo": "https://logocanais.pics/imagens/discoveryid.png",
+      "name": "Discovery ID",
+      "url": "https://cdn-6.nxplay.com.br/DISCOVERY_ID/index.m3u8"
+    },
+    {
+      "id": "ch-dreamworks",
+      "logo": "https://logocanais.pics/imagens/dreamworks.webp",
+      "name": "DreamWorks",
+      "url": "https://cdn-6.nxplay.com.br/DREAMWORKS/index.m3u8"
+    },
+    {
+      "id": "ch-dumdum",
+      "logo": "https://logocanais.pics/imagens/dumdum.webp",
+      "name": "DumDum",
+      "url": "https://cdn-6.nxplay.com.br/DUMDUM/index.m3u8"
+    },
+    {
+      "id": "ch-sabor-e-arte",
+      "logo": "https://logocanais.pics/imagens/saborearte.png",
+      "name": "Sabor e Arte",
+      "url": "https://cdn-6.nxplay.com.br/SABOR_E_ARTE/index.m3u8"
+    },
+    {
+      "id": "ch-sony-movies",
+      "logo": "https://logocanais.pics/imagens/sonymovies.png",
+      "name": "Sony Movies",
+      "url": "https://cdn-6.nxplay.com.br/SONY_MOVIES/index.m3u8"
+    },
+    {
+      "id": "ch-tnt-novelas",
+      "logo": "https://logocanais.pics/imagens/tntnovelas.png",
+      "name": "TNT Novelas",
+      "url": "https://cdn-6.nxplay.com.br/TNT_NOVELAS/index.m3u8"
+    },
+    {
       "id": "ch-3",
       "logo": "https://logocanais.pics/imagens/band.png",
       "name": "Band",
