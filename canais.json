@@ -41,6 +41,214 @@
       "url": "https://cdn-6.nxplay.com.br/HISTORY_2/index.m3u8"
     },
     {
+      "id": "ch-espn",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/ESPN_wordmark.svg/500px-ESPN_wordmark.svg.png",
+      "name": "ESPN",
+      "url": "https://cdn-6.nxplay.com.br/ESPN/index.m3u8"
+    },
+    {
+      "id": "ch-espn-2",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/ESPN_wordmark.svg/500px-ESPN_wordmark.svg.png",
+      "name": "ESPN 2",
+      "url": "https://cdn-6.nxplay.com.br/ESPN_2/index.m3u8"
+    },
+    {
+      "id": "ch-espn-3",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/ESPN_wordmark.svg/500px-ESPN_wordmark.svg.png",
+      "name": "ESPN 3",
+      "url": "https://cdn-6.nxplay.com.br/ESPN_3/index.m3u8"
+    },
+    {
+      "id": "ch-espn-4",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/ESPN_wordmark.svg/500px-ESPN_wordmark.svg.png",
+      "name": "ESPN 4",
+      "url": "https://cdn-6.nxplay.com.br/ESPN_4/index.m3u8"
+    },
+    {
+      "id": "ch-espn-5",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/ESPN_wordmark.svg/500px-ESPN_wordmark.svg.png",
+      "name": "ESPN 5",
+      "url": "https://cdn-6.nxplay.com.br/ESPN_5/index.m3u8"
+    },
+    {
+      "id": "ch-espn-6",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/ESPN_wordmark.svg/500px-ESPN_wordmark.svg.png",
+      "name": "ESPN 6",
+      "url": "https://cdn-6.nxplay.com.br/ESPN_6/index.m3u8"
+    },
+    {
+      "id": "ch-bandsports",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/BandSports2024.png/500px-BandSports2024.png",
+      "name": "BandSports",
+      "url": "https://cdn-6.nxplay.com.br/BAND_SPORTS/index.m3u8"
+    },
+    {
+      "id": "ch-n-sports",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/Logotipo_da_N_Sports.svg/500px-Logotipo_da_N_Sports.svg.png",
+      "name": "N Sports",
+      "url": "https://cdn-6.nxplay.com.br/NSPORTS/index.m3u8"
+    },
+    {
+      "id": "ch-cazetv",
+      "logo": "https://upload.wikimedia.org/wikipedia/pt/2/22/Logotipo_da_Caz%C3%A9TV.png",
+      "name": "CazéTV",
+      "url": "https://www.youtube.com/@CazeTV/streams",
+      "tipo": "youtube-search",
+      "termo": "CazeTV ao vivo",
+      "icone": "⚽",
+      "subtitulo": "Transmissões e vídeos • sem anúncios"
+    },
+    {
+      "id": "ch-xsports",
+      "logo": "",
+      "name": "Xsports",
+      "url": "https://cdn-6.nxplay.com.br/XSPORTS/index.m3u8"
+    },
+    {
+      "id": "ch-terra-viva",
+      "logo": "",
+      "name": "Terra Viva",
+      "url": "https://cdn-6.nxplay.com.br/TERRA_VIVA/index.m3u8"
+    },
+    {
+      "id": "ch-warner-channel",
+      "logo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Warner_Channel_2026.svg/500px-Warner_Channel_2026.svg.png",
+      "name": "Warner Channel",
+      "url": "https://cdn-6.nxplay.com.br/WARNER_CHANNEL/index.m3u8"
+    },
+    {
+      "id": "ch-sony-channel",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/e/ee/Sony_Channel_LA_2023.png",
+      "name": "Sony Channel",
+      "url": "https://cdn-6.nxplay.com.br/SONY_CHANNEL/index.m3u8"
+    },
+    {
+      "id": "ch-axn",
+      "logo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/AXN_logo_%282015%29.svg/500px-AXN_logo_%282015%29.svg.png",
+      "name": "AXN",
+      "url": "https://cdn-6.nxplay.com.br/AXN/index.m3u8"
+    },
+    {
+      "id": "ch-space",
+      "logo": "",
+      "name": "Space",
+      "url": "https://cdn-6.nxplay.com.br/SPACE/index.m3u8"
+    },
+    {
+      "id": "ch-tnt",
+      "logo": "",
+      "name": "TNT",
+      "url": "https://cdn-6.nxplay.com.br/TNT/index.m3u8"
+    },
+    {
+      "id": "ch-tnt-series",
+      "logo": "",
+      "name": "TNT Series",
+      "url": "https://cdn-6.nxplay.com.br/TNT_SERIES/index.m3u8"
+    },
+    {
+      "id": "ch-cartoon-network",
+      "logo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Cartoon_Network_2010_logo.svg/500px-Cartoon_Network_2010_logo.svg.png",
+      "name": "Cartoon Network",
+      "url": "https://cdn-6.nxplay.com.br/CARTOON_NETWORK/index.m3u8"
+    },
+    {
+      "id": "ch-cartoonito",
+      "logo": "",
+      "name": "Cartoonito",
+      "url": "https://cdn-6.nxplay.com.br/CARTOONITO/index.m3u8"
+    },
+    {
+      "id": "ch-discovery-kids",
+      "logo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Discovery_Kids_LA_2021_wordmark.png/500px-Discovery_Kids_LA_2021_wordmark.png",
+      "name": "Discovery Kids",
+      "url": "https://cdn-6.nxplay.com.br/DISCOVERY_KIDS/index.m3u8"
+    },
+    {
+      "id": "ch-tooncast",
+      "logo": "",
+      "name": "Tooncast",
+      "url": "https://cdn-6.nxplay.com.br/TOONCAST/index.m3u8"
+    },
+    {
+      "id": "ch-discovery-channel",
+      "logo": "",
+      "name": "Discovery Channel",
+      "url": "https://cdn-6.nxplay.com.br/DISCOVERY_CHANNEL/index.m3u8"
+    },
+    {
+      "id": "ch-discovery-turbo",
+      "logo": "",
+      "name": "Discovery Turbo",
+      "url": "https://cdn-6.nxplay.com.br/DISCOVERY_TURBO/index.m3u8"
+    },
+    {
+      "id": "ch-discovery-theater",
+      "logo": "",
+      "name": "Discovery Theater",
+      "url": "https://cdn-6.nxplay.com.br/DISCOVERY_THEATER/index.m3u8"
+    },
+    {
+      "id": "ch-discovery-world",
+      "logo": "",
+      "name": "Discovery World",
+      "url": "https://cdn-6.nxplay.com.br/DISCOVERY_WORLD/index.m3u8"
+    },
+    {
+      "id": "ch-discovery-science",
+      "logo": "",
+      "name": "Discovery Science",
+      "url": "https://cdn-6.nxplay.com.br/DISCOVERY_SCIENCE/index.m3u8"
+    },
+    {
+      "id": "ch-animal-planet",
+      "logo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/2018_Animal_Planet_logo.svg/500px-2018_Animal_Planet_logo.svg.png",
+      "name": "Animal Planet",
+      "url": "https://cdn-6.nxplay.com.br/ANIMAL_PLANET/index.m3u8"
+    },
+    {
+      "id": "ch-food-network",
+      "logo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Food-network_color.svg/500px-Food-network_color.svg.png",
+      "name": "Food Network",
+      "url": "https://cdn-6.nxplay.com.br/FOOD_NETWORK/index.m3u8"
+    },
+    {
+      "id": "ch-cnn-brasil",
+      "logo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/CNN_Brasil_2026_logo.svg/500px-CNN_Brasil_2026_logo.svg.png",
+      "name": "CNN Brasil",
+      "url": "https://cdn-6.nxplay.com.br/CNN_BRASIL/index.m3u8"
+    },
+    {
+      "id": "ch-bandnews",
+      "logo": "",
+      "name": "BandNews",
+      "url": "https://cdn-6.nxplay.com.br/BAND_NEWS/index.m3u8"
+    },
+    {
+      "id": "ch-tv-brasil",
+      "logo": "",
+      "name": "TV Brasil",
+      "url": "https://cdn-6.nxplay.com.br/TV_BRASIL/index.m3u8"
+    },
+    {
+      "id": "ch-rede-vida",
+      "logo": "",
+      "name": "Rede Vida",
+      "url": "https://cdn-6.nxplay.com.br/REDE_VIDA/index.m3u8"
+    },
+    {
+      "id": "ch-sesctv",
+      "logo": "",
+      "name": "SescTV",
+      "url": "https://cdn-6.nxplay.com.br/SESC_TV/index.m3u8"
+    },
+    {
+      "id": "ch-playtv",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/6/6c/PlayTV20062020.png",
+      "name": "PlayTV",
+      "url": "https://cdn-6.nxplay.com.br/PLAY_TV/index.m3u8"
+    },
+    {
       "id": "ch-3",
       "logo": "https://logocanais.pics/imagens/band.png",
       "name": "Band",
