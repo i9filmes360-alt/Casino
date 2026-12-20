@@ -1706,12 +1706,25 @@
       iframeEl.src = 'about:blank';
       focusShield.classList.remove('passthrough');
       sidebar.classList.add('collapsed');
-      showChannelOSD(channel, currentIndex + 1, 'YouTube de verdade • Voltar volta para a lista');
+      showChannelOSD(channel, currentIndex + 1, channel.tipo === 'pagina-direta' ? 'Voltar volta para a lista' : 'YouTube de verdade • Voltar volta para a lista');
       const ponte = window.TVMaeNative;
-      if (ponte && typeof ponte.abrirYouTubeReal === 'function') {
+      if (ponte && channel.tipo === 'pagina-direta' &&
+          typeof ponte.abrirPaginaDireta === 'function') {
+        youtubeRealAberto = true;
+        try { ponte.abrirPaginaDireta(channel.url); return; }
+        catch (err) { youtubeRealAberto = false; }
+      }
+      if (ponte && typeof ponte.abrirYouTubeReal === 'function' &&
+          channel.tipo !== 'pagina-direta') {
         youtubeRealAberto = true;
         try { ponte.abrirYouTubeReal(channel.url || 'https://www.youtube.com/tv'); return; }
         catch (err) { youtubeRealAberto = false; }
+      }
+      if (channel.tipo === 'pagina-direta') {
+        // Navegador comum / APK antigo: iframe em tela cheia.
+        mostrarPaginaWeb(channel, channelNumber, channel.url,
+          'Página web (segure OK ou ▶/⏸ se pausado)', ++playToken);
+        return;
       }
       showToast('Abrindo o YouTube de verdade… Voltar do navegador retorna para a lista.');
       setTimeout(() => { window.location.href = channel.url || 'https://www.youtube.com/tv'; }, 600);
@@ -1731,7 +1744,7 @@
       const channel = channels[index];
       const channelNumber = index + 1;
 
-      if (channel.tipo === 'youtube-real') {
+      if (channel.tipo === 'youtube-real' || channel.tipo === 'pagina-direta') {
         closeDorama();
         renderChannels();
         abrirYouTubeReal(channel);
