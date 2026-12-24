@@ -2538,6 +2538,13 @@
         "url": "https://pub-85b144efe7c44f82b73f697fc8af4937.r2.dev/filmes/1518204.mp4",
         "capa": "https://image.tmdb.org/t/p/w500/alhhrpj1PSAn5bfz4Os1k7Bweoj.jpg",
         "categoria": "Ficção"
+      },
+      {
+        "id": "filme-my1sohl0brh0",
+        "titulo": "Dia Ruim 2026",
+        "url": "https://pub-1a58381da26d4f2c8f093296c23c8d8e.r2.dev/m/Dia%20Ruim%20_2026_%20_tmdb_1515392_443a912e.mp4",
+        "capa": "https://image.tmdb.org/t/p/w342/9o5Mqm63VXfqZBoBzMwaFO9sNPl.jpg",
+        "categoria": "Ação"
       }
     ]
   }
