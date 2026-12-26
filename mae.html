@@ -693,7 +693,7 @@
   <!-- Painel de Canais / Gerenciamento -->
   <aside id="sidebar" class="collapsed">
     <div class="sidebar-header">
-      <div class="brand">i9TV • Guia <span style="font-size:.65em;opacity:.75">TV_MAE 3.13 macgyver</span></div>
+      <div class="brand">i9TV • Guia <span style="font-size:.65em;opacity:.75">TV_MAE 3.15 classicos-youtube</span></div>
       <div class="header-actions">
         <button id="btn-open-add" class="btn-top btn-add focusable" tabindex="0">+ Canal</button>
         <button id="btn-open-m3u" class="btn-top focusable" tabindex="0">+ M3U</button>
@@ -1056,7 +1056,9 @@
     // tocou (nem daqui, nem testado por bbnetto no Brasil), entao ela
     // segue na pagina do rdcanais, mas o app aperta o play sozinho
     // (clique automatico nativo) para funcionar so com o controle.
-    const CANAIS_REMOVIDOS = ['ch-jeannie','ch-sabrina','ch-feiticeira','ch-casal20','ch-panteras','ch-kojak','ch-trovao-azul','ch-carro-comando','ch-vegas','ch-barnaby-jones','ch-rei-dos-ladroes','ch-swat','ch-outros-classicos'];
+    // Classicos (281-294) voltaram em 2026-12-26 como youtube-real:
+    // nenhum canal sai da lista na migracao.
+    const CANAIS_REMOVIDOS = [];
     function migrateRdcanais(list, inserirNovos) {
       if (!Array.isArray(list)) return list;
       // Grades de series antigas (9 e 11-22) nao tocavam na TV: saem
@@ -1084,6 +1086,19 @@
           ch.url = 'https://www.youtube.com/results?search_query=doramas+dublados+em+portugues';
           delete ch.termo; delete ch.playlists; delete ch.playlist; delete ch.autor;
           ch.subtitulo = 'Doramas dublados no YouTube • Voltar volta para a lista';
+        }
+        // Canais de busca sem anuncios (youtube-search: Novelas
+        // Turcas 72 e classicos 281-294) davam tela preta. Viram
+        // YouTube de verdade ja na busca do programa dublado, igual
+        // ao Doramas 70; Voltar retorna a lista.
+        if (ch.tipo === 'youtube-search') {
+          const termo = String(ch.termo || ((ch.name || 'videos') + ' episodio dublado')).trim();
+          ch.tipo = 'youtube-real';
+          ch.url = 'https://www.youtube.com/results?search_query=' +
+            encodeURIComponent(termo).replace(/%20/g, '+');
+          delete ch.termo; delete ch.playlists; delete ch.playlist;
+          delete ch.buscas; delete ch.autor; delete ch.filtro;
+          ch.subtitulo = (ch.name || 'Videos') + ' no YouTube • Voltar volta para a lista';
         }
         if (ch.id === 'ch-youtube' && ch.tipo !== 'youtube-real') {
           ch.tipo = 'youtube-real';
@@ -1719,13 +1734,20 @@
           showToast('Esse endereço não tocou — abrindo o próximo…');
           tocarCanal(channel, channelNumber, reservas[0],
                      (profundidade || 0) + 1, reservas.slice(1));
-        } else if (channel.id === 'ch-macgyver-pluto' && mensagemFinal) {
-          // MacGyver ao vivo nao carregou: abre episodios dublados no
-          // YouTube de verdade em vez de deixar a mae numa tela morta.
-          showToast('MacGyver ao vivo não carregou — abrindo episódios no YouTube…');
+        } else if (mensagemFinal && /jmp2\.uk\/plu-|\.pluto\.tv\//.test(url)) {
+          // Canal Pluto ao vivo nao carregou (73 MacGyver, 280 Star
+          // Trek): abre episodios dublados no YouTube de verdade em
+          // vez de deixar a mae numa tela morta.
+          const nomeLimpo = String(channel.name || '')
+            .replace(/\s*\(Pluto TV\)\s*/i, '').replace(/^Pluto TV\s+/i, '');
+          const termo = channel.id === 'ch-macgyver-pluto'
+            ? 'MacGyver profissão perigo episódio dublado'
+            : nomeLimpo + ' episódio dublado';
+          showToast(nomeLimpo + ' ao vivo não carregou — abrindo episódios no YouTube…');
           abrirYouTubeReal(Object.assign({}, channel, {
             tipo: 'youtube-real',
-            url: 'https://www.youtube.com/results?search_query=MacGyver+profiss%C3%A3o+perigo+epis%C3%B3dio+dublado'
+            url: 'https://www.youtube.com/results?search_query=' +
+              encodeURIComponent(termo).replace(/%20/g, '+')
           }));
         } else if (mensagemFinal) {
           showToast(mensagemFinal);
@@ -1988,7 +2010,8 @@
         renderChannels();
         const termo = channel.id === 'ch-macgyver-pluto'
           ? 'MacGyver profissão perigo episódio dublado'
-          : String(channel.name || '').replace(/\s*\(Pluto TV\)\s*/i, '') + ' dublado';
+          : String(channel.name || '').replace(/\s*\(Pluto TV\)\s*/i, '')
+              .replace(/^Pluto TV\s+/i, '') + ' episódio dublado';
         abrirYouTubeReal(Object.assign({}, channel, {
           tipo: 'youtube-real',
           url: 'https://www.youtube.com/results?search_query=' +
@@ -3587,7 +3610,7 @@
     let doramaCache = null;   // {termo, videos, em}
     let doramaSeparado = false;
     let doramaTocandoOk = false;
-    const APP_VERSAO = '3.13 macgyver';
+    const APP_VERSAO = '3.15 classicos-youtube';
     let doramaEtapa = '';
     function doramaAviso(msg, etapa) {
       if (etapa) doramaEtapa = etapa;
@@ -4430,6 +4453,7 @@
         // canal ao vivo de nome igual ou parecido: falar "MacGyver"
         // entra no 73 ao vivo, nao no 282 de busca que trava.
         if (nota && ch.tipo === 'youtube-search') nota -= 15;
+        if (nota && ch.id === 'ch-macgyver') nota -= 15; // 282 perde p/ o 73
         if (nota > melhorNota) { melhorNota = nota; melhor = i; }
       });
       return melhorNota >= 20 ? melhor : -1;
@@ -4538,11 +4562,23 @@
       const favoritos = [
         [/mac ?gyver|mag ?aiver|mac ?gaiver|profissao perigo/, 'macgyver', 73],
         [/lagrima|sereia/, 'lagrima da sereia', 71],
-        [/jeannie|genio/, 'jeannie', 0],
+        [/jeannie|genio/, 'jeannie', 281],
+        [/feiticeira/, 'feiticeira', 284],
+        [/sabrina/, 'sabrina', 283],
+        [/casal ?20|casal vinte/, 'casal 20', 285],
+        [/panteras/, 'panteras', 286],
+        [/kojak/, 'kojak', 287],
+        [/trovao azul/, 'trovao azul', 288],
+        [/carro comando/, 'carro comando', 289],
+        [/^vegas$/, 'vegas', 290],
+        [/barnaby/, 'barnaby jones', 291],
+        [/rei dos ladroes/, 'rei dos ladroes', 292],
+        [/s ?w ?a ?t|swat/, 's w a t', 293],
+        [/star trek|jornada nas estrelas/, 'star trek', 280],
         [/^globo$/, 'globo', 1],
         [/^youtube$/, 'youtube', 2],
         [/^dorama(s)?$/, 'doramas', 70],
-        [/^novela(s)? turca(s)?$/, 'novelas turcas', 0]
+        [/^novela(s)? turca(s)?$/, 'novelas turcas', 72]
       ];
       for (const [re, alvo, numero] of favoritos) {
         if (re.test(frase)) {
