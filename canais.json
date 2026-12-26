@@ -1816,6 +1816,24 @@
       "tipo": "youtube-real",
       "subtitulo": "Outros Clássicos no YouTube • Voltar volta para a lista",
       "icone": "📺"
+    },
+    {
+      "id": "ch-sheena-rainha-da-selva",
+      "logo": "",
+      "name": "Sheena a Rainha da Selva",
+      "url": "https://www.youtube.com/results?search_query=Sheena+a+Rainha+da+Selva+epis%C3%B3dio+dublado",
+      "tipo": "youtube-real",
+      "subtitulo": "Sheena a Rainha da Selva no YouTube • Voltar volta para a lista",
+      "icone": "📺"
+    },
+    {
+      "id": "ch-xena",
+      "logo": "",
+      "name": "Xena",
+      "url": "https://www.youtube.com/results?search_query=Xena+A+Princesa+Guerreira+epis%C3%B3dio+dublado",
+      "tipo": "youtube-real",
+      "subtitulo": "Xena: A Princesa Guerreira no YouTube • Voltar volta para a lista",
+      "icone": "📺"
     }
   ],
   "perfis": [

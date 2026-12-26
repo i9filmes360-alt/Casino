@@ -693,7 +693,7 @@
   <!-- Painel de Canais / Gerenciamento -->
   <aside id="sidebar" class="collapsed">
     <div class="sidebar-header">
-      <div class="brand">i9TV • Guia <span style="font-size:.65em;opacity:.75">TV_MAE 3.15 classicos-youtube</span></div>
+      <div class="brand">i9TV • Guia <span style="font-size:.65em;opacity:.75">TV_MAE 3.16 xena-sheena</span></div>
       <div class="header-actions">
         <button id="btn-open-add" class="btn-top btn-add focusable" tabindex="0">+ Canal</button>
         <button id="btn-open-m3u" class="btn-top focusable" tabindex="0">+ M3U</button>
@@ -3610,7 +3610,7 @@
     let doramaCache = null;   // {termo, videos, em}
     let doramaSeparado = false;
     let doramaTocandoOk = false;
-    const APP_VERSAO = '3.15 classicos-youtube';
+    const APP_VERSAO = '3.16 xena-sheena';
     let doramaEtapa = '';
     function doramaAviso(msg, etapa) {
       if (etapa) doramaEtapa = etapa;
@@ -4575,6 +4575,8 @@
         [/rei dos ladroes/, 'rei dos ladroes', 292],
         [/s ?w ?a ?t|swat/, 's w a t', 293],
         [/star trek|jornada nas estrelas/, 'star trek', 280],
+        [/sheena|rainha da selva/, 'sheena', 295],
+        [/xena|princesa guerreira/, 'xena', 296],
         [/^globo$/, 'globo', 1],
         [/^youtube$/, 'youtube', 2],
         [/^dorama(s)?$/, 'doramas', 70],
