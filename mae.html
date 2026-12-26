@@ -100,6 +100,33 @@
       pointer-events: none;
     }
 
+    /* Player comum da Locadora: pausar, voltar e adiantar */
+    #player-controls {
+      position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%);
+      width: min(920px, 94vw); z-index: 55; padding: 16px 20px 14px;
+      background: rgba(8,12,20,.94); border: 2px solid var(--accent);
+      border-radius: 18px; box-shadow: 0 14px 40px rgba(0,0,0,.85);
+      opacity: 0; pointer-events: none; transition: opacity .25s;
+    }
+    #player-controls.visible { opacity: 1; pointer-events: auto; }
+    #player-title { font-size: 1.25rem; font-weight: 900; margin-bottom: 10px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #player-progress-wrap { display:flex; align-items:center; gap:12px; font-weight:800;
+      font-variant-numeric: tabular-nums; }
+    #player-progress { flex:1; height:14px; background:#263248; border-radius:99px;
+      overflow:hidden; cursor:pointer; }
+    #player-progress-fill { height:100%; width:0%; background:var(--accent); }
+    #player-buttons { display:flex; justify-content:center; gap:18px; margin-top:14px; }
+    .player-btn { min-width:150px; padding:14px 20px; border-radius:14px; border:2px solid #334155;
+      background:#17233a; color:#fff; font-size:1.25rem; font-weight:900; cursor:pointer; }
+    .player-btn:focus { background:#0056fc; }
+    #player-hint { text-align:center; color:var(--text-muted); font-weight:700; margin-top:10px; }
+    @media (max-width: 700px) {
+      #player-controls { bottom:14px; padding:12px; }
+      .player-btn { min-width:0; flex:1; padding:14px 6px; font-size:1.05rem; }
+      #player-title { font-size:1rem; }
+    }
+
     .hidden {
       display: none !important;
     }
@@ -595,6 +622,19 @@
       background: #1c2433; color: var(--text-main); cursor: pointer;
     }
     .pin-tecla.pin-acao { font-size: 1.15rem; }
+    .filmes-pasta-card {
+      background: linear-gradient(135deg, rgba(255,183,3,.30), rgba(255,126,182,.22)) !important;
+      border-color: rgba(255,183,3,.75) !important;
+    }
+    .categoria-card .perfil-avatar { font-size: 3.4rem; }
+    .filmes-item-card .d-titulo { font-size: 1.32rem; line-height: 1.3; }
+    .filmes-item-card .d-meta { font-size: 1rem; }
+    .filmes-vazio {
+      grid-column: 1 / -1; justify-self: center; text-align: center;
+      max-width: 900px; margin-top: 8vh; padding: 44px 40px;
+      background: var(--card-bg); border: 3px solid rgba(255,183,3,.65);
+      border-radius: 22px; font-size: 2rem; font-weight: 900; line-height: 1.45;
+    }
     .pin-tecla:focus {
       background: #2a1e33 !important; border-color: #ff7eb6 !important;
       outline: 4px solid #ff7eb6 !important; outline-offset: 2px;
@@ -618,6 +658,22 @@
   <!-- Escudo Inteligente -->
   <div id="focus-shield"></div>
 
+  <!-- Player comum da Locadora -->
+  <div id="player-controls" aria-label="Controles do filme">
+    <div id="player-title">Filme</div>
+    <div id="player-progress-wrap">
+      <span id="player-time-now">0:00</span>
+      <div id="player-progress"><div id="player-progress-fill"></div></div>
+      <span id="player-time-total">--:--</span>
+    </div>
+    <div id="player-buttons">
+      <button id="btn-player-back" class="player-btn focusable" tabindex="0">⏪ 10s</button>
+      <button id="btn-player-play" class="player-btn focusable" tabindex="0">⏯ Pausar</button>
+      <button id="btn-player-fwd" class="player-btn focusable" tabindex="0">⏩ 10s</button>
+    </div>
+    <div id="player-hint">← volta • OK pausa/continua • → adianta • Voltar fecha a barra</div>
+  </div>
+
   <!-- Visor Numérico ao Digitar no Controle/Teclado -->
   <div id="numpad-osd" class="hidden">
     <div id="numpad-digits">1</div>
@@ -637,7 +693,7 @@
   <!-- Painel de Canais / Gerenciamento -->
   <aside id="sidebar" class="collapsed">
     <div class="sidebar-header">
-      <div class="brand">i9TV • Guia</div>
+      <div class="brand">i9TV • Guia <span style="font-size:.65em;opacity:.75">TV_MAE 3.12 doramas-youtube</span></div>
       <div class="header-actions">
         <button id="btn-open-add" class="btn-top btn-add focusable" tabindex="0">+ Canal</button>
         <button id="btn-open-m3u" class="btn-top focusable" tabindex="0">+ M3U</button>
@@ -813,12 +869,15 @@
       {
         id: 'ch-doramas',
         name: 'Doramas',
-        url: 'https://www.youtube.com/results?search_query=YOUKU+Portuguese+DUBLADO+EP',
+        // Doramas DENTRO do YouTube de verdade (pedido de bbnetto em
+        // 2026-12-26: a grade sem anuncios nunca funcionou na TV).
+        // Abre ja na busca de doramas dublados, sem digitar nada;
+        // anuncios aceitos aqui como no canal 2. Voltar retorna a lista.
+        url: 'https://www.youtube.com/results?search_query=doramas+dublados+em+portugues',
         logo: 'https://yt3.ggpht.com/jocSy_pg474X_tuQLSX3F86jdKPrbcXc9L3wQ-p6eiWiDrgMP-86cqtVpLFUO3qDhwJgFli_=s176-c-k-c0x00ffffff-no-rj-mo',
-        tipo: 'youtube-search',
-        termo: 'YOUKU Portuguese DUBLADO EP',
-        playlists: ['PLJQu4a1LGQbg', 'PLIiTIj9yzFn8'],
-        autor: 'YOUKU Portuguese'
+        tipo: 'youtube-real',
+        subtitulo: 'Doramas dublados no YouTube • Voltar volta para a lista',
+        icone: '💖'
       },
       {
         id: 'ch-novelas-turcas',
@@ -1017,6 +1076,15 @@
         if (!ch || typeof ch.url !== 'string') return;
         // Canal 7 virou YouTube real: listas guardadas/remotas antigas
         // (busca sem anuncios) sao convertidas na abertura.
+        // Canal Doramas virou YouTube de verdade (2026-12-26): listas
+        // vivas/guardadas antigas (grade sem anuncios, travada na TV)
+        // sao convertidas na abertura, ja na busca de doramas dublados.
+        if (ch.id === 'ch-doramas') {
+          ch.tipo = 'youtube-real';
+          ch.url = 'https://www.youtube.com/results?search_query=doramas+dublados+em+portugues';
+          delete ch.termo; delete ch.playlists; delete ch.playlist; delete ch.autor;
+          ch.subtitulo = 'Doramas dublados no YouTube • Voltar volta para a lista';
+        }
         if (ch.id === 'ch-youtube' && ch.tipo !== 'youtube-real') {
           ch.tipo = 'youtube-real';
           ch.url = 'https://www.youtube.com/tv';
@@ -1174,6 +1242,11 @@
           if (data && !Array.isArray(data) && Array.isArray(data.perfis)) {
             applyRemotePerfis(data.perfis);
           }
+          // Locadora Filmes: secao nova; canais.json antigo, sem ela, nao apaga nada
+          if (data && !Array.isArray(data) && data.locadora_filmes &&
+              typeof data.locadora_filmes === 'object') {
+            applyRemoteFilmes(data.locadora_filmes);
+          }
           applyRemoteChannels(list);
         })
         .catch(() => { /* sem internet ou arquivo fora do ar: segue com a lista guardada, em silencio */ })
@@ -1280,6 +1353,19 @@
 
     function keepFocusOnApp() {
       if (isAnyModalOpen() || isSidebarOpen() || isDoramaListaOpen()) return;
+      if (typeof playerControlsVisible !== 'undefined' && playerControlsVisible) return;
+      // Locadora aberta (sidebar fechada): o foco fica nos cards.
+      // Sem isto, o vigia de foco roubava o foco para a ancora
+      // invisivel a cada 300ms e o OK do controle nao abria nada
+      // no TV Box (no PC/celular o clique do mouse/toque escondia).
+      if (typeof locadoraState !== 'undefined' && locadoraState &&
+          locadoraState.nivel !== 'tocando' && locadoraState.nivel !== 'filmes-tocando') {
+        const atual = document.activeElement;
+        if (atual && locadoraPanel.contains(atual)) return;
+        const cards = locadoraGrid.querySelectorAll('.perfil-card, .filme-card, .pin-tecla');
+        if (cards.length) { cards[0].focus(); return; }
+        return;
+      }
       if (focusShield.classList.contains('passthrough')) return;
       const active = document.activeElement;
       if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA')) return;
@@ -1467,7 +1553,7 @@
         const meuToken = (typeof token === 'number') ? token : playToken;
         const ponte = window.TVMaeNative;
         if (ponte && typeof ponte.toqueAutomatico === 'function') {
-          showToast('Tentando apertar o play sozinho…');
+          showToast('Apertando o play sozinho…');
           [2500, 5000].forEach((espera) => {
             setTimeout(() => {
               if (meuToken !== playToken) return; // ja trocou de canal
@@ -1480,6 +1566,138 @@
         }
       }
     }
+
+
+    // ===== Player comum da Locadora (TV, celular e PC) =====
+    const playerControls = document.getElementById('player-controls');
+    const playerTitle = document.getElementById('player-title');
+    const playerTimeNow = document.getElementById('player-time-now');
+    const playerTimeTotal = document.getElementById('player-time-total');
+    const playerProgress = document.getElementById('player-progress');
+    const playerProgressFill = document.getElementById('player-progress-fill');
+    const btnPlayerBack = document.getElementById('btn-player-back');
+    const btnPlayerPlay = document.getElementById('btn-player-play');
+    const btnPlayerFwd = document.getElementById('btn-player-fwd');
+    let playerControlsVisible = false;
+    let playerControlsTimer = null;
+    let playerLocadoraTitulo = '';
+    let playerSeekPendente = 0;
+    let playerSeekDir = 0, playerSeekVezes = 0, playerSeekQuando = 0;
+
+    function locadoraTocando() {
+      return !!(typeof locadoraState !== 'undefined' && locadoraState &&
+        (locadoraState.nivel === 'tocando' || locadoraState.nivel === 'filmes-tocando'));
+    }
+    function fmtTempo(seg) {
+      if (!isFinite(seg) || seg < 0) return '--:--';
+      seg = Math.floor(seg);
+      const h = Math.floor(seg / 3600), m = Math.floor((seg % 3600) / 60), s2 = seg % 60;
+      const mm = h ? String(m).padStart(2, '0') : String(m);
+      return (h ? h + ':' : '') + mm + ':' + String(s2).padStart(2, '0');
+    }
+    function playerAtualizarBarra() {
+      const dur = videoEl.duration, agora = videoEl.currentTime || 0;
+      playerTimeNow.textContent = fmtTempo(agora);
+      playerTimeTotal.textContent = isFinite(dur) ? fmtTempo(dur) : '--:--';
+      playerProgressFill.style.width =
+        (isFinite(dur) && dur > 0 ? Math.min(100, agora / dur * 100) : 0) + '%';
+      btnPlayerPlay.textContent = videoEl.paused ? '▶ Continuar' : '⏸ Pausar';
+    }
+    function playerMostrarBarra(focarPlay) {
+      if (!locadoraTocando()) return;
+      playerTitle.textContent = playerLocadoraTitulo || 'Filme da Locadora';
+      playerControls.classList.add('visible');
+      playerControlsVisible = true;
+      playerAtualizarBarra();
+      clearTimeout(playerControlsTimer);
+      playerControlsTimer = setTimeout(playerEsconderBarra, 5000);
+      if (focarPlay) btnPlayerPlay.focus();
+    }
+    function playerEsconderBarra() {
+      clearTimeout(playerControlsTimer);
+      playerControls.classList.remove('visible');
+      playerControlsVisible = false;
+      if (locadoraTocando()) anchor.focus({ preventScroll: true });
+    }
+    function playerIniciarLocadora(titulo) {
+      playerLocadoraTitulo = titulo || 'Filme da Locadora';
+      playerSeekPendente = 0; playerSeekDir = 0; playerSeekVezes = 0;
+      playerMostrarBarra(false);
+    }
+    function playerPararLocadora() {
+      playerEsconderBarra();
+      playerLocadoraTitulo = '';
+    }
+    function playerSeek(seg) {
+      playerMostrarBarra(false);
+      if (!iframeEl.classList.contains('hidden')) {
+        showToast('Esse link abre como página: pausar e adiantar ficam nos controles da própria página. Voltar sai do filme.');
+        return false;
+      }
+      if (videoEl.classList.contains('hidden')) return false;
+      const dur = videoEl.duration;
+      if (!isFinite(dur)) {
+        if (dur === Infinity) {
+          showToast('Isso é transmissão ao vivo: não dá para adiantar.');
+          return false;
+        }
+        playerSeekPendente += seg; // ainda carregando: aplica quando a duração chegar
+        showToast((seg > 0 ? '⏩ Adiantar ' : '⏪ Voltar ') + Math.abs(seg) + 's quando carregar');
+        return true;
+      }
+      const alvo = Math.max(0, Math.min(Math.max(0, dur - 0.5), (videoEl.currentTime || 0) + seg));
+      try { videoEl.currentTime = alvo; } catch (err) {}
+      if (typeof doramaState !== 'undefined' && doramaState && doramaSeparado) {
+        try { audioEl.currentTime = alvo; } catch (err) {}
+      }
+      playerAtualizarBarra();
+      showToast((seg > 0 ? '⏩ ' : '⏪ ') + fmtTempo(alvo) + ' / ' + fmtTempo(dur));
+      return true;
+    }
+    function playerSeekRepetido(dir) {
+      const agora = Date.now();
+      if (dir === playerSeekDir && agora - playerSeekQuando < 1500) playerSeekVezes++;
+      else { playerSeekDir = dir; playerSeekVezes = 1; }
+      playerSeekQuando = agora;
+      const passo = playerSeekVezes >= 3 ? 60 : playerSeekVezes === 2 ? 30 : 10;
+      return playerSeek(dir * passo);
+    }
+    function playerPlayPause(forcar) {
+      playerMostrarBarra(false);
+      if (!iframeEl.classList.contains('hidden')) { togglePlayPause(); return; }
+      if (typeof doramaState !== 'undefined' && doramaState && doramaState.mode === 'tocando') {
+        doramaPlayPause(forcar);
+      } else if (!videoEl.classList.contains('hidden')) {
+        const tocar = typeof forcar === 'boolean' ? forcar : videoEl.paused;
+        if (tocar) videoEl.play().catch(() => {}); else videoEl.pause();
+      }
+      setTimeout(playerAtualizarBarra, 60);
+    }
+    btnPlayerBack.addEventListener('click', () => playerSeek(-10));
+    btnPlayerFwd.addEventListener('click', () => playerSeek(10));
+    btnPlayerPlay.addEventListener('click', () => playerPlayPause());
+    playerProgress.addEventListener('click', (e) => {
+      const dur = videoEl.duration;
+      if (!isFinite(dur) || dur <= 0) return;
+      const r = playerProgress.getBoundingClientRect();
+      const frac = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+      playerSeek(frac * dur - (videoEl.currentTime || 0));
+    });
+    videoEl.addEventListener('timeupdate', () => { if (playerControlsVisible) playerAtualizarBarra(); });
+    videoEl.addEventListener('loadedmetadata', () => {
+      if (playerSeekPendente && isFinite(videoEl.duration)) {
+        const seg = playerSeekPendente; playerSeekPendente = 0; playerSeek(seg);
+      }
+      if (playerControlsVisible) playerAtualizarBarra();
+    });
+    videoEl.addEventListener('play', playerAtualizarBarra);
+    videoEl.addEventListener('pause', playerAtualizarBarra);
+    // Toque/clique no filme (celular e PC): mostra a barra; toque de novo pausa.
+    focusShield.addEventListener('click', () => {
+      if (!locadoraTocando()) return;
+      if (playerControlsVisible) playerPlayPause();
+      else playerMostrarBarra(false);
+    });
 
     function tocarCanal(channel, channelNumber, urlBruta, profundidade, alternativas) {
       const token = ++playToken;
@@ -1498,7 +1716,7 @@
         if (avancou || token !== playToken) return;
         avancou = true;
         if (reservas.length) {
-          showToast('Esse endereço não tocou — tentando o próximo…');
+          showToast('Esse endereço não tocou — abrindo o próximo…');
           tocarCanal(channel, channelNumber, reservas[0],
                      (profundidade || 0) + 1, reservas.slice(1));
         } else if (mensagemFinal) {
@@ -1547,7 +1765,7 @@
           videoEl.addEventListener('playing', aoComecar, { once: true });
           relogioReserva = setTimeout(() => {
             videoEl.removeEventListener('playing', aoComecar);
-            avancarReserva('Essa transmissão não carregou agora. Tente outro canal na lista (OK).');
+            avancarReserva('Essa transmissão não carregou agora. Escolha outro canal na lista (OK).');
           }, 10000);
         }
         if (typeof Hls !== 'undefined' && Hls.isSupported()) {
@@ -1560,14 +1778,14 @@
           hlsInstance.on(Hls.Events.ERROR, (ev, data) => {
             if (data && data.fatal && token === playToken) {
               if (relogioReserva) clearTimeout(relogioReserva);
-              avancarReserva('Essa transmissão não carregou agora. Tente outro canal na lista (OK).');
+              avancarReserva('Essa transmissão não carregou agora. Escolha outro canal na lista (OK).');
             }
           });
         } else if (videoEl.canPlayType('application/vnd.apple.mpegurl')) {
           const aoErrarNativo = () => {
             videoEl.removeEventListener('error', aoErrarNativo, true);
             if (relogioReserva) clearTimeout(relogioReserva);
-            avancarReserva('Essa transmissão não carregou agora. Tente outro canal na lista (OK).');
+            avancarReserva('Essa transmissão não carregou agora. Escolha outro canal na lista (OK).');
           };
           videoEl.addEventListener('error', aoErrarNativo, true);
           setTimeout(() => videoEl.removeEventListener('error', aoErrarNativo, true), 15000);
@@ -1589,11 +1807,11 @@
           if (token !== playToken) return;
           dashInstance = dashjs.MediaPlayer().create();
           dashInstance.on(dashjs.MediaPlayer.events.ERROR, () => {
-            avancarReserva('Essa transmissão (DASH) não carregou agora. Tente outro canal na lista (OK).');
+            avancarReserva('Essa transmissão (DASH) não carregou agora. Escolha outro canal na lista (OK).');
           });
           dashInstance.initialize(videoEl, url, true);
         }).catch(() => {
-          avancarReserva('Não consegui carregar o player DASH. Verifique a internet e tente de novo.');
+          avancarReserva('Não consegui carregar o player DASH. Verifique a internet e aperte de novo.');
         });
         keepFocusOnApp();
         showChannelOSD(channel, channelNumber, 'AO VIVO (DASH)');
@@ -1608,7 +1826,7 @@
         if (reservas.length) {
           const aoErrarReserva = () => {
             videoEl.removeEventListener('error', aoErrarReserva, true);
-            avancarReserva('Esse vídeo não tocou agora. Tente outro canal na lista (OK).');
+            avancarReserva('Esse vídeo não tocou agora. Escolha outro canal na lista (OK).');
           };
           videoEl.addEventListener('error', aoErrarReserva, true);
           setTimeout(() => videoEl.removeEventListener('error', aoErrarReserva, true), 15000);
@@ -1636,7 +1854,7 @@
         // direto; se em 7s nao tocar, abre como pagina web. Nunca
         // fica tela preta muda.
         mostrarVideo();
-        showToast('Tentando tocar como vídeo direto…');
+        showToast('Abrindo como vídeo direto…');
         let resolvido = false;
         const relogio = setTimeout(() => terminar(false), 7000);
         function limpar() {
@@ -1866,7 +2084,7 @@
       channels.forEach((ch, index) => {
         const chNumber = index + 1;
         const info = ch.tipo === 'youtube-real'
-          ? { type: 'web', label: 'YouTube de verdade • com anúncios' }
+          ? { type: 'web', label: ch.subtitulo || 'YouTube de verdade • com anúncios' }
           : ch.tipo === 'youtube-busca'
           ? { type: 'doramas', label: 'Buscar vídeos • sem anúncios' }
           : ch.tipo === 'youtube-search'
@@ -2153,6 +2371,8 @@
         toggleSidebar(true);
         return true;
       }
+      if (locadoraTocando() && playerControlsVisible) { playerEsconderBarra(); return true; }
+      if (locadoraTocando()) return locadoraBack();
       if (doramaState) return doramaBack();
       if (locadoraState) return locadoraBack();
       const modal = openModalEl();
@@ -2204,7 +2424,7 @@
         if (!locadoraState && channels[currentIndex]) {
           showChannelOSD(channels[currentIndex], currentIndex + 1, videoEl.paused ? 'PAUSADO' : 'AO VIVO');
         } else if (locadoraState) {
-          showToast(videoEl.paused ? '⏸ Pausado — OK continua' : '▶ Tocando');
+          playerMostrarBarra(false);
         }
       } else if (!iframeEl.classList.contains('hidden')) {
         // Entrega o foco ao player web para dar play; Voltar (nativo) sempre resgata.
@@ -2220,14 +2440,12 @@
     }
 
     function handleMedia(action) {
-      if (locadoraState && !doramaState && locadoraState.nivel === 'tocando') {
-        if (action === 'playpause' || action === 'play' || action === 'pause' || action === 'stop') {
-          if (!videoEl.classList.contains('hidden')) {
-            if (action === 'pause' || action === 'stop') videoEl.pause();
-            else if (action === 'play') videoEl.play().catch(() => {});
-            else if (videoEl.paused) videoEl.play().catch(() => {}); else videoEl.pause();
-          } else togglePlayPause();
-        }
+      if (locadoraTocando()) {
+        if (action === 'ff' || action === 'next') playerSeekRepetido(1);
+        else if (action === 'rw' || action === 'prev') playerSeekRepetido(-1);
+        else if (action === 'pause' || action === 'stop') playerPlayPause(false);
+        else if (action === 'play') playerPlayPause(true);
+        else playerPlayPause();
         return true;
       }
       if (doramaState) {
@@ -2269,7 +2487,7 @@
       const tipo = atual ? detectStreamType(atual.url).type : '';
       if (tipo === 'tentar-direto' || tipo === 'dash') return; // ja tem aviso proprio
       if (!videoEl.classList.contains('hidden') && videoEl.src) {
-        showToast('Esse canal não carregou. Tente outro na lista (OK).');
+        showToast('Esse canal não carregou. Escolha outro na lista (OK).');
       }
     }, true);
 
@@ -2315,7 +2533,7 @@
       }
 
       // ----- Locadora da Familia: perfis -> prateleira -> filme -----
-      if (locadoraState && !doramaState) {
+      if (locadoraState && (!doramaState || locadoraTocando())) {
         if (locadoraState.nivel === 'pin' && /^[0-9]$/.test(key)) {
           e.preventDefault(); e.stopPropagation(); pinDigitar(key); return;
         }
@@ -2328,13 +2546,15 @@
         if (key === 'ContextMenu' || key === 'm' || key === 'M') {
           e.preventDefault(); e.stopPropagation(); handleMenu(); return;
         }
-        if (key === 'MediaPlayPause' || key === 'MediaPlay' || key === 'MediaPause' || key === 'MediaStop') {
+        if (key === 'MediaPlayPause' || key === 'MediaPlay' || key === 'MediaPause' || key === 'MediaStop' ||
+            key === 'MediaFastForward' || key === 'MediaRewind') {
           e.preventDefault(); e.stopPropagation();
-          handleMedia(key === 'MediaPlay' ? 'play' : key === 'MediaPause' || key === 'MediaStop' ? 'pause' : 'playpause');
+          handleMedia(key === 'MediaPlay' ? 'play' : key === 'MediaPause' || key === 'MediaStop' ? 'pause'
+            : key === 'MediaFastForward' ? 'ff' : key === 'MediaRewind' ? 'rw' : 'playpause');
           return;
         }
         if (/^[0-9]$/.test(key)) { e.preventDefault(); e.stopPropagation(); return; }
-        if (locadoraState.nivel !== 'tocando') {
+        if (locadoraState.nivel !== 'tocando' && locadoraState.nivel !== 'filmes-tocando') {
           if (key.startsWith('Arrow')) {
             e.preventDefault(); e.stopPropagation();
             if (locadoraState.nivel === 'pin') {
@@ -2357,33 +2577,65 @@
           if ((key === 'Enter' || key === 'Select' || key === 'OK') && !e.repeat) {
             const cards = Array.from(locadoraGrid.querySelectorAll('.perfil-card, .filme-card, .pin-tecla'));
             const i = cards.indexOf(active);
+            if (i < 0 && cards.length) {
+              // Foco fora dos cards: OK devolve o foco ao primeiro
+              // card, nunca fica preso sem acontecer nada.
+              e.preventDefault(); e.stopPropagation();
+              cards[0].focus();
+            }
             if (i >= 0) {
               e.preventDefault(); e.stopPropagation();
-              if (locadoraState.nivel === 'perfis') openLocadoraPerfil(i);
+              if (locadoraState.nivel === 'perfis') {
+                if (active.dataset && active.dataset.acao === 'filmes') openFilmesCategorias();
+                else openLocadoraPerfil(Number(active.dataset.perfilIdx));
+              }
               else if (locadoraState.nivel === 'pin') active.click();
+              else if (locadoraState.nivel === 'filmes-categorias') openFilmesCategoria(i);
+              else if (locadoraState.nivel === 'filmes-grade') playFilmeLocadora(i);
               else playLocadoraItem(i);
             }
             return;
           }
           return;
         }
-        // filme tocando (fora do YouTube): setas andam, OK curto volta a prateleira
-        if (key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); locadoraSeek(10); return; }
-        if (key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); locadoraSeek(-10); return; }
-        if (key === 'ArrowUp' || key === 'ArrowDown' || key === 'ChannelUp' || key === 'ChannelDown') {
+        // Filme tocando: player comum. ←/→ voltam/adiantam (repetir
+        // acelera 10s -> 30s -> 1min), OK pausa/continua ou aperta o
+        // botao focado, ↑/↓ andam entre os botoes da barra.
+        if (key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); playerSeekRepetido(1); return; }
+        if (key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); playerSeekRepetido(-1); return; }
+        if (key === 'ArrowUp' || key === 'ArrowDown') {
+          e.preventDefault(); e.stopPropagation();
+          if (!playerControlsVisible) { playerMostrarBarra(true); return; }
+          const botoes = [btnPlayerBack, btnPlayerPlay, btnPlayerFwd];
+          const i = botoes.indexOf(active);
+          const passo = key === 'ArrowDown' ? 1 : -1;
+          botoes[(i + passo + botoes.length) % botoes.length].focus();
+          playerMostrarBarra(false);
+          return;
+        }
+        if (key === 'ChannelUp' || key === 'ChannelDown') {
           e.preventDefault(); e.stopPropagation(); return;
         }
-        if (key === ' ') { e.preventDefault(); e.stopPropagation(); togglePlayPause(); return; }
+        if (key === ' ') { e.preventDefault(); e.stopPropagation(); if (!e.repeat) playerPlayPause(); return; }
         if (key === 'Enter' || key === 'Select' || key === 'OK') {
           e.preventDefault(); e.stopPropagation();
-          if (!e.repeat) {
-            okHoldFired = false;
-            clearTimeout(okHoldTimer);
-            okHoldTimer = setTimeout(() => { okHoldFired = true; togglePlayPause(); }, 650);
+          if (e.repeat) return;
+          if (playerControlsVisible && active && active.classList &&
+              active.classList.contains('player-btn')) active.click();
+          else playerPlayPause();
+          return;
+        }
+        if (key === 'Tab') {
+          e.preventDefault(); e.stopPropagation();
+          if (!playerControlsVisible) playerMostrarBarra(true);
+          else {
+            const botoes = [btnPlayerBack, btnPlayerPlay, btnPlayerFwd];
+            const i = botoes.indexOf(active);
+            botoes[(i + (e.shiftKey ? -1 : 1) + botoes.length) % botoes.length].focus();
+            playerMostrarBarra(false);
           }
           return;
         }
-        if (key === 'Tab') { e.preventDefault(); locadoraBack(); return; }
         return;
       }
 
@@ -2529,7 +2781,14 @@
               }, 650);
             }
           }
-          return; // botoes do topo: Enter clica nativamente
+          if (active && active.id === 'btn-locadora' && !e.repeat) {
+            e.preventDefault(); e.stopPropagation();
+            openLocadora();
+          } else if (active && active.classList && active.classList.contains('btn-top') && !e.repeat) {
+            e.preventDefault(); e.stopPropagation();
+            active.click();
+          }
+          return;
         }
         return;
       }
@@ -2589,9 +2848,8 @@
         return;
       }
       if (locadoraState) {
-        if (locadoraState.nivel === 'tocando') {
-          e.preventDefault(); e.stopPropagation();
-          locadoraBack(); // OK curto: volta para a prateleira
+        if (locadoraState.nivel === 'tocando' || locadoraState.nivel === 'filmes-tocando') {
+          e.preventDefault(); e.stopPropagation(); // OK ja pausou/continuou no keydown
         }
         return;
       }
@@ -2626,7 +2884,7 @@
     const locadoraPanel = document.getElementById('locadora-panel');
     const locadoraGrid = document.getElementById('locadora-grid');
     const locadoraStatus = document.getElementById('locadora-status');
-    let locadoraState = null; // {nivel:'perfis'|'pin'|'grade'|'tocando', perfilIdx, itemIdx, pinDigitado}
+    let locadoraState = null; // {nivel:'perfis'|'pin'|'grade'|'tocando'|'filmes-categorias'|'filmes-grade'|'filmes-tocando', perfilIdx, itemIdx, pinDigitado, focoPerfis, categoriaAtual, categoriaIdx, filmeIdx}
     let locadoraDesbloqueio = null; // {id, pinHash} da prateleira aberta agora; sair tranca de novo
     let locadoraPerfis = sanitizePerfis(null);
     try {
@@ -2733,9 +2991,12 @@
       const perfis = sanitizePerfis(raw);
       locadoraPerfis = perfis;
       try { localStorage.setItem(LOCADORA_STORAGE_KEY, JSON.stringify(perfis)); } catch (err) {}
-      if (locadoraState && locadoraState.nivel !== 'tocando' && !doramaState) {
+      if (locadoraState && locadoraState.nivel !== 'tocando' &&
+          locadoraState.nivel !== 'filmes-tocando' && !doramaState) {
+        if (locadoraState.nivel.indexOf('filmes-') === 0) return; // fica nos Filmes
         if (locadoraState.nivel === 'grade' && perfis[locadoraState.perfilIdx] &&
             !perfilTrancado(perfis[locadoraState.perfilIdx])) renderLocadoraGrade();
+        else if (locadoraState.nivel === 'pin') return; // nao fecha o PIN no meio
         else renderLocadoraPerfis();
       }
     }
@@ -2744,11 +3005,12 @@
       closeDorama();
       sidebar.classList.add('collapsed');
       locadoraDesbloqueio = null; // entrar na locadora comeca tudo trancado
-      locadoraState = { nivel: 'perfis', perfilIdx: 0, itemIdx: 0, pinDigitado: '' };
+      locadoraState = { nivel: 'perfis', perfilIdx: 0, itemIdx: 0, pinDigitado: '', focoPerfis: 0, categoriaAtual: '', categoriaIdx: 0, filmeIdx: 0 };
       renderLocadoraPerfis();
     }
 
     function closeLocadora() {
+      playerPararLocadora();
       locadoraState = null;
       locadoraDesbloqueio = null;
       locadoraPanel.classList.add('hidden');
@@ -2764,14 +3026,34 @@
       fotoCab.classList.add('hidden'); fotoCab.removeAttribute('src');
       document.getElementById('locadora-title').textContent = '📼 Locadora da Família';
       document.getElementById('locadora-sub').textContent = 'cada um tem a sua prateleira — escolha o nome';
-      locadoraStatus.textContent = locadoraPerfis.length
-        ? 'Quem vai assistir? Escolha com as setas e aperte OK.'
-        : 'Ainda não há ninguém cadastrado. Peça para o bbnetto cadastrar a família no editor do PC. 🙂';
+      locadoraStatus.textContent = 'Quem vai assistir? Escolha com as setas e aperte OK.';
       locadoraGrid.innerHTML = '';
+      // Pasta Filmes: livre para todo mundo, sem PIN, junto dos perfis.
+      const pasta = document.createElement('button');
+      pasta.className = 'perfil-card filmes-pasta-card focusable';
+      pasta.tabIndex = 0;
+      pasta.dataset.acao = 'filmes';
+      const pastaAv = document.createElement('div');
+      pastaAv.className = 'perfil-avatar';
+      pastaAv.style.background = '#b45309';
+      pastaAv.textContent = '🎬';
+      const pastaNome = document.createElement('div');
+      pastaNome.className = 'perfil-nome';
+      pastaNome.textContent = '🎬 Filmes';
+      const pastaQtd = document.createElement('div');
+      pastaQtd.className = 'perfil-qtd';
+      const totalFilmes = locadoraFilmes.filmes.length;
+      pastaQtd.textContent = totalFilmes
+        ? totalFilmes + (totalFilmes === 1 ? ' filme para todo mundo' : ' filmes para todo mundo')
+        : 'para todo mundo';
+      pasta.appendChild(pastaAv); pasta.appendChild(pastaNome); pasta.appendChild(pastaQtd);
+      pasta.addEventListener('click', () => openFilmesCategorias());
+      locadoraGrid.appendChild(pasta);
       locadoraPerfis.forEach((pf, i) => {
         const card = document.createElement('button');
         card.className = 'perfil-card focusable';
         card.tabIndex = 0;
+        card.dataset.perfilIdx = String(i);
         const av = document.createElement('div');
         av.className = 'perfil-avatar';
         av.style.background = pf.cor;
@@ -2803,7 +3085,9 @@
         locadoraGrid.appendChild(card);
       });
       const cards = locadoraGrid.querySelectorAll('.perfil-card');
-      const alvo = cards[Math.min(locadoraState.perfilIdx || 0, Math.max(0, cards.length - 1))];
+      const foco = (typeof locadoraState.focoPerfis === 'number')
+        ? locadoraState.focoPerfis : (locadoraState.perfilIdx || 0) + 1;
+      const alvo = cards[Math.min(Math.max(0, foco), Math.max(0, cards.length - 1))];
       if (alvo) { alvo.focus(); alvo.scrollIntoView({ block: 'nearest' }); }
       else anchor.focus({ preventScroll: true });
     }
@@ -2812,6 +3096,7 @@
       const pf = locadoraPerfis[i];
       if (!pf) return;
       locadoraState.perfilIdx = i;
+      locadoraState.focoPerfis = i + 1;
       locadoraState.itemIdx = 0;
       if (perfilTrancado(pf)) { renderLocadoraPin(''); return; }
       renderLocadoraGrade();
@@ -2902,7 +3187,7 @@
         locadoraState.itemIdx = 0;
         renderLocadoraGrade();
       } else {
-        renderLocadoraPin('PIN errado. Tente de novo, sem pressa. 🙂');
+        renderLocadoraPin('PIN errado. Aperte de novo, sem pressa. 🙂');
       }
     }
 
@@ -2981,15 +3266,33 @@
       else anchor.focus({ preventScroll: true });
     }
 
-    function showLocadoraGrade() {
-      // Volta do filme para a prateleira, parando o player.
+    function pararLocadoraPlayer() {
+      playerPararLocadora();
+      if (doramaState) closeDorama();
       pararPlayers();
       try { videoEl.pause(); } catch (err) {}
       iframeEl.classList.add('hidden');
       iframeEl.src = 'about:blank';
       focusShield.classList.remove('passthrough');
       clearTimeout(shieldTimer);
+    }
+
+    function showLocadoraGrade() {
+      // Volta do filme para a prateleira, parando o player.
+      pararLocadoraPlayer();
       renderLocadoraGrade();
+    }
+
+    function showFilmesGrade() {
+      // Volta do filme para a grade da categoria, parando o player.
+      pararLocadoraPlayer();
+      renderFilmesGrade();
+    }
+
+    // Grade certa para onde o Voltar cai, conforme de onde o filme saiu.
+    function showLocadoraVolta() {
+      if (locadoraState && locadoraState.nivel === 'filmes-tocando') showFilmesGrade();
+      else showLocadoraGrade();
     }
 
     function playLocadoraItem(i) {
@@ -2999,6 +3302,7 @@
       if (!item) return;
       locadoraState.itemIdx = i;
       locadoraState.nivel = 'tocando';
+      playerIniciarLocadora(item.titulo);
       locadoraPanel.classList.add('hidden');
       sidebar.classList.add('collapsed');
       // Qualquer link: YouTube sem anuncios, transmissao, video direto,
@@ -3007,14 +3311,16 @@
                  '📼', item.url, 0);
     }
 
-    function locadoraSeek(seg) {
-      if (!videoEl.classList.contains('hidden') && isFinite(videoEl.duration)) {
-        videoEl.currentTime = Math.max(0, Math.min(videoEl.duration, videoEl.currentTime + seg));
-      }
-    }
+    function locadoraSeek(seg) { return playerSeek(seg); }
 
     function locadoraBack() {
       if (!locadoraState) return false;
+      if (locadoraState.nivel === 'filmes-tocando') { showFilmesGrade(); return true; }
+      if (locadoraState.nivel === 'filmes-grade') { renderFilmesCategorias(); return true; }
+      if (locadoraState.nivel === 'filmes-categorias') {
+        locadoraState.focoPerfis = 0;
+        renderLocadoraPerfis(); return true;
+      }
       if (locadoraState.nivel === 'tocando') { showLocadoraGrade(); return true; }
       if (locadoraState.nivel === 'pin') { renderLocadoraPerfis(); return true; }
       if (locadoraState.nivel === 'grade') { renderLocadoraPerfis(); return true; }
@@ -3023,6 +3329,214 @@
       const btn = document.getElementById('btn-locadora');
       if (btn) btn.focus();
       return true;
+    }
+
+
+    // ===== Locadora Filmes: pasta livre, por categoria =====
+    // Vem da secao "locadora_filmes" do canais.json (bbnetto cadastra no
+    // editor do PC). Na TV e so assistir: nada de editar, excluir ou
+    // adicionar aqui. Categoria sem filme fica escondida.
+    const FILMES_STORAGE_KEY = 'i9tv_locadora_filmes_v1';
+    const FILMES_CATEGORIAS_PADRAO = ['Ação', 'Ficção', 'Comédia', 'Crime',
+      'Documentário', 'Faroeste', 'Música', 'Série', 'Suspense', 'Romance',
+      'Terror', 'Infantil'];
+    const FILMES_EMOJI = { 'Ação': '💥', 'Ficção': '🚀', 'Comédia': '😂',
+      'Crime': '🕵️', 'Documentário': '🎥', 'Faroeste': '🤠', 'Música': '🎵',
+      'Série': '📺', 'Suspense': '😱', 'Romance': '💖', 'Terror': '👻',
+      'Infantil': '🧸' };
+
+    function sanitizeLocadoraFilmes(raw) {
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+      const categorias = [];
+      (Array.isArray(raw.categorias) ? raw.categorias : []).forEach((c) => {
+        const nome = String(c || '').trim().slice(0, 40);
+        if (nome && categorias.indexOf(nome) === -1 && categorias.length < 50) {
+          categorias.push(nome);
+        }
+      });
+      if (!categorias.length) FILMES_CATEGORIAS_PADRAO.forEach((c) => categorias.push(c));
+      const filmes = [];
+      (Array.isArray(raw.filmes) ? raw.filmes : []).forEach((f, i) => {
+        if (!f || typeof f.url !== 'string' || !/^https?:\/\/\S+$/i.test(f.url.trim())) return;
+        if (filmes.length >= 2000) return;
+        let categoria = String(f.categoria || '').trim().slice(0, 40);
+        if (!categoria) categoria = categorias[0];
+        // Categoria nova que veio no arquivo entra na lista, para o
+        // filme nao sumir da tela.
+        if (categorias.indexOf(categoria) === -1 && categorias.length < 50) {
+          categorias.push(categoria);
+        }
+        filmes.push({
+          id: String(f.id || ('filme-' + (i + 1))).slice(0, 80),
+          titulo: String(f.titulo || 'Filme').trim().slice(0, 200) || 'Filme',
+          url: f.url.trim(),
+          capa: fotoPerfilValida(typeof f.capa === 'string' ? f.capa : ''),
+          categoria: categoria
+        });
+      });
+      return { categorias: categorias, filmes: filmes };
+    }
+
+    let locadoraFilmes = { categorias: FILMES_CATEGORIAS_PADRAO.slice(), filmes: [] };
+    try {
+      const guardadosFilmes = sanitizeLocadoraFilmes(
+        JSON.parse(localStorage.getItem(FILMES_STORAGE_KEY) || 'null'));
+      if (guardadosFilmes) locadoraFilmes = guardadosFilmes;
+    } catch (err) {}
+
+    function filmesDaCategoria(categoria) {
+      return locadoraFilmes.filmes.filter((f) => f.categoria === categoria);
+    }
+    function categoriasComFilme() {
+      return locadoraFilmes.categorias
+        .map((nome) => ({ nome: nome, qtd: filmesDaCategoria(nome).length }))
+        .filter((c) => c.qtd > 0);
+    }
+
+    function applyRemoteFilmes(raw) {
+      const dados = sanitizeLocadoraFilmes(raw);
+      if (!dados) return;
+      locadoraFilmes = dados;
+      try { localStorage.setItem(FILMES_STORAGE_KEY, JSON.stringify(dados)); } catch (err) {}
+      if (!locadoraState || doramaState) return;
+      if (locadoraState.nivel === 'filmes-categorias') renderFilmesCategorias();
+      else if (locadoraState.nivel === 'filmes-grade') {
+        if (filmesDaCategoria(locadoraState.categoriaAtual).length) renderFilmesGrade();
+        else renderFilmesCategorias();
+      } else if (locadoraState.nivel === 'perfis') {
+        // Atualiza a contagem do card Filmes sem perder o foco atual.
+        const cards = Array.from(locadoraGrid.querySelectorAll('.perfil-card'));
+        const idx = cards.indexOf(document.activeElement);
+        if (idx >= 0) locadoraState.focoPerfis = idx;
+        renderLocadoraPerfis();
+      }
+      // tocando / pin / grade de perfil: nao mexe na tela agora
+    }
+
+    function openFilmesCategorias() {
+      if (!locadoraState) return;
+      locadoraState.focoPerfis = 0;
+      locadoraState.categoriaIdx = 0;
+      renderFilmesCategorias();
+    }
+
+    function renderFilmesCategorias() {
+      if (!locadoraState) return;
+      locadoraState.nivel = 'filmes-categorias';
+      locadoraPanel.classList.remove('hidden');
+      const fotoCab = document.getElementById('locadora-foto');
+      fotoCab.classList.add('hidden'); fotoCab.removeAttribute('src');
+      document.getElementById('locadora-title').textContent = '🎬 Filmes';
+      document.getElementById('locadora-sub').textContent = 'filmes para todo mundo — escolha a categoria';
+      const cats = categoriasComFilme();
+      locadoraGrid.innerHTML = '';
+      if (!cats.length) {
+        locadoraStatus.textContent = 'Aperte Voltar para voltar aos perfis.';
+        const aviso = document.createElement('div');
+        aviso.className = 'filmes-vazio';
+        aviso.textContent = 'Ainda não tem filme aqui. O dono da locadora está preparando.';
+        locadoraGrid.appendChild(aviso);
+        anchor.focus({ preventScroll: true });
+        return;
+      }
+      locadoraStatus.textContent = 'Escolha com as setas e aperte OK.';
+      cats.forEach((cat, i) => {
+        const card = document.createElement('button');
+        card.className = 'perfil-card categoria-card focusable';
+        card.tabIndex = 0;
+        const av = document.createElement('div');
+        av.className = 'perfil-avatar';
+        av.style.background = '#b45309';
+        av.textContent = FILMES_EMOJI[cat.nome] || '🎬';
+        const nome = document.createElement('div');
+        nome.className = 'perfil-nome';
+        nome.textContent = cat.nome;
+        const qtd = document.createElement('div');
+        qtd.className = 'perfil-qtd';
+        qtd.textContent = cat.qtd + (cat.qtd === 1 ? ' filme' : ' filmes');
+        card.appendChild(av); card.appendChild(nome); card.appendChild(qtd);
+        card.addEventListener('click', () => openFilmesCategoria(i));
+        locadoraGrid.appendChild(card);
+      });
+      const cards = locadoraGrid.querySelectorAll('.categoria-card');
+      const alvo = cards[Math.min(Math.max(0, locadoraState.categoriaIdx || 0),
+        Math.max(0, cards.length - 1))];
+      if (alvo) { alvo.focus(); alvo.scrollIntoView({ block: 'nearest' }); }
+      else anchor.focus({ preventScroll: true });
+    }
+
+    function openFilmesCategoria(i) {
+      const cats = categoriasComFilme();
+      const cat = cats[i];
+      if (!cat) return;
+      locadoraState.categoriaIdx = i;
+      locadoraState.categoriaAtual = cat.nome;
+      locadoraState.filmeIdx = 0;
+      renderFilmesGrade();
+    }
+
+    function renderFilmesGrade() {
+      if (!locadoraState) return;
+      const filmes = filmesDaCategoria(locadoraState.categoriaAtual);
+      if (!filmes.length) { renderFilmesCategorias(); return; }
+      locadoraState.nivel = 'filmes-grade';
+      locadoraPanel.classList.remove('hidden');
+      const fotoCab = document.getElementById('locadora-foto');
+      fotoCab.classList.add('hidden'); fotoCab.removeAttribute('src');
+      document.getElementById('locadora-title').textContent =
+        (FILMES_EMOJI[locadoraState.categoriaAtual] || '🎬') + ' ' + locadoraState.categoriaAtual;
+      document.getElementById('locadora-sub').textContent = 'escolha o filme e aperte OK';
+      locadoraStatus.textContent = filmes.length +
+        (filmes.length === 1 ? ' filme — escolha com as setas e aperte OK'
+                             : ' filmes — escolha com as setas e aperte OK');
+      locadoraGrid.innerHTML = '';
+      filmes.forEach((item, i) => {
+        const card = document.createElement('button');
+        card.className = 'filme-card filmes-item-card focusable';
+        card.tabIndex = 0;
+        const capa = locadoraCapa(item);
+        if (capa) {
+          const img = document.createElement('img');
+          img.alt = ''; img.loading = 'lazy';
+          img.onerror = () => { img.onerror = null; img.src = fallbackLogo; };
+          img.src = capa;
+          card.appendChild(img);
+        } else {
+          const sem = document.createElement('div');
+          sem.className = 'filme-sem-capa';
+          sem.style.background = '#b45309';
+          sem.textContent = '🎬';
+          card.appendChild(sem);
+        }
+        const t = document.createElement('div');
+        t.className = 'd-titulo';
+        t.textContent = item.titulo;
+        const meta = document.createElement('div');
+        meta.className = 'd-meta';
+        meta.textContent = item.categoria;
+        card.appendChild(t); card.appendChild(meta);
+        card.addEventListener('click', () => playFilmeLocadora(i));
+        locadoraGrid.appendChild(card);
+      });
+      const cards = locadoraGrid.querySelectorAll('.filme-card');
+      const alvo = cards[Math.min(Math.max(0, locadoraState.filmeIdx || 0),
+        Math.max(0, cards.length - 1))];
+      if (alvo) { alvo.focus(); alvo.scrollIntoView({ block: 'nearest' }); }
+      else anchor.focus({ preventScroll: true });
+    }
+
+    function playFilmeLocadora(i) {
+      const filmes = filmesDaCategoria(locadoraState.categoriaAtual);
+      const item = filmes[i];
+      if (!item) return;
+      locadoraState.filmeIdx = i;
+      locadoraState.nivel = 'filmes-tocando';
+      playerIniciarLocadora(item.titulo);
+      locadoraPanel.classList.add('hidden');
+      sidebar.classList.add('collapsed');
+      // Mesmo motor da prateleira e dos canais: qualquer link de video.
+      tocarCanal({ id: 'locadora-filmes', name: item.titulo, logo: locadoraCapa(item), url: item.url },
+                 '🎬', item.url, 0);
     }
 
     document.getElementById('btn-locadora').addEventListener('click', openLocadora);
@@ -3045,7 +3559,7 @@
     let doramaCache = null;   // {termo, videos, em}
     let doramaSeparado = false;
     let doramaTocandoOk = false;
-    const APP_VERSAO = '3.5';
+    const APP_VERSAO = '3.12 doramas-youtube';
     let doramaEtapa = '';
     function doramaAviso(msg, etapa) {
       if (etapa) doramaEtapa = etapa;
@@ -3194,7 +3708,7 @@
       const autor = channel && channel.autor;
       const comDescobertas = (fn) =>
         doramaPrimeiroSucesso(DORAMA_FONTES.map((f) => () => fn(f))).catch(() => {
-          doramaAviso('A primeira fonte não respondeu — tentando outra fonte…', 'buscar episódios (fonte reserva)');
+          doramaAviso('A primeira fonte não respondeu — abrindo outra fonte…', 'buscar episódios (fonte reserva)');
           return doramaFontesDescobertas().then((extras) => {
             if (!extras.length) throw new Error('sem fontes');
             return doramaPrimeiroSucesso(extras.map((f) => () => fn(f)));
@@ -3459,7 +3973,7 @@
           return;
         }
         doramaStatus.textContent = 'Não consegui buscar os episódios agora (etapa: buscar episódios, TV_MAE ' +
-          APP_VERSAO + '). As fontes gratuitas às vezes saem do ar — aperte Voltar e tente de novo ' +
+          APP_VERSAO + '). As fontes gratuitas às vezes saem do ar — aperte Voltar e aperte de novo ' +
           'daqui a pouco. Se repetir, fotografe esta tela e mande para a Eva.';
         doramaGrid.innerHTML = '';
         anchor.focus({ preventScroll: true });
@@ -3477,7 +3991,7 @@
             : doramaState.nome === 'Novelas Turcas'
             ? ' capítulos dublados — escolha com as setas e aperte OK'
             : ' episódios dublados — escolha com as setas e aperte OK'))
-        : 'Nada encontrado agora. Aperte Voltar e tente de novo daqui a pouco.';
+        : 'Nada encontrado agora. Aperte Voltar e aperte de novo daqui a pouco.';
       doramaGrid.innerHTML = '';
       videos.forEach((v, i) => {
         const card = document.createElement('button');
@@ -3543,7 +4057,7 @@
         }
       }
       closeDorama();           // da lista volta para os canais (ou prateleira)
-      if (daLocadora) { showLocadoraGrade(); return true; }
+      if (daLocadora) { showLocadoraVolta(); return true; }
       toggleSidebar(true);
       return true;
     }
@@ -3724,7 +4238,7 @@
       const tentarPlanos = (planos, k, proximaFonte) => {
         if (!doramaState || doramaState.token !== token) return;
         if (k >= planos.length || Date.now() > prazoFinal) { proximaFonte(); return; }
-        if (k > 0) doramaAviso('Esse jeito não tocou — tentando outro…', 'abrir vídeo (jeito ' + (k + 1) + ')');
+        if (k > 0) doramaAviso('Esse jeito não tocou — abrindo outro…', 'abrir vídeo (jeito ' + (k + 1) + ')');
         doramaTentarPlano(planos[k], token).then((ok) => {
           if (!doramaState || doramaState.token !== token) return;
           if (!ok) { tentarPlanos(planos, k + 1, proximaFonte); return; }
@@ -3739,7 +4253,7 @@
       const proximaTentativa = (k) => {
         if (!doramaState || doramaState.token !== token) return;
         if (k >= tentativas.length || Date.now() > prazoFinal) { doramaFalhou(); return; }
-        if (k > 0) doramaAviso('Não consegui nessa fonte — tentando outra fonte…',
+        if (k > 0) doramaAviso('Não consegui nessa fonte — abrindo outra fonte…',
           'abrir vídeo (fonte ' + (k + 1) + ')');
         tentativas[k]().then((planos) => {
           tentarPlanos(planos, 0, () => proximaTentativa(k + 1));
@@ -3761,14 +4275,14 @@
         doramaState.falhas = 0;
         try { videoEl.pause(); audioEl.pause(); } catch (err) {}
         showToast('As fontes não entregaram esses episódios agora (etapa: ' + doramaEtapa +
-          ', TV_MAE ' + APP_VERSAO + '). Escolha outro ou tente daqui a pouco.');
+          ', TV_MAE ' + APP_VERSAO + '). Escolha outro ou aperte daqui a pouco.');
         showDoramaLista(false);
         return;
       }
       try { videoEl.pause(); audioEl.pause(); } catch (err) {}
       const prox = doramaProximoIndice(1);
       if (prox === -1) {
-        showToast('Não tocou sem anúncios agora. Tente de novo daqui a pouco.');
+        showToast('Não tocou sem anúncios agora. Aperte de novo daqui a pouco.');
         showDoramaLista(false);
         return;
       }
@@ -3841,6 +4355,201 @@
         if (audioEl.paused) audioEl.play().catch(() => {});
       }
     });
+
+
+    // ===== Voz pelo celular (Falar com a TV) =====
+    // A camada Android recebe o pedido do celular na rede de casa e
+    // chama window.__tvVoz(frase). Resposta: JSON {ok, falar, nativo}.
+    // "nativo" pede acao do Android: volume+, volume-, pausa-yt, continua-yt.
+    function vozNorm(t) {
+      return String(t || '').toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+    function vozNumero(frase) {
+      const m = frase.match(/\b(\d{1,3})\b/);
+      if (m) return parseInt(m[1], 10);
+      const unidades = { zero:0, um:1, uma:1, dois:2, duas:2, tres:3, quatro:4,
+        cinco:5, seis:6, sete:7, oito:8, nove:9, dez:10, onze:11, doze:12,
+        treze:13, quatorze:14, catorze:14, quinze:15, dezesseis:16,
+        dezessete:17, dezoito:18, dezenove:19 };
+      const dezenas = { vinte:20, trinta:30, quarenta:40, cinquenta:50,
+        sessenta:60, setenta:70, oitenta:80, noventa:90, cem:100,
+        cento:100, duzentos:200 };
+      let total = 0, achou = false;
+      frase.split(' ').forEach((w) => {
+        if (w in dezenas) { total += dezenas[w]; achou = true; }
+        else if (w in unidades) { total += unidades[w]; achou = true; }
+      });
+      return achou ? total : null;
+    }
+    function vozAcharCanal(alvo) {
+      const t = vozNorm(alvo);
+      if (!t) return -1;
+      let melhor = -1, melhorNota = 0;
+      channels.forEach((ch, i) => {
+        const nome = vozNorm(ch.name);
+        let nota = 0;
+        if (nome === t) nota = 100;
+        else if (nome.indexOf(t) !== -1) nota = 80 + t.length;
+        else if (t.indexOf(nome) !== -1 && nome.length >= 3) nota = 70 + nome.length;
+        else {
+          const palavras = t.split(' ').filter((w) => w.length >= 3);
+          const bate = palavras.filter((w) => nome.indexOf(w) !== -1).length;
+          if (bate) nota = bate * 10;
+        }
+        // Canal de busca no YouTube (tipo youtube-search) perde para
+        // canal ao vivo de nome igual ou parecido: falar "MacGyver"
+        // entra no 73 ao vivo, nao no 282 de busca que trava.
+        if (nota && ch.tipo === 'youtube-search') nota -= 15;
+        if (nota > melhorNota) { melhorNota = nota; melhor = i; }
+      });
+      return melhorNota >= 20 ? melhor : -1;
+    }
+    function vozIrCanal(i) {
+      const ch = channels[i];
+      playChannelByIndex(i);
+      return { ok: true, falar: ch.name + ', canal ' + (i + 1) };
+    }
+    function vozBuscarYouTube(termo) {
+      const limpo = String(termo || '').trim();
+      showToast('Procurando: ' + limpo);
+      const token = (doramaState ? doramaState.token : 0) + 1;
+      doramaState = { mode: 'lista', videos: [], index: 0, tentados: {},
+        falhas: 0, token, termo: limpo, nome: 'YouTube', generico: true,
+        busca: true, termoDigitado: limpo, termoAtual: limpo };
+      doramaTocandoOk = false; doramaSeparado = false;
+      pararPlayers();
+      iframeEl.classList.add('hidden'); iframeEl.src = 'about:blank';
+      videoEl.pause(); audioEl.pause();
+      sidebar.classList.add('collapsed');
+      doramaPanel.classList.remove('hidden');
+      document.getElementById('dorama-title').textContent = '▶️ ' + limpo;
+      document.getElementById('dorama-sub').textContent = 'pedido por voz • sem anúncios';
+      document.getElementById('yt-busca').classList.add('hidden');
+      doramaStatus.textContent = 'Procurando “' + limpo + '”…';
+      doramaAviso('Procurando no YouTube… pode levar alguns segundos.', 'buscar por voz');
+      ytSalvarRecente(limpo);
+      doramaBuscar(limpo, { tipo: 'youtube-busca' }).then((videos) => {
+        if (!doramaState || doramaState.token !== token) return;
+        doramaAvisoFim();
+        doramaState.videos = videos.slice(0, 40);
+        if (!doramaState.videos.length) {
+          doramaStatus.textContent = 'Não achei vídeo para “' + limpo + '”.';
+          return;
+        }
+        doramaAssistir(0, true); // abre o melhor primeiro; "outro" passa ao proximo
+      }).catch(() => {
+        if (!doramaState || doramaState.token !== token) return;
+        doramaAvisoFim();
+        doramaStatus.textContent = 'Não consegui buscar agora. Confira a internet e peça de novo.';
+      });
+      return { ok: true, falar: 'Procurando ' + limpo };
+    }
+    window.__tvVoz = function (fraseBruta) {
+      const frase = vozNorm(fraseBruta);
+      const resp = (r) => JSON.stringify(r);
+      if (!frase) return resp({ ok: false, falar: 'Não ouvi. Fala de novo, por favor.' });
+      showToast('🎤 ' + String(fraseBruta || '').trim());
+      // Comandos curtos primeiro
+      if (/^(pausa|pausar|para|parar|congela)$/.test(frase) || frase === 'pausa o video') {
+        if (youtubeRealAberto) return resp({ ok: true, falar: 'Pausado', nativo: 'pausa-yt' });
+        handleMedia('pause');
+        return resp({ ok: true, falar: 'Pausado' });
+      }
+      if (/^(continua|continuar|toca|tocar|play|volta a tocar)$/.test(frase)) {
+        if (youtubeRealAberto) return resp({ ok: true, falar: 'Continuando', nativo: 'continua-yt' });
+        handleMedia('play');
+        return resp({ ok: true, falar: 'Continuando' });
+      }
+      if (/(adianta|avanca|pra frente|para frente|pula pra frente)/.test(frase)) {
+        const n = vozNumero(frase);
+        const seg = /minuto/.test(frase) ? (n || 1) * 60 : (n && n >= 5 ? n : 30);
+        if (locadoraTocando() || (doramaState && doramaState.mode === 'tocando')) {
+          if (locadoraTocando()) playerSeek(seg); else doramaSeek(seg);
+          return resp({ ok: true, falar: 'Adiantando ' + seg + ' segundos' });
+        }
+        return resp({ ok: false, falar: 'Adiantar funciona no filme da Locadora.' });
+      }
+      if (/(volta um pouco|volta pra tras|volta para tras|retrocede|pula pra tras)/.test(frase)) {
+        const n = vozNumero(frase);
+        const seg = /minuto/.test(frase) ? (n || 1) * 60 : (n && n >= 5 ? n : 10);
+        if (locadoraTocando() || (doramaState && doramaState.mode === 'tocando')) {
+          if (locadoraTocando()) playerSeek(-seg); else doramaSeek(-seg);
+          return resp({ ok: true, falar: 'Voltando ' + seg + ' segundos' });
+        }
+        return resp({ ok: false, falar: 'Voltar um pouco funciona no filme da Locadora.' });
+      }
+      if (/^(volta|voltar|sai|sair|lista|canais)$/.test(frase)) {
+        if (youtubeRealAberto) return resp({ ok: true, falar: 'Voltando', nativo: 'voltar-yt' });
+        if (!handleBack()) toggleSidebar(true);
+        return resp({ ok: true, falar: 'Voltando' });
+      }
+      if (/(mais alto|aumenta|aumentar|volume mais|som mais)/.test(frase)) {
+        return resp({ ok: true, falar: 'Mais alto', nativo: 'volume+' });
+      }
+      if (/(mais baixo|diminui|diminuir|volume menos|som menos|abaixa)/.test(frase)) {
+        return resp({ ok: true, falar: 'Mais baixo', nativo: 'volume-' });
+      }
+      if (/^(outro|outra|proximo|proxima|seguinte)$/.test(frase)) {
+        if (doramaState && doramaState.videos.length) {
+          if (doramaState.mode === 'lista') doramaAssistir(Math.min(doramaState.index + 1, doramaState.videos.length - 1), true);
+          else doramaProximo(1);
+          const v = doramaState.videos[doramaState.index];
+          return resp({ ok: true, falar: 'Outro vídeo' + (v ? ': ' + v.titulo : '') });
+        }
+        nextChannel();
+        return resp({ ok: true, falar: 'Próximo canal: ' + (channels[currentIndex] || {}).name });
+      }
+      if (/^(anterior|antes)$/.test(frase)) {
+        if (doramaState && doramaState.videos.length && doramaState.mode === 'tocando') doramaProximo(-1);
+        else prevChannel();
+        return resp({ ok: true, falar: 'Voltando um' });
+      }
+      // Favoritos dela, pelo nome falado
+      const favoritos = [
+        [/mac ?gyver|mag ?aiver|mac ?gaiver|profissao perigo/, 'macgyver', 73],
+        [/lagrima|sereia/, 'lagrima da sereia', 71],
+        [/jeannie|genio/, 'jeannie', 0],
+        [/^globo$/, 'globo', 1],
+        [/^youtube$/, 'youtube', 2],
+        [/^dorama(s)?$/, 'doramas', 70],
+        [/^novela(s)? turca(s)?$/, 'novelas turcas', 0]
+      ];
+      for (const [re, alvo, numero] of favoritos) {
+        if (re.test(frase)) {
+          let i = -1;
+          if (numero > 0 && numero <= channels.length &&
+              vozNorm(channels[numero - 1].name).indexOf(alvo) !== -1) {
+            i = numero - 1; // posicao conhecida da lista viva ganha
+          } else {
+            i = vozAcharCanal(alvo);
+          }
+          if (i >= 0) return resp(vozIrCanal(i));
+        }
+      }
+      // Canal pelo numero: "canal 71", "canal setenta e um", "71"
+      if (/^canal /.test(frase) || /^\d{1,3}$/.test(frase)) {
+        const n = vozNumero(frase);
+        if (n && n >= 1 && n <= channels.length) return resp(vozIrCanal(n - 1));
+        return resp({ ok: false, falar: 'Esse canal não existe. A lista vai até ' + channels.length });
+      }
+      // Limpa o pedido: "quero assistir X", "coloca X", "musica X"...
+      let pedido = frase
+        .replace(/^(quero|queria|gostaria de)? ?(assistir|ver|ouvir|escutar|coloca|colocar|bota|botar|abre|abrir|poe|por|toca|tocar) /, '')
+        .replace(/^(o|a|os|as|um|uma) /, '')
+        .trim();
+      // Nome de canal conhecido ganha do YouTube
+      const iCanal = vozAcharCanal(pedido);
+      if (iCanal >= 0 && vozNorm(channels[iCanal].name).length >= 3 &&
+          (vozNorm(channels[iCanal].name).indexOf(pedido) !== -1 ||
+           pedido.indexOf(vozNorm(channels[iCanal].name)) !== -1)) {
+        return resp(vozIrCanal(iCanal));
+      }
+      // Resto e pedido pelo nome no YouTube (receita, dorama, musica)
+      const termo = pedido.replace(/^(musica|video|filme) /, '').trim() || pedido;
+      return resp(vozBuscarYouTube(termo));
+    };
 
     window.addEventListener('load', () => {
       renderChannels();

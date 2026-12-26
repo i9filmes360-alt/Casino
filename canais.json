@@ -421,14 +421,10 @@
       "id": "ch-doramas",
       "logo": "https://yt3.ggpht.com/jocSy_pg474X_tuQLSX3F86jdKPrbcXc9L3wQ-p6eiWiDrgMP-86cqtVpLFUO3qDhwJgFli_=s176-c-k-c0x00ffffff-no-rj-mo",
       "name": "Doramas",
-      "url": "https://www.youtube.com/results?search_query=YOUKU+Portuguese+DUBLADO+EP",
-      "tipo": "youtube-search",
-      "termo": "YOUKU Portuguese DUBLADO EP",
-      "playlists": [
-        "PLJQu4a1LGQbg",
-        "PLIiTIj9yzFn8"
-      ],
-      "autor": "YOUKU Portuguese"
+      "url": "https://www.youtube.com/results?search_query=doramas+dublados+em+portugues",
+      "tipo": "youtube-real",
+      "subtitulo": "Doramas dublados no YouTube • Voltar volta para a lista",
+      "icone": "💖"
     },
     {
       "id": "ch-lagrima-da-sereia",
