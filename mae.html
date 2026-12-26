@@ -693,7 +693,7 @@
   <!-- Painel de Canais / Gerenciamento -->
   <aside id="sidebar" class="collapsed">
     <div class="sidebar-header">
-      <div class="brand">i9TV • Guia <span style="font-size:.65em;opacity:.75">TV_MAE 3.18 ok-youtube</span></div>
+      <div class="brand">i9TV • Guia <span style="font-size:.65em;opacity:.75">TV_MAE 3.20 segundo-pedido</span></div>
       <div class="header-actions">
         <button id="btn-open-add" class="btn-top btn-add focusable" tabindex="0">+ Canal</button>
         <button id="btn-open-m3u" class="btn-top focusable" tabindex="0">+ M3U</button>
@@ -3610,7 +3610,7 @@
     let doramaCache = null;   // {termo, videos, em}
     let doramaSeparado = false;
     let doramaTocandoOk = false;
-    const APP_VERSAO = '3.18 ok-youtube';
+    const APP_VERSAO = '3.20 segundo-pedido';
     let doramaEtapa = '';
     function doramaAviso(msg, etapa) {
       if (etapa) doramaEtapa = etapa;
@@ -4466,6 +4466,21 @@
     function vozBuscarYouTube(termo) {
       const limpo = String(termo || '').trim();
       showToast('Procurando: ' + limpo);
+      // 3.20: segundo pedido por voz ja dentro do YouTube/grade/
+      // episodio. A tela nativa esta por cima: montar a busca no
+      // painel de baixo deixava o pedido escondido e o OK caia no
+      // preview antigo. Fecha a tela atual e monta grade NOVA
+      // desta busca por cima; OK curto entra tocando.
+      const ponteVoz = window.TVMaeNative;
+      if (youtubeRealAberto && ponteVoz &&
+          typeof ponteVoz.abrirYouTubeReal === 'function') {
+        try {
+          ponteVoz.abrirYouTubeReal(
+            'https://www.youtube.com/results?search_query=' +
+            encodeURIComponent(limpo).replace(/%20/g, '+'));
+          return { ok: true, falar: 'Procurando ' + limpo };
+        } catch (err) { /* cai no caminho de baixo */ }
+      }
       const token = (doramaState ? doramaState.token : 0) + 1;
       doramaState = { mode: 'lista', videos: [], index: 0, tentados: {},
         falhas: 0, token, termo: limpo, nome: 'YouTube', generico: true,
