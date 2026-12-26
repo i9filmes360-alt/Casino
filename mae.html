@@ -693,7 +693,7 @@
   <!-- Painel de Canais / Gerenciamento -->
   <aside id="sidebar" class="collapsed">
     <div class="sidebar-header">
-      <div class="brand">i9TV • Guia <span style="font-size:.65em;opacity:.75">TV_MAE 3.12 doramas-youtube</span></div>
+      <div class="brand">i9TV • Guia <span style="font-size:.65em;opacity:.75">TV_MAE 3.13 macgyver</span></div>
       <div class="header-actions">
         <button id="btn-open-add" class="btn-top btn-add focusable" tabindex="0">+ Canal</button>
         <button id="btn-open-m3u" class="btn-top focusable" tabindex="0">+ M3U</button>
@@ -1719,6 +1719,14 @@
           showToast('Esse endereço não tocou — abrindo o próximo…');
           tocarCanal(channel, channelNumber, reservas[0],
                      (profundidade || 0) + 1, reservas.slice(1));
+        } else if (channel.id === 'ch-macgyver-pluto' && mensagemFinal) {
+          // MacGyver ao vivo nao carregou: abre episodios dublados no
+          // YouTube de verdade em vez de deixar a mae numa tela morta.
+          showToast('MacGyver ao vivo não carregou — abrindo episódios no YouTube…');
+          abrirYouTubeReal(Object.assign({}, channel, {
+            tipo: 'youtube-real',
+            url: 'https://www.youtube.com/results?search_query=MacGyver+profiss%C3%A3o+perigo+epis%C3%B3dio+dublado'
+          }));
         } else if (mensagemFinal) {
           showToast(mensagemFinal);
         }
@@ -1966,6 +1974,26 @@
         closeDorama();
         renderChannels();
         abrirYouTubeReal(channel);
+        return;
+      }
+      // Canal Pluto no navegador comum (PC/celular, sem a ponte do
+      // APK): a Pluto so libera a playlist para pluto.tv, entao o
+      // player da pagina e barrado e mostra "transmissao nao
+      // carregou". No navegador abre o mesmo programa no YouTube de
+      // verdade; na TV (com ponte) o ao vivo da Pluto continua.
+      const urlCanal = String(channel.url || '');
+      const ehPluto = /jmp2\.uk\/plu-|\.pluto\.tv\//.test(urlCanal);
+      if (ehPluto && !window.TVMaeNative) {
+        closeDorama();
+        renderChannels();
+        const termo = channel.id === 'ch-macgyver-pluto'
+          ? 'MacGyver profissão perigo episódio dublado'
+          : String(channel.name || '').replace(/\s*\(Pluto TV\)\s*/i, '') + ' dublado';
+        abrirYouTubeReal(Object.assign({}, channel, {
+          tipo: 'youtube-real',
+          url: 'https://www.youtube.com/results?search_query=' +
+            encodeURIComponent(termo).replace(/%20/g, '+')
+        }));
         return;
       }
       if (isDoramaChannel(channel)) {
@@ -3559,7 +3587,7 @@
     let doramaCache = null;   // {termo, videos, em}
     let doramaSeparado = false;
     let doramaTocandoOk = false;
-    const APP_VERSAO = '3.12 doramas-youtube';
+    const APP_VERSAO = '3.13 macgyver';
     let doramaEtapa = '';
     function doramaAviso(msg, etapa) {
       if (etapa) doramaEtapa = etapa;
